@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Instructions: {{ exam.title }} | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 800px;">
+    <div class="panel">
+        <div class="panel-header" style="background: var(--navy-dark); color: white;">
+            <div>
+                <span class="badge badge-info" style="margin-bottom: 4px;">{{ exam.subject }}</span>
+                <h1 style="font-size: 22px; font-weight: 700; color: white;">{{ exam.title }}</h1>
+            </div>
+            <div style="font-size: 14px; color: var(--accent-blue);">
+                <i class="fa-regular fa-clock"></i> {{ exam.duration_minutes }} Minutes
+            </div>
+        </div>
+        <div class="panel-body">
+            <h3 style="font-size: 17px; margin-bottom: 14px; color: var(--text-primary);"><i class="fa-solid fa-circle-exclamation" style="color: var(--royal-blue);"></i> General Examination Guidelines</h3>
+
+            <div style="background: var(--bg-primary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 24px; font-size: 14.5px; line-height: 1.8; color: var(--text-primary);">
+                {{ exam.instructions or '1. This examination consists of multiple choice questions.\n2. The timer will start immediately when you click "Proceed to Examination".\n3. You can navigate between questions using the Question Palette or Next/Previous buttons.\n4. You can Mark questions for Review and revisit them before final submission.\n5. The test will automatically submit when the countdown reaches 00:00.' }}
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; text-align: center;">
+                <div style="padding: 16px; background: var(--bg-primary); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                    <div style="font-size: 24px; font-weight: 700; color: var(--royal-blue);">{{ exam.questions.count() }}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Total Questions</div>
+                </div>
+
+                <div style="padding: 16px; background: var(--bg-primary); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                    <div style="font-size: 24px; font-weight: 700; color: var(--royal-blue);">{{ exam.total_marks }}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Maximum Marks</div>
+                </div>
+
+                <div style="padding: 16px; background: var(--bg-primary); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                    <div style="font-size: 24px; font-weight: 700; color: #00b894;">{{ exam.passing_marks }}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Passing Threshold</div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <a href="{{ url_for('exams.index') }}" class="btn-secondary" style="color: var(--text-primary); border-color: var(--border-color);">
+                    <i class="fa-solid fa-arrow-left"></i> Cancel
+                </a>
+                <a href="{{ url_for('exams.take', id=exam.id) }}" class="btn-primary" style="padding: 12px 28px; font-size: 15px;">
+                    I am Ready &bull; Start Test Now <i class="fa-solid fa-play"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

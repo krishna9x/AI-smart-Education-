@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('courses.index') }}" style="color: var(--royal-blue); font-size: 13px; font-weight: 600;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Courses
+        </a>
+    </div>
+
+    <!-- Course Overview Header -->
+    <div style="background: var(--navy-dark); color: white; border-radius: var(--radius-lg); padding: 40px; margin-bottom: 32px; box-shadow: var(--shadow-md);">
+        <div style="display: flex; gap: 12px; margin-bottom: 14px;">
+            <span class="badge badge-info">{{ course.category }}</span>
+            <span class="badge" style="background: rgba(255,255,255,0.15); color: white;">{{ course.level }}</span>
+            <span class="badge" style="background: rgba(255,255,255,0.15); color: white;"><i class="fa-regular fa-clock"></i> {{ course.duration_hours }} Hours</span>
+        </div>
+        <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 16px;">{{ course.title }}</h1>
+        <p style="color: #c4d2e5; font-size: 16px; line-height: 1.7; max-width: 800px; margin-bottom: 24px;">
+            {{ course.description }}
+        </p>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.15);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(33, 140, 255, 0.2); display: flex; align-items: center; justify-content: center; color: var(--accent-blue); font-size: 18px;">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                    <strong style="display: block; font-size: 14px;">{{ course.instructor.name if course.instructor else 'Department Faculty' }}</strong>
+                    <span style="font-size: 12px; color: #a0b2c6;">{{ course.instructor.department if course.instructor else 'Computer Science' }}</span>
+                </div>
+            </div>
+
+            <div>
+                {% if is_enrolled %}
+                    {% if first_lesson %}
+                        <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=first_lesson.id) }}" class="btn-primary" style="font-size: 15px; padding: 12px 28px;">
+                            Continue Learning ({{ progress }}%) <i class="fa-solid fa-play"></i>
+                        </a>
+                    {% else %}
+                        <button class="btn-primary" disabled>No lessons available yet</button>
+                    {% endif %}
+                {% else %}
+                    <form method="POST" action="{{ url_for('courses.enroll', slug=course.slug) }}">
+                        <button type="submit" class="btn-primary" style="font-size: 15px; padding: 12px 28px;">
+                            Enroll in Course for Free <i class="fa-solid fa-check"></i>
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Syllabus Modules & Lessons -->
+    <div class="dashboard-grid">
+        <div>
+            <h2 style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">
+                <i class="fa-solid fa-list-ol" style="color: var(--royal-blue);"></i> Course Syllabus & Lectures
+            </h2>
+
+            {% if course.chapters.count() > 0 %}
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    {% for ch in course.chapters %}
+                    <div class="panel">
+                        <div class="panel-header">
+                            <strong style="color: var(--text-primary); font-size: 15.5px;"><i class="fa-regular fa-folder-open" style="color: var(--royal-blue); margin-right: 8px;"></i> {{ ch.title }}</strong>
+                            <span style="font-size: 12px; color: var(--text-muted);">{{ ch.lessons.count() }} lessons</span>
+                        </div>
+                        <div class="panel-body" style="padding: 12px 20px;">
+                            {% if ch.lessons.count() > 0 %}
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                    {% for l in ch.lessons %}
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <i class="fa-solid fa-circle-play" style="color: var(--royal-blue);"></i>
+                                            <span style="font-size: 14px; color: var(--text-primary);">{{ l.title }}</span>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> {{ l.duration_mins }}m</span>
+                                            {% if is_enrolled %}
+                                                <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=l.id) }}" class="btn-primary" style="padding: 4px 12px; font-size: 11px;">
+                                                    Watch
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p style="font-size: 13px; color: var(--text-muted);">Module syllabus under preparation.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted);">No chapters registered for this course yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Right Side: Course Features Summary -->
+        <div>
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-circle-info"></i> Course Highlights</span>
+                </div>
+                <div class="panel-body">
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 14px; font-size: 14px; color: var(--text-primary);">
+                        <li style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-video" style="color: var(--royal-blue);"></i> Comprehensive Video Lectures
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-file-pdf" style="color: #e74c3c;"></i> Downloadable Lecture PDF Notes
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-laptop-code" style="color: #00b894;"></i> Practical Coding Exercises & Labs
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-robot" style="color: #8e44ad;"></i> AI Study Assistant Doubt Solving
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-award" style="color: #f1c40f;"></i> Accredited Certificate of Completion
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

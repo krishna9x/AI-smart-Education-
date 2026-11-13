@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Frequently Asked Questions (FAQ) | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 850px;">
+    <div style="text-align: center; margin-bottom: 36px;">
+        <p class="section-tag" style="justify-content: center;">HELP & CLARIFICATIONS</p>
+        <h1 style="font-size: 32px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px;">Frequently Asked Questions</h1>
+        <p style="color: var(--text-secondary); font-size: 15px;">Everything you need to know about Smart Education LMS</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+        <details class="panel" style="padding: 18px 24px; cursor: pointer;">
+            <summary style="font-weight: 700; color: var(--text-primary); font-size: 15.5px; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                <span>How does the AI Study Assistant work?</span>
+                <i class="fa-solid fa-chevron-down" style="color: var(--royal-blue); font-size: 13px;"></i>
+            </summary>
+            <p style="margin-top: 14px; font-size: 14px; color: var(--text-secondary); line-height: 1.7;">
+                The AI Study Assistant integrates the official OpenAI API using Python Flask and GPT-4o-mini on the backend. It offers multi-turn contextual conversations, code debugging, and step-by-step math solutions in both English and Hindi.
+            </p>
+        </details>
+
+        <details class="panel" style="padding: 18px 24px; cursor: pointer;">
+            <summary style="font-weight: 700; color: var(--text-primary); font-size: 15.5px; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                <span>What is the Document Q&A (RAG) feature?</span>
+                <i class="fa-solid fa-chevron-down" style="color: var(--royal-blue); font-size: 13px;"></i>
+            </summary>
+            <p style="margin-top: 14px; font-size: 14px; color: var(--text-secondary); line-height: 1.7;">
+                Students can upload their course PDF notes or textbooks. The system extracts text page-by-page using <code>pypdf</code>, creates semantic text chunks, and uses a retrieval-augmented pipeline to ground AI responses directly in the uploaded text with page citations.
+            </p>
+        </details>
+
+        <details class="panel" style="padding: 18px 24px; cursor: pointer;">
+            <summary style="font-weight: 700; color: var(--text-primary); font-size: 15.5px; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                <span>How do Online Examinations work?</span>
+                <i class="fa-solid fa-chevron-down" style="color: var(--royal-blue); font-size: 13px;"></i>
+            </summary>
+            <p style="margin-top: 14px; font-size: 14px; color: var(--text-secondary); line-height: 1.7;">
+                Examinations feature a live countdown timer, interactive question palette (green for answered, yellow for review, grey for unattempted), and auto-submission when time runs out. Results with detailed question-by-question explanations are generated immediately.
+            </p>
+        </details>
+
+        <details class="panel" style="padding: 18px 24px; cursor: pointer;">
+            <summary style="font-weight: 700; color: var(--text-primary); font-size: 15.5px; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                <span>When are completion certificates generated?</span>
+                <i class="fa-solid fa-chevron-down" style="color: var(--royal-blue); font-size: 13px;"></i>
+            </summary>
+            <p style="margin-top: 14px; font-size: 14px; color: var(--text-secondary); line-height: 1.7;">
+                Upon completing 100% of all lessons in an enrolled course, the LMS automatically issues an official Certificate of Completion complete with an authentic verification ID, date, and academic seal.
+            </p>
+        </details>
+    </div>
+</div>
+{% endblock %}

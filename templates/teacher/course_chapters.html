@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Syllabus: {{ course.title }} | Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <a href="{{ url_for('teacher.courses') }}" style="color: var(--royal-blue); font-size: 13px; font-weight: 600;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Courses
+            </a>
+            <h1 class="welcome-title" style="margin-top: 6px;">Course Syllabus: {{ course.title }}</h1>
+            <p class="welcome-subtitle">Add chapters, lecture video embeds, and markdown lesson notes</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Left: Chapter & Lesson List -->
+        <div>
+            {% if course.chapters.count() > 0 %}
+                {% for ch in course.chapters %}
+                <div class="panel">
+                    <div class="panel-header" style="background: var(--bg-primary);">
+                        <strong style="color: var(--text-primary);"><i class="fa-solid fa-folder"></i> {{ ch.title }}</strong>
+                        <span class="badge badge-info">{{ ch.lessons.count() }} Lessons</span>
+                    </div>
+                    <div class="panel-body">
+                        {% if ch.lessons.count() > 0 %}
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                {% for l in ch.lessons %}
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                                    <div>
+                                        <i class="fa-solid fa-play" style="color: var(--royal-blue); font-size: 11px; margin-right: 8px;"></i>
+                                        <strong style="font-size: 14px; color: var(--text-primary);">{{ l.title }}</strong>
+                                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">{{ l.duration_mins }} Minutes</div>
+                                    </div>
+                                    <span class="badge badge-success">Active</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p style="font-size: 13px; color: var(--text-muted);">No lessons in this chapter yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="panel">
+                    <div class="panel-body" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                        No chapters created yet. Use the form on the right to add your first chapter module.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Add Chapter & Add Lesson Forms -->
+        <div>
+            <!-- Add Chapter Form -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-plus"></i> Add New Chapter Module</span>
+                </div>
+                <div class="panel-body">
+                    <form method="POST">
+                        <input type="hidden" name="action" value="add_chapter">
+                        <div class="form-group">
+                            <label class="form-label">Chapter Title</label>
+                            <input type="text" name="chapter_title" class="form-control" placeholder="e.g. Module 2: Trees and Dynamic Programming" required>
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; font-size: 13.5px;">
+                            Add Chapter
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Add Lesson Form -->
+            {% if course.chapters.count() > 0 %}
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-video"></i> Add Lesson to Chapter</span>
+                </div>
+                <div class="panel-body">
+                    <form method="POST">
+                        <input type="hidden" name="action" value="add_lesson">
+                        <div class="form-group">
+                            <label class="form-label">Target Chapter</label>
+                            <select name="chapter_id" class="form-control" required>
+                                {% for ch in course.chapters %}
+                                <option value="{{ ch.id }}">{{ ch.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Lesson Title</label>
+                            <input type="text" name="lesson_title" class="form-control" placeholder="e.g. Breadth-First Search (BFS) Traversal" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Video Embed URL (YouTube / Video)</label>
+                            <input type="url" name="video_url" class="form-control" placeholder="https://www.youtube.com/embed/..." required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Duration (Minutes)</label>
+                            <input type="number" name="duration_mins" class="form-control" value="20" min="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Lecture Notes / Content (Markdown)</label>
+                            <textarea name="content" class="form-control" rows="4" placeholder="Enter key points, pseudocode, and theoretical explanations..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; font-size: 13.5px;">
+                            Add Lesson to Syllabus
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

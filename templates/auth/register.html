@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div style="min-height: calc(100vh - 160px); display: flex; align-items: center; justify-content: center; padding: 40px 20px;">
+    <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); width: 100%; max-width: 520px; padding: 36px; box-shadow: var(--shadow-lg);">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <div style="width: 54px; height: 54px; border-radius: var(--radius-md); background: rgba(33, 140, 255, 0.12); color: var(--royal-blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 26px;">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Create Your Account</h2>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">Join the Smart Education academic portal</p>
+        </div>
+
+        <!-- Role Selector Tabs -->
+        <div style="display: flex; background: var(--bg-primary); border-radius: var(--radius-md); padding: 4px; margin-bottom: 24px; border: 1px solid var(--border-color);" id="regRoleTabs">
+            <button type="button" class="reg-role-btn active" data-role="student" style="flex: 1; padding: 9px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; background: var(--royal-blue); color: white;">
+                <i class="fa-solid fa-user-graduate"></i> Register as Student
+            </button>
+            <button type="button" class="reg-role-btn" data-role="teacher" style="flex: 1; padding: 9px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; background: none; color: var(--text-secondary);">
+                <i class="fa-solid fa-chalkboard-user"></i> Register as Faculty
+            </button>
+        </div>
+
+        <!-- Registration Form -->
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <input type="hidden" name="role" id="regRoleInput" value="{{ role or 'student' }}">
+
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <div style="position: relative;">
+                    <i class="fa-regular fa-user" style="position: absolute; left: 14px; top: 14px; color: var(--text-muted);"></i>
+                    <input type="text" name="name" class="form-control" style="padding-left: 40px;" placeholder="e.g. Aryan Sharma" value="{{ name or '' }}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Academic / Institutional Email</label>
+                <div style="position: relative;">
+                    <i class="fa-regular fa-envelope" style="position: absolute; left: 14px; top: 14px; color: var(--text-muted);"></i>
+                    <input type="email" name="email" class="form-control" style="padding-left: 40px;" placeholder="name@domain.edu" value="{{ email or '' }}" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Department / Branch</label>
+                    <select name="department" class="form-control">
+                        <option value="Computer Science & Engineering">Computer Science & Engg</option>
+                        <option value="Information Technology">Information Technology</option>
+                        <option value="Artificial Intelligence & Data Science">AI & Data Science</option>
+                        <option value="Electronics & Communication">Electronics & Comm</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="enrollmentGroup">
+                    <label class="form-label">Enrollment / Roll No.</label>
+                    <input type="text" name="enrollment_number" class="form-control" placeholder="e.g. 0101CS221045">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 14px; color: var(--text-muted);"></i>
+                    <input type="password" name="password" class="form-control" style="padding-left: 40px; padding-right: 40px;" placeholder="At least 6 characters" minlength="6" required>
+                    <button type="button" class="toggle-password-btn" style="position: absolute; right: 12px; top: 12px; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 15px;">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Confirm Password</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-shield-check" style="position: absolute; left: 14px; top: 14px; color: var(--text-muted);"></i>
+                    <input type="password" name="confirm_password" class="form-control" style="padding-left: 40px;" placeholder="Re-enter password" minlength="6" required>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 24px; font-size: 13px; color: var(--text-secondary);">
+                By registering, you agree to the <a href="{{ url_for('main.terms') }}" style="color: var(--royal-blue);">Terms of Service</a> and <a href="{{ url_for('main.privacy') }}" style="color: var(--royal-blue);">Privacy Policy</a>.
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 13px; font-size: 15px;">
+                Create Account <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 24px; font-size: 14px; color: var(--text-secondary);">
+            Already have an account? 
+            <a href="{{ url_for('auth.login') }}" style="color: var(--royal-blue); font-weight: 600;">Sign In</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const roleBtns = document.querySelectorAll('.reg-role-btn');
+        const roleInput = document.getElementById('regRoleInput');
+        const enrollmentGroup = document.getElementById('enrollmentGroup');
+
+        roleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const role = btn.dataset.role;
+                roleInput.value = role;
+                roleBtns.forEach(b => {
+                    if (b === btn) {
+                        b.style.background = 'var(--royal-blue)';
+                        b.style.color = 'white';
+                    } else {
+                        b.style.background = 'none';
+                        b.style.color = 'var(--text-secondary)';
+                    }
+                });
+
+                if (role === 'teacher') {
+                    enrollmentGroup.style.display = 'none';
+                } else {
+                    enrollmentGroup.style.display = 'block';
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

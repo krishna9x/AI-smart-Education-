@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ assignment.title }} | Coursework Details{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 900px;">
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('assignments.index') }}" style="color: var(--royal-blue); font-size: 13px; font-weight: 600;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Assignments
+        </a>
+    </div>
+
+    <!-- Assignment Specifications Panel -->
+    <div class="panel" style="margin-bottom: 28px;">
+        <div class="panel-header">
+            <div>
+                <span class="badge badge-info" style="margin-bottom: 6px;">{{ assignment.course.title }}</span>
+                <h1 style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin-top: 4px;">{{ assignment.title }}</h1>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 13px; color: var(--text-muted);">Due Date:</div>
+                <strong style="color: var(--danger); font-size: 15px;">{{ assignment.due_date.strftime('%d %B, %Y') }}</strong>
+            </div>
+        </div>
+        <div class="panel-body">
+            <h4 style="font-size: 15px; margin-bottom: 10px; color: var(--text-primary);">Problem Statement & Deliverables:</h4>
+            <div style="background: var(--bg-primary); padding: 18px; border-radius: var(--radius-md); font-size: 14.5px; line-height: 1.8; color: var(--text-primary); border: 1px solid var(--border-color); white-space: pre-wrap;">{{ assignment.description }}</div>
+            <div style="margin-top: 14px; font-size: 13px; color: var(--text-muted);">
+                Maximum Evaluation Points: <strong>{{ assignment.max_marks }} Marks</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submission & Evaluation Panel -->
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-upload" style="color: var(--royal-blue);"></i> Student Submission & Evaluation</span>
+            {% if submission %}
+                {% if submission.status == 'graded' %}
+                    <span class="badge badge-success"><i class="fa-solid fa-check"></i> Graded: {{ submission.marks_obtained }} / {{ assignment.max_marks }}</span>
+                {% else %}
+                    <span class="badge badge-info"><i class="fa-solid fa-clock"></i> Submitted & Under Review</span>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class="panel-body">
+            {% if submission and submission.status == 'graded' %}
+                <div style="background: rgba(0,184,148,0.1); border: 1px solid #00b894; border-radius: var(--radius-md); padding: 20px; margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <strong style="font-size: 16px; color: #00b894;">Instructor Evaluation: {{ submission.marks_obtained }} / {{ assignment.max_marks }} Marks</strong>
+                        <span style="font-size: 12px; color: var(--text-muted);">Evaluated on {{ submission.graded_at.strftime('%d %b, %Y') if submission.graded_at else 'Recent' }}</span>
+                    </div>
+                    <p style="font-size: 14px; color: var(--text-primary); margin: 0;">
+                        <strong>Feedback:</strong> <em>"{{ submission.feedback or 'Good submission.' }}"</em>
+                    </p>
+                </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label class="form-label">Written Solution / Code Implementation</label>
+                    <textarea name="submission_text" class="form-control" rows="8" placeholder="Paste your code, derivation, or textual answers here...">{{ submission.submission_text if submission else '' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Upload Solution File (ZIP, PDF, Python, C++, Java)</label>
+                    <input type="file" name="file" class="form-control">
+                    {% if submission and submission.file_path %}
+                        <div style="margin-top: 6px; font-size: 12.5px; color: var(--text-muted);">
+                            Previously uploaded: <code>{{ submission.file_path }}</code>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+                    <button type="submit" class="btn-primary" style="padding: 12px 24px;">
+                        {% if submission %}Update Solution Submission{% else %}Submit Assignment{% endif %} <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

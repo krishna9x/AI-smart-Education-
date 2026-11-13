@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}Document Assistant (RAG) | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-file-pdf" style="color: #e74c3c;"></i> PDF Study Document Q&A (RAG)</h1>
+            <p class="welcome-subtitle">Upload lecture notes or textbook chapters to ask questions grounded with exact page references</p>
+        </div>
+        <a href="{{ url_for('ai.chat_view') }}" class="btn-primary" style="font-size: 13px;">
+            <i class="fa-solid fa-comments"></i> General AI Chat
+        </a>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Left: Upload & Document Selector -->
+        <div>
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Document (PDF / TXT)</span>
+                </div>
+                <div class="panel-body">
+                    <form id="docUploadForm">
+                        <div class="form-group">
+                            <label class="form-label">Select PDF Notes / Syllabus</label>
+                            <input type="file" id="docFileInput" class="form-control" accept=".pdf,.txt" required>
+                        </div>
+                        <button type="submit" id="uploadDocBtn" class="btn-primary" style="width: 100%; justify-content: center;">
+                            Extract & Index Document <i class="fa-solid fa-gears"></i>
+                        </button>
+                    </form>
+                    <div id="uploadStatus" style="margin-top: 12px; font-size: 13px; display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Uploaded Documents Library -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-folder"></i> Indexed Study Documents</span>
+                </div>
+                <div class="panel-body">
+                    <div id="docsList" style="display: flex; flex-direction: column; gap: 10px;">
+                        {% if documents %}
+                            {% for d in documents %}
+                            <div class="doc-card-item {% if loop.first %}active{% endif %}" data-id="{{ d.id }}" style="padding: 12px 14px; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; transition: 0.2s;" onclick="selectDoc({{ d.id }}, '{{ d.filename }}', this)">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <strong style="font-size: 14px; color: var(--text-primary);"><i class="fa-solid fa-file-pdf" style="color: #e74c3c; margin-right: 6px;"></i> {{ d.filename }}</strong>
+                                    <span class="badge badge-info">{{ d.page_count }} Pages</span>
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">{{ d.file_size }} KB &bull; Indexed</div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p style="color: var(--text-muted); font-size: 13.5px;" id="noDocsMsg">No documents uploaded yet. Upload a PDF above to begin.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Grounded Q&A Arena -->
+        <div>
+            <div class="panel">
+                <div class="panel-header" style="background: var(--navy-dark); color: white;">
+                    <div>
+                        <strong id="activeDocTitle" style="font-size: 15px;">
+                            {% if documents %}{{ documents[0].filename }}{% else %}No Document Selected{% endif %}
+                        </strong>
+                        <div style="font-size: 11px; color: var(--accent-blue);">Retrieval-Augmented Generation (RAG) Grounding Active</div>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <!-- Q&A History Area -->
+                    <div id="docQAStream" style="min-height: 260px; max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; padding: 10px;">
+                        <div style="background: var(--bg-primary); padding: 16px; border-radius: var(--radius-md); font-size: 14px; color: var(--text-secondary); border: 1px solid var(--border-color);">
+                            <i class="fa-solid fa-lightbulb" style="color: var(--warning); margin-right: 6px;"></i>
+                            Select a document on the left and ask specific questions. The AI will extract relevant paragraphs and answer with page citations.
+                        </div>
+                    </div>
+
+                    <!-- Ask Box -->
+                    <form id="askDocForm" style="display: flex; gap: 10px;">
+                        <input type="text" id="docQueryInput" class="form-control" placeholder="Ask a question based on this document..." required>
+                        <button type="submit" id="askDocBtn" class="btn-primary" style="white-space: nowrap;">
+                            Ask Document <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let selectedDocId = {{ documents[0].id if documents else 'null' }};
+
+    function selectDoc(docId, filename, elem) {
+        selectedDocId = docId;
+        document.getElementById('activeDocTitle').textContent = filename;
+        document.querySelectorAll('.doc-card-item').forEach(c => c.style.borderColor = 'var(--border-color)');
+        if (elem) elem.style.borderColor = 'var(--royal-blue)';
+    }
+
+    // Document Upload Handler
+    document.getElementById('docUploadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fileInput = document.getElementById('docFileInput');
+        if (!fileInput.files.length) return;
+
+        const formData = new FormData();
+        formData.append('document', fileInput.files[0]);
+
+        const statusDiv = document.getElementById('uploadStatus');
+        const uploadBtn = document.getElementById('uploadDocBtn');
+
+        statusDiv.style.display = 'block';
+        statusDiv.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Parsing PDF text and generating semantic chunks...';
+        uploadBtn.disabled = true;
+
+        try {
+            const res = await fetch('/api/ai/upload-doc', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+            uploadBtn.disabled = false;
+
+            if (data.success) {
+                statusDiv.innerHTML = `<span style="color: #00b894;"><i class="fa-solid fa-check"></i> Successfully indexed "${data.filename}" (${data.pages} pages)!</span>`;
+                setTimeout(() => window.location.reload(), 1200);
+            } else {
+                statusDiv.innerHTML = `<span style="color: #e74c3c;"><i class="fa-solid fa-circle-exclamation"></i> ${data.error || 'Upload failed'}</span>`;
+            }
+        } catch (err) {
+            uploadBtn.disabled = false;
+            statusDiv.innerHTML = `<span style="color: #e74c3c;">Error communicating with server.</span>`;
+        }
+    });
+
+    // Ask Document Handler
+    document.getElementById('askDocForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('docQueryInput');
+        const query = input.value.trim();
+        if (!query) return;
+
+        if (!selectedDocId) {
+            alert('Please select or upload a document first!');
+            return;
+        }
+
+        const qaStream = document.getElementById('docQAStream');
+
+        // Append User Question
+        const userQ = document.createElement('div');
+        userQ.style.cssText = 'background: var(--royal-blue); color: white; padding: 12px 16px; border-radius: 12px 12px 2px 12px; align-self: flex-end; max-width: 80%; font-size: 14px;';
+        userQ.textContent = query;
+        qaStream.appendChild(userQ);
+
+        // Append Loading Indicator
+        const loadingDiv = document.createElement('div');
+        loadingDiv.style.cssText = 'background: var(--bg-primary); padding: 12px 16px; border-radius: 12px; font-size: 13.5px; color: var(--text-secondary); width: fit-content;';
+        loadingDiv.innerHTML = '<i class="fa-solid fa-magnifying-glass fa-spin" style="margin-right: 6px;"></i> Searching relevant document sections and formulating answer...';
+        qaStream.appendChild(loadingDiv);
+        qaStream.scrollTop = qaStream.scrollHeight;
+
+        input.value = '';
+
+        try {
+            const res = await fetch('/api/ai/ask-doc', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ document_id: selectedDocId, query: query })
+            });
+            const data = await res.json();
+            loadingDiv.remove();
+
+            const answerDiv = document.createElement('div');
+            answerDiv.style.cssText = 'background: var(--bg-primary); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px 12px 12px 2px; font-size: 14.5px; line-height: 1.7; color: var(--text-primary);';
+            
+            // Clean format
+            answerDiv.innerHTML = `<div style="white-space: pre-wrap;">${data.reply}</div>`;
+            qaStream.appendChild(answerDiv);
+            qaStream.scrollTop = qaStream.scrollHeight;
+        } catch (err) {
+            loadingDiv.remove();
+            const errDiv = document.createElement('div');
+            errDiv.style.cssText = 'color: #e74c3c; font-size: 13px;';
+            errDiv.textContent = 'Error getting document answer.';
+            qaStream.appendChild(errDiv);
+        }
+    });
+</script>
+{% endblock %}

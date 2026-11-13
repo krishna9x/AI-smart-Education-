@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}My Courses | Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-book-open"></i> Course Management</h1>
+            <p class="welcome-subtitle">Create, organize, and update course syllabi, modules, and video lectures</p>
+        </div>
+        <a href="{{ url_for('teacher.course_create') }}" class="btn-primary">
+            <i class="fa-solid fa-plus"></i> New Course
+        </a>
+    </div>
+
+    <div class="panel">
+        <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Category</th>
+                            <th>Level</th>
+                            <th>Total Lessons</th>
+                            <th>Enrolled Scholars</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if courses %}
+                            {% for c in courses %}
+                            <tr>
+                                <td>
+                                    <strong>{{ c.title }}</strong>
+                                    <div style="font-size: 12px; color: var(--text-muted);">{{ c.duration_hours }} Hours Duration</div>
+                                </td>
+                                <td><span class="badge badge-info">{{ c.category }}</span></td>
+                                <td>{{ c.level }}</td>
+                                <td>{{ c.total_lessons() }}</td>
+                                <td>{{ c.enrollments.count() }}</td>
+                                <td>
+                                    <a href="{{ url_for('teacher.course_chapters', id=c.id) }}" class="btn-primary" style="padding: 6px 14px; font-size: 12px;">
+                                        Manage Chapters & Lessons <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    No courses currently active. Click "New Course" to create one.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

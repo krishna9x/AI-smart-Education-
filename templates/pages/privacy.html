@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy Policy | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 850px;">
+    <div class="panel" style="padding: 36px;">
+        <h1 style="font-size: 26px; font-weight: 800; color: var(--text-primary); margin-bottom: 20px;">Privacy Policy</h1>
+        <div style="font-size: 14.5px; line-height: 1.8; color: var(--text-secondary); display: flex; flex-direction: column; gap: 16px;">
+            <p>At <strong>Smart Education</strong>, we are committed to safeguarding student data, academic coursework, and examination records. This policy outlines how user information is securely managed across our learning management system.</p>
+            
+            <h3 style="color: var(--text-primary); font-size: 18px; margin-top: 10px;">1. Information Collection</h3>
+            <p>We collect essential academic details such as full name, university email, academic department, and enrollment roll numbers strictly for platform authentication and grading workflows.</p>
+
+            <h3 style="color: var(--text-primary); font-size: 18px; margin-top: 10px;">2. AI Interaction Data & API Privacy</h3>
+            <p>Conversations with the AI Study Assistant and uploaded study documents are processed on server-side backend pipelines. The OpenAI API keys are kept strictly in secure environment variables and are never transmitted to frontend clients.</p>
+
+            <h3 style="color: var(--text-primary); font-size: 18px; margin-top: 10px;">3. Data Protection</h3>
+            <p>Passwords are protected with modern cryptographic hashing algorithms (PBKDF2/SHA-256). All user interactions are scoped strictly to authenticated session contexts.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

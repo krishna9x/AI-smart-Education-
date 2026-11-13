@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Online Exams | Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-file-signature"></i> Online Examination Management</h1>
+            <p class="welcome-subtitle">Create MCQ assessments, configure timers, and manage question banks</p>
+        </div>
+    </div>
+
+    <!-- Create Exam Form -->
+    <div class="panel" style="margin-bottom: 32px;">
+        <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-plus"></i> Schedule New Online Examination</span>
+        </div>
+        <div class="panel-body">
+            <form method="POST">
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">Exam Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Data Structures Mid-Term MCQ Assessment" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <input type="text" name="subject" class="form-control" placeholder="e.g. Data Structures & Algorithms" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Associated Course (Optional)</label>
+                        <select name="course_id" class="form-control">
+                            <option value="">None (General Subject Exam)</option>
+                            {% for c in my_courses %}
+                            <option value="{{ c.id }}">{{ c.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">Duration (Minutes)</label>
+                        <input type="number" name="duration_minutes" class="form-control" value="30" min="5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Total Marks</label>
+                        <input type="number" name="total_marks" class="form-control" value="50" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Passing Marks</label>
+                        <input type="number" name="passing_marks" class="form-control" value="20" min="1" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Student Instructions</label>
+                    <textarea name="instructions" class="form-control" rows="3" placeholder="1. Each question carries equal marks. 2. Auto-submission occurs on timer expiry."></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end;">
+                    <button type="submit" class="btn-primary">
+                        Save Exam & Add Questions <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing Exams List -->
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-list"></i> Scheduled Examinations</span>
+        </div>
+        <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Exam Title</th>
+                            <th>Subject</th>
+                            <th>Duration</th>
+                            <th>Total Questions</th>
+                            <th>Total Marks</th>
+                            <th>Submissions</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if exams %}
+                            {% for ex in exams %}
+                            <tr>
+                                <td><strong>{{ ex.title }}</strong></td>
+                                <td>{{ ex.subject }}</td>
+                                <td>{{ ex.duration_minutes }} Mins</td>
+                                <td>{{ ex.questions.count() }} questions</td>
+                                <td>{{ ex.total_marks }} pts (Pass: {{ ex.passing_marks }})</td>
+                                <td>{{ ex.results.count() }} scholars</td>
+                                <td>
+                                    <a href="{{ url_for('teacher.exam_questions', id=ex.id) }}" class="btn-primary" style="padding: 5px 12px; font-size: 11.5px;">
+                                        Questions & Key <i class="fa-solid fa-pen-to-square"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    No examinations scheduled. Use the form above to add an exam.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results for "{{ query }}" | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-magnifying-glass" style="color: var(--royal-blue);"></i> Search Results</h1>
+            <p class="welcome-subtitle">Showing {{ total_results }} matches for query: <strong>"{{ query }}"</strong></p>
+        </div>
+    </div>
+
+    <!-- Courses Matches -->
+    <div style="margin-bottom: 32px;">
+        <h3 style="font-size: 18px; color: var(--text-primary); margin-bottom: 14px;">Courses ({{ courses|length }})</h3>
+        {% if courses %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;">
+                {% for c in courses %}
+                <div class="panel" style="padding: 18px;">
+                    <span class="badge badge-info" style="margin-bottom: 6px;">{{ c.category }}</span>
+                    <h4 style="font-size: 16px; margin: 4px 0 8px; color: var(--text-primary);">{{ c.title }}</h4>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">{{ c.description[:110] }}...</p>
+                    <a href="{{ url_for('courses.detail', slug=c.slug) }}" class="btn-primary" style="padding: 5px 12px; font-size: 12px;">
+                        View Course <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="font-size: 13.5px; color: var(--text-muted);">No courses matching "{{ query }}".</p>
+        {% endif %}
+    </div>
+
+    <!-- Study Material Matches -->
+    <div style="margin-bottom: 32px;">
+        <h3 style="font-size: 18px; color: var(--text-primary); margin-bottom: 14px;">Digital Library Materials ({{ materials|length }})</h3>
+        {% if materials %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;">
+                {% for m in materials %}
+                <div class="panel" style="padding: 18px;">
+                    <span class="badge badge-warning" style="margin-bottom: 6px;">{{ m.category.upper() }}</span>
+                    <h4 style="font-size: 16px; margin: 4px 0 6px; color: var(--text-primary);">{{ m.title }}</h4>
+                    <div style="font-size: 12px; color: var(--royal-blue); margin-bottom: 10px;">{{ m.subject }}</div>
+                    <a href="{{ url_for('library.download', id=m.id) }}" class="btn-primary" style="padding: 5px 12px; font-size: 12px;">
+                        Download Note <i class="fa-solid fa-download"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="font-size: 13.5px; color: var(--text-muted);">No study materials matching "{{ query }}".</p>
+        {% endif %}
+    </div>
+
+    <!-- Exam Matches -->
+    <div>
+        <h3 style="font-size: 18px; color: var(--text-primary); margin-bottom: 14px;">Online Examinations ({{ exams|length }})</h3>
+        {% if exams %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;">
+                {% for ex in exams %}
+                <div class="panel" style="padding: 18px;">
+                    <span class="badge badge-info" style="margin-bottom: 6px;">{{ ex.subject }}</span>
+                    <h4 style="font-size: 16px; margin: 4px 0 6px; color: var(--text-primary);">{{ ex.title }}</h4>
+                    <div style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 12px;">Duration: {{ ex.duration_minutes }} Mins &bull; {{ ex.total_marks }} Marks</div>
+                    <a href="{{ url_for('exams.instructions', id=ex.id) }}" class="btn-primary" style="padding: 5px 12px; font-size: 12px;">
+                        Take Exam <i class="fa-solid fa-play"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="font-size: 13.5px; color: var(--text-muted);">No exams matching "{{ query }}".</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

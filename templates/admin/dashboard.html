@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Console | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-shield-halved" style="color: var(--royal-blue);"></i> University Administrator Console</h1>
+            <p class="welcome-subtitle">Dean of Academic Affairs & System Oversight Portal</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url_for('admin.users') }}" class="btn-primary" style="font-size: 13px;">
+                <i class="fa-solid fa-users-gear"></i> Manage Users
+            </a>
+            <a href="{{ url_for('admin.settings') }}" class="btn-secondary" style="font-size: 13px; color: var(--text-primary); border-color: var(--border-color);">
+                <i class="fa-solid fa-sliders"></i> System Settings
+            </a>
+        </div>
+    </div>
+
+    <!-- Admin KPI Cards -->
+    <div class="stat-cards-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_students }}</h3>
+                <p>Enrolled Students</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_teachers }}</h3>
+                <p>Faculty Members</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fa-solid fa-book"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_courses }}</h3>
+                <p>Curriculum Courses</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon yellow">
+                <i class="fa-solid fa-file-lines"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_materials }}</h3>
+                <p>Digital Library Notes</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon red">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_conversations }}</h3>
+                <p>AI Study Threads</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Left: Recent Users & Broadcast Form -->
+        <div>
+            <!-- Campus Broadcast Form -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-bullhorn" style="color: var(--warning);"></i> Broadcast Campus Announcement</span>
+                </div>
+                <div class="panel-body">
+                    <form method="POST" action="{{ url_for('admin.create_announcement') }}">
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px;">
+                            <div class="form-group">
+                                <label class="form-label">Announcement Title</label>
+                                <input type="text" name="title" class="form-control" placeholder="e.g. End-Term Examination Schedule & Admit Cards" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Target Audience</label>
+                                <select name="target_role" class="form-control">
+                                    <option value="all">Entire Campus (All)</option>
+                                    <option value="student">Students Only</option>
+                                    <option value="teacher">Faculty Only</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Message Content</label>
+                            <textarea name="content" class="form-control" rows="2" placeholder="Write campus advisory notice..." required></textarea>
+                        </div>
+
+                        <div style="display: flex; justify-content: flex-end;">
+                            <button type="submit" class="btn-primary" style="font-size: 13.5px;">
+                                Publish Notice <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Recent Users -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-users"></i> Recent User Registrations</span>
+                    <a href="{{ url_for('admin.users') }}" style="font-size: 13px; color: var(--royal-blue);">All Users</a>
+                </div>
+                <div class="panel-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Department</th>
+                                    <th>Joined On</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in recent_users %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ u.name }}</strong>
+                                        <div style="font-size: 11px; color: var(--text-muted);">{{ u.email }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if u.role == 'admin' %}badge-danger{% elif u.role == 'teacher' %}badge-info{% else %}badge-success{% endif %}">
+                                            {{ u.role.title() }}
+                                        </span>
+                                    </td>
+                                    <td>{{ u.department }}</td>
+                                    <td>{{ u.created_at.strftime('%d %b, %Y') }}</td>
+                                    <td>
+                                        {% if u.is_active %}
+                                            <span class="badge badge-success">Active</span>
+                                        {% else %}
+                                            <span class="badge badge-danger">Disabled</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Recent Announcements & System Info -->
+        <div>
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-bullhorn"></i> Campus Announcements</span>
+                </div>
+                <div class="panel-body">
+                    {% if announcements %}
+                        <div style="display: flex; flex-direction: column; gap: 14px;">
+                            {% for a in announcements %}
+                            <div style="padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+                                    <strong style="color: var(--text-primary); font-size: 14px;">{{ a.title }}</strong>
+                                    <span class="badge badge-info" style="font-size: 10px;">{{ a.target_role.upper() }}</span>
+                                </div>
+                                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">{{ a.content }}</p>
+                                <div style="font-size: 11px; color: var(--text-muted);">Posted by {{ a.posted_by }} &bull; {{ a.created_at.strftime('%d %b, %Y') }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="color: var(--text-muted); font-size: 13px;">No announcements logged.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

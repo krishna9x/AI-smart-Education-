@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Terms of Service | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 850px;">
+    <div class="panel" style="padding: 36px;">
+        <h1 style="font-size: 26px; font-weight: 800; color: var(--text-primary); margin-bottom: 20px;">Terms of Service</h1>
+        <div style="font-size: 14.5px; line-height: 1.8; color: var(--text-secondary); display: flex; flex-direction: column; gap: 16px;">
+            <p>Welcome to <strong>Smart Education</strong>. By registering an account or participating in academic modules, examinations, and AI-assisted coursework, you agree to comply with university academic honor codes and the following terms:</p>
+            
+            <h3 style="color: var(--text-primary); font-size: 18px; margin-top: 10px;">1. Academic Integrity</h3>
+            <p>Students must complete online examinations independently without unauthorized external collaboration. The LMS logs session timestamps, question attempts, and submission vectors.</p>
+
+            <h3 style="color: var(--text-primary); font-size: 18px; margin-top: 10px;">2. Attendance Criteria</h3>
+            <p>A minimum of 75% aggregate attendance is enforced by academic regulations for examination eligibility. The system automatically computes and flags shortages.</p>
+
+            <h3 style="color: var(--text-primary); font-size: 18px; margin-top: 10px;">3. Intellectual Property</h3>
+            <p>Study materials, lecture videos, and notes provided by faculty are protected academic works for personal non-commercial study only.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

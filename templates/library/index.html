@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Digital Library & Study Materials | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-book-bookmark" style="color: var(--royal-blue);"></i> Central Digital Library</h1>
+            <p class="welcome-subtitle">Curated university lecture notes, PYQs, solved question banks, and reference cheat sheets</p>
+        </div>
+        {% if current_user.is_authenticated and current_user.role in ['teacher', 'admin'] %}
+            <a href="{{ url_for('library.upload') }}" class="btn-primary">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Upload Material
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Subject & Category Filter Form -->
+    <div class="panel" style="margin-bottom: 30px; padding: 20px 24px;">
+        <form method="GET" style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <label style="font-size: 13px; font-weight: 600;">Subject:</label>
+                <select name="subject" class="form-control" style="width: 220px;" onchange="this.form.submit()">
+                    <option value="all" {% if current_subject == 'all' %}selected{% endif %}>All Engineering Subjects</option>
+                    {% for subj in subjects %}
+                    <option value="{{ subj }}" {% if current_subject == subj %}selected{% endif %}>{{ subj }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <label style="font-size: 13px; font-weight: 600;">Format:</label>
+                <select name="category" class="form-control" style="width: 180px;" onchange="this.form.submit()">
+                    {% for cat_key, cat_name in categories %}
+                    <option value="{{ cat_key }}" {% if current_category == cat_key %}selected{% endif %}>{{ cat_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px;">
+                <input type="text" name="q" class="form-control" placeholder="Search keywords in title..." value="{{ search_q }}">
+                <button type="submit" class="btn-primary" style="padding: 10px 18px; font-size: 13.5px;">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Materials Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+        {% if materials %}
+            {% for m in materials %}
+            <div class="panel" style="padding: 24px; display: flex; flex-direction: column;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                    <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: rgba(33, 140, 255, 0.12); color: var(--royal-blue); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                        {% if m.category == 'pyq' %}
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        {% elif m.category == 'cheat_sheet' %}
+                            <i class="fa-solid fa-bolt"></i>
+                        {% else %}
+                            <i class="fa-solid fa-file-pdf"></i>
+                        {% endif %}
+                    </div>
+                    <span class="badge badge-info">{{ m.category.upper() }}</span>
+                </div>
+
+                <h3 style="font-size: 17px; margin-bottom: 6px; color: var(--text-primary);">{{ m.title }}</h3>
+                <div style="font-size: 12.5px; color: var(--royal-blue); font-weight: 600; margin-bottom: 10px;">{{ m.subject }}</div>
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 20px; flex: 1;">
+                    {{ m.description or 'Official course study notes and examination practice questions.' }}
+                </p>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border-color); font-size: 12px; color: var(--text-muted);">
+                    <span><i class="fa-solid fa-download"></i> {{ m.downloads_count }} Downloads</span>
+                    <span><i class="fa-solid fa-hard-drive"></i> {{ m.file_size_kb }} KB</span>
+                    <a href="{{ url_for('library.download', id=m.id) }}" class="btn-primary" style="padding: 6px 14px; font-size: 12px;">
+                        Download <i class="fa-solid fa-arrow-down"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px;">
+                <i class="fa-solid fa-folder-open" style="font-size: 44px; color: var(--text-muted); margin-bottom: 14px;"></i>
+                <h3 style="font-size: 18px; color: var(--text-primary); margin-bottom: 6px;">No Materials Found</h3>
+                <p style="color: var(--text-secondary); font-size: 14px;">No study resources match your chosen filters.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Tracker | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-calendar-check" style="color: var(--royal-blue);"></i> Attendance Tracker</h1>
+            <p class="welcome-subtitle">Detailed subject-wise attendance and end-term examination eligibility status</p>
+        </div>
+        <div style="font-size: 18px; font-weight: 700; background: var(--bg-surface); padding: 10px 20px; border-radius: var(--radius-full); border: 1px solid var(--border-color);">
+            Aggregate: <span style="color: {% if overall_percentage >= 75 %}#00b894{% else %}#e74c3c{% endif %};">{{ overall_percentage }}%</span>
+        </div>
+    </div>
+
+    <!-- Eligibility Warning if below 75% -->
+    {% if overall_percentage < 75.0 %}
+    <div class="attendance-warning">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 22px;"></i>
+        <div>
+            <strong>Examination Eligibility Alert:</strong> Your attendance is currently {{ overall_percentage }}%, which is lower than the required 75%. Please attend forthcoming lectures and connect with your course coordinator.
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Subject Breakdown Cards -->
+    <h3 style="font-size: 18px; margin-bottom: 16px; color: var(--text-primary);">Subject-Wise Attendance Breakdown</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 32px;">
+        {% for s in subject_stats %}
+        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                <h4 style="font-size: 15px; color: var(--text-primary); font-weight: 600;">{{ s.subject }}</h4>
+                <span class="badge {% if s.percentage >= 75 %}badge-success{% else %}badge-danger{% endif %}">
+                    {{ s.percentage }}%
+                </span>
+            </div>
+            <div class="progress-bar-container" style="height: 8px;">
+                <div class="progress-bar-fill" style="width: {{ s.percentage }}%; background: {% if s.percentage >= 75 %}#00b894{% else %}#e74c3c{% endif %};"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-muted); margin-top: 10px;">
+                <span>Attended: <strong>{{ s.present }} / {{ s.total }}</strong> lectures</span>
+                <span>{% if s.is_low %}<span style="color: #e74c3c; font-weight: 600;">Shortage</span>{% else %}<span style="color: #00b894;">Eligible</span>{% endif %}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Daily Log Table -->
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-list-ul"></i> Attendance Daily Session Log</span>
+        </div>
+        <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if records %}
+                            {% for r in records %}
+                            <tr>
+                                <td><i class="fa-regular fa-calendar" style="color: var(--text-muted); margin-right: 6px;"></i> {{ r.date.strftime('%d %B, %Y') }}</td>
+                                <td><strong>{{ r.subject_name }}</strong></td>
+                                <td>
+                                    {% if r.status == 'Present' %}
+                                        <span class="badge badge-success"><i class="fa-solid fa-check"></i> Present</span>
+                                    {% elif r.status == 'Late' %}
+                                        <span class="badge badge-warning"><i class="fa-solid fa-clock"></i> Late</span>
+                                    {% else %}
+                                        <span class="badge badge-danger"><i class="fa-solid fa-xmark"></i> Absent</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 24px;">No attendance sessions logged yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

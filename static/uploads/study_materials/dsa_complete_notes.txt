@@ -1,0 +1,29 @@
+============================================================
+SMART EDUCATION - DIGITAL STUDY MATERIAL
+Subject: Data Structures & Algorithms (B.Tech CSE)
+Topic: Comprehensive Revision & Exam Preparation Guide
+============================================================
+
+1. Asymptotic Notations:
+   - Big-O (O): Upper bound on growth rate. Used to describe worst-case complexity.
+   - Big-Omega: Lower bound, representing best-case scenario.
+   - Big-Theta: Tight bound, when upper and lower bounds match.
+
+2. Master Theorem for Divide-and-Conquer Recurrences:
+   T(n) = a * T(n/b) + f(n)
+   Case 1: If f(n) = O(n^(log_b(a) - e)), then T(n) = Theta(n^(log_b(a)))
+   Case 2: If f(n) = Theta(n^(log_b(a))), then T(n) = Theta(n^(log_b(a)) * log n)
+   Case 3: If f(n) = Omega(n^(log_b(a) + e)), then T(n) = Theta(f(n))
+
+3. Binary Search Trees (BST):
+   - For every node N, keys in left subtree < N.key < keys in right subtree.
+   - Inorder traversal always yields sorted keys.
+   - Average Search: O(log n), Worst Case (Skewed): O(n).
+   - Self-balancing trees: AVL Trees (balance factor in {-1, 0, 1}) and Red-Black Trees.
+
+4. Graph Algorithms:
+   - BFS uses Queue: O(V + E)
+   - DFS uses Stack/Recursion: O(V + E)
+   - Dijkstra's Algorithm: Single source shortest path with non-negative weights using Min-Heap: O((V + E) log V).
+   - Bellman-Ford: Handles negative edge weights, detects negative cycles: O(V * E).
+   - Floyd-Warshall: All-pairs shortest path: O(V^3).

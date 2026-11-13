@@ -1,0 +1,329 @@
+/* ============================================================
+   SMART EDUCATION - ONLINE EXAMINATION & CERTIFICATE STYLES
+   ============================================================ */
+
+.exam-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--bg-primary);
+}
+
+.exam-topbar {
+    height: 70px;
+    background: var(--navy-dark);
+    color: white;
+    padding: 0 4%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.timer-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 8px 18px;
+    border-radius: var(--radius-full);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.timer-box.timer-warning {
+    background: rgba(231, 76, 60, 0.25);
+    color: #ff7675;
+    border: 1px solid #ff7675;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0.7; }
+}
+
+/* Exam Layout: Question Area vs Question Palette */
+.exam-body-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 28px;
+    padding: 28px 4%;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+@media (max-width: 992px) {
+    .exam-body-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.question-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+}
+
+.question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.question-number {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--royal-blue);
+}
+
+.question-marks {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-primary);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+}
+
+.question-title {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+.options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 30px;
+}
+
+.option-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+    background: var(--bg-surface);
+}
+
+.option-label:hover {
+    border-color: var(--royal-blue);
+    background: rgba(33, 140, 255, 0.04);
+}
+
+.option-label input[type="radio"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--text-muted);
+    border-radius: 50%;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.option-label input[type="radio"]:checked {
+    border-color: var(--royal-blue);
+}
+
+.option-label input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--royal-blue);
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+}
+
+.option-label.selected {
+    border-color: var(--royal-blue);
+    background: rgba(33, 140, 255, 0.08);
+}
+
+.exam-nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Question Palette */
+.palette-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+}
+
+.palette-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+}
+
+.palette-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.palette-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.palette-btn.current {
+    border-color: var(--royal-blue);
+    box-shadow: 0 0 0 2px var(--royal-blue);
+}
+
+.palette-btn.answered {
+    background: #00b894;
+    color: white;
+    border-color: #00b894;
+}
+
+.palette-btn.review {
+    background: #f39c12;
+    color: white;
+    border-color: #f39c12;
+}
+
+.palette-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border-color);
+    padding-top: 16px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.legend-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.legend-box.answered { background: #00b894; }
+.legend-box.review { background: #f39c12; }
+.legend-box.unattempted { background: var(--border-color); }
+
+/* Result Scorecard */
+.result-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    text-align: center;
+    max-width: 650px;
+    margin: 30px auto;
+    box-shadow: var(--shadow-md);
+}
+
+.score-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    margin: 20px auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 8px solid var(--royal-blue);
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--royal-blue);
+}
+
+.score-circle.passed {
+    border-color: #00b894;
+    color: #00b894;
+}
+
+.score-circle.failed {
+    border-color: #e74c3c;
+    color: #e74c3c;
+}
+
+/* Certificate Styles */
+.certificate-frame {
+    background: white;
+    color: #1a252f;
+    border: 12px solid #0b203b;
+    padding: 50px 40px;
+    max-width: 850px;
+    margin: 30px auto;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    position: relative;
+    border-radius: 8px;
+}
+
+.cert-border-inner {
+    border: 2px dashed #218cff;
+    padding: 30px;
+}
+
+.cert-title {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #0b203b;
+    text-transform: uppercase;
+}
+
+.cert-recipient {
+    font-size: 28px;
+    font-weight: 700;
+    color: #218cff;
+    margin: 20px 0;
+    text-decoration: underline;
+}
+
+.cert-signatures {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+    padding: 0 40px;
+}

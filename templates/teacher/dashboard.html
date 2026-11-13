@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Faculty Dashboard | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title">Faculty Portal: {{ current_user.name }} 👨‍🏫</h1>
+            <p class="welcome-subtitle">Department of {{ current_user.department }} &bull; Academic Management Console</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url_for('teacher.course_create') }}" class="btn-primary" style="font-size: 13px;">
+                <i class="fa-solid fa-plus"></i> Create Course
+            </a>
+            <a href="{{ url_for('teacher.attendance') }}" class="btn-secondary" style="font-size: 13px;">
+                <i class="fa-solid fa-clipboard-check"></i> Mark Attendance
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards Grid -->
+    <div class="stat-cards-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fa-solid fa-book-bookmark"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ my_courses|length }}</h3>
+                <p>Courses Instructed</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_enrollments }}</h3>
+                <p>Enrolled Students</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon yellow">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ pending_submissions|length }}</h3>
+                <p>Submissions to Grade</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ my_exams|length }}</h3>
+                <p>Scheduled Tests</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main 2-Column Grid -->
+    <div class="dashboard-grid">
+        <!-- Left: My Courses & Submissions to grade -->
+        <div>
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-chalkboard"></i> Active Courses Instructed</span>
+                    <a href="{{ url_for('teacher.courses') }}" style="font-size: 13px; color: var(--royal-blue);">Manage Courses</a>
+                </div>
+                <div class="panel-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Course Title</th>
+                                    <th>Category</th>
+                                    <th>Lessons</th>
+                                    <th>Enrolled</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if my_courses %}
+                                    {% for c in my_courses %}
+                                    <tr>
+                                        <td><strong>{{ c.title }}</strong></td>
+                                        <td><span class="badge badge-info">{{ c.category }}</span></td>
+                                        <td>{{ c.total_lessons() }}</td>
+                                        <td>{{ c.enrollments.count() }} students</td>
+                                        <td>
+                                            <a href="{{ url_for('teacher.course_chapters', id=c.id) }}" class="btn-primary" style="padding: 5px 12px; font-size: 11.5px;">
+                                                Syllabus & Lessons <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                                            No courses created yet. Click "Create Course" to add your curriculum.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Submissions to Grade -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-list-check" style="color: var(--warning);"></i> Student Assignment Submissions</span>
+                    <a href="{{ url_for('teacher.assignments') }}" style="font-size: 13px; color: var(--royal-blue);">Full Gradebook</a>
+                </div>
+                <div class="panel-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Assignment</th>
+                                    <th>Submitted On</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if pending_submissions %}
+                                    {% for sub in pending_submissions %}
+                                    <tr>
+                                        <td><strong>{{ sub.student.name }}</strong> ({{ sub.student.enrollment_number or 'CS' }})</td>
+                                        <td>{{ sub.assignment.title }}</td>
+                                        <td>{{ sub.submitted_at.strftime('%d %b, %H:%M') }}</td>
+                                        <td>
+                                            <a href="{{ url_for('teacher.assignments') }}" class="btn-primary" style="padding: 5px 12px; font-size: 11.5px;">
+                                                Evaluate <i class="fa-solid fa-check"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 24px;">All student submissions evaluated!</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Faculty Quick Actions -->
+        <div>
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-sliders"></i> Faculty Operations</span>
+                </div>
+                <div class="panel-body" style="display: flex; flex-direction: column; gap: 12px;">
+                    <a href="{{ url_for('teacher.course_create') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px;">
+                        <i class="fa-solid fa-circle-plus" style="color: var(--royal-blue);"></i> Add New Course
+                    </a>
+                    <a href="{{ url_for('teacher.attendance') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px;">
+                        <i class="fa-solid fa-clipboard-user" style="color: #00b894;"></i> Mark Daily Attendance
+                    </a>
+                    <a href="{{ url_for('teacher.assignments') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px;">
+                        <i class="fa-solid fa-file-pen" style="color: #f39c12;"></i> Create / Grade Assignments
+                    </a>
+                    <a href="{{ url_for('teacher.exams') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px;">
+                        <i class="fa-solid fa-laptop-file" style="color: #8e44ad;"></i> Create Online Exam & MCQs
+                    </a>
+                    <a href="{{ url_for('library.upload') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px;">
+                        <i class="fa-solid fa-cloud-arrow-up" style="color: var(--royal-blue);"></i> Upload Notes & PYQs to Library
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

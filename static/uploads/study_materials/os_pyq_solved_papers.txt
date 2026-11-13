@@ -1,0 +1,19 @@
+============================================================
+SMART EDUCATION - PREVIOUS YEAR QUESTIONS (PYQ)
+Subject: Operating Systems (End-Term Examination 2020-2025)
+============================================================
+
+Q1. Explain the 4 necessary conditions for Deadlock. (10 Marks)
+Answer:
+1. Mutual Exclusion: Resources must be non-shareable.
+2. Hold and Wait: A process holds at least one resource and awaits others.
+3. No Preemption: Held resources cannot be taken by force.
+4. Circular Wait: A closed loop of processes waiting for each other.
+
+Q2. What is Belady's Anomaly? Which page replacement algorithm suffers from it? (5 Marks)
+Answer:
+Belady's Anomaly describes a phenomenon where increasing the number of page frames results in an increase in the number of page faults. It occurs in FIFO (First-In, First-Out) replacement because FIFO does not possess the stack property. LRU and Optimal algorithms never suffer from Belady's Anomaly.
+
+Q3. Compare Paging and Segmentation. (10 Marks)
+Answer:
+Paging divides logical memory into fixed-size blocks called pages, and physical memory into frames. It suffers from internal fragmentation. Segmentation divides memory into variable-sized logical modules (functions, arrays, stack) and suffers from external fragmentation.

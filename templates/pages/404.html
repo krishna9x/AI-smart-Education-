@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}404 - Page Not Found | Smart Education{% endblock %}
+
+{% block content %}
+<div style="min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 40px 20px; text-align: center;">
+    <div style="max-width: 500px;">
+        <h1 style="font-size: 80px; font-weight: 800; color: var(--royal-blue); margin-bottom: 0;">404</h1>
+        <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px;">Lesson or Page Not Found</h2>
+        <p style="color: var(--text-secondary); font-size: 15px; margin-bottom: 24px;">The requested academic page, lecture video, or library material does not exist or has been relocated.</p>
+        <a href="{{ url_for('main.index') }}" class="btn-primary">
+            Return to Homepage <i class="fa-solid fa-house"></i>
+        </a>
+    </div>
+</div>
+{% endblock %}

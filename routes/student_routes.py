@@ -1,0 +1,182 @@
+from datetime import datetime, timezone
+from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask_login import login_required, current_user
+from models import db, User, Course, Enrollment, Assignment, Submission, Exam, ExamResult, Attendance, Notification, Certificate, LessonProgress
+
+student_bp = Blueprint('student', __name__, url_prefix='/student')
+
+@student_bp.before_request
+@login_required
+def require_student():
+    # Allow admins to preview student screens if needed, otherwise ensure student role
+    if current_user.role not in ['student', 'admin']:
+        flash('Access restricted to students.', 'warning')
+        return redirect(url_for('teacher.dashboard'))
+
+
+@student_bp.route('/dashboard')
+def dashboard():
+    # Enrolled courses
+    enrollments = Enrollment.query.filter_by(user_id=current_user.id).all()
+    enrolled_courses = [e.course for e in enrollments]
+    
+    # Assignments & Submissions
+    submitted_assignment_ids = [s.assignment_id for s in Submission.query.filter_by(student_id=current_user.id).all()]
+    all_course_ids = [e.course_id for e in enrollments]
+    
+    pending_assignments = []
+    if all_course_ids:
+        pending_assignments = Assignment.query.filter(
+            Assignment.course_id.in_(all_course_ids),
+            ~Assignment.id.in_(submitted_assignment_ids)
+        ).order_by(Assignment.due_date.asc()).limit(5).all()
+        
+    # Exams & Results
+    taken_exam_ids = [r.exam_id for r in ExamResult.query.filter_by(student_id=current_user.id).all()]
+    upcoming_exams = Exam.query.filter(~Exam.id.in_(taken_exam_ids), Exam.is_published == True).limit(4).all()
+    recent_results = ExamResult.query.filter_by(student_id=current_user.id).order_by(ExamResult.submitted_at.desc()).limit(5).all()
+    
+    # Attendance
+    attendance_pct = current_user.get_attendance_percentage()
+    recent_attendance = Attendance.query.filter_by(student_id=current_user.id).order_by(Attendance.date.desc()).limit(10).all()
+    
+    # Completed lessons count
+    completed_lessons_count = LessonProgress.query.filter_by(user_id=current_user.id, is_completed=True).count()
+    
+    # Certificates count
+    certificates_count = Certificate.query.filter_by(user_id=current_user.id).count()
+    
+    # Unread notifications
+    notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.created_at.desc()).limit(6).all()
+    
+    # Time-based greeting
+    current_hour = datetime.now().hour
+    if current_hour < 12:
+        greeting = "Good Morning"
+    elif current_hour < 17:
+        greeting = "Good Afternoon"
+    else:
+        greeting = "Good Evening"
+        
+    return render_template(
+        'student/dashboard.html',
+        enrollments=enrollments,
+        enrolled_courses=enrolled_courses,
+        pending_assignments=pending_assignments,
+        upcoming_exams=upcoming_exams,
+        recent_results=recent_results,
+        attendance_pct=attendance_pct,
+        recent_attendance=recent_attendance,
+        completed_lessons_count=completed_lessons_count,
+        certificates_count=certificates_count,
+        notifications=notifications,
+        greeting=greeting
+    )
+
+
+@student_bp.route('/profile', methods=['GET', 'POST'])
+def profile():
+    if request.method == 'POST':
+        name = request.form.get('name', '').strip()
+        bio = request.form.get('bio', '').strip()
+        phone = request.form.get('phone', '').strip()
+        department = request.form.get('department', '').strip()
+        current_pwd = request.form.get('current_password', '')
+        new_pwd = request.form.get('new_password', '')
+        
+        if name:
+            current_user.name = name
+        current_user.bio = bio
+        current_user.phone = phone
+        if department:
+            current_user.department = department
+            
+        if current_pwd and new_pwd:
+            if current_user.check_password(current_pwd):
+                current_user.set_password(new_pwd)
+                flash('Password updated successfully!', 'success')
+            else:
+                flash('Current password incorrect.', 'danger')
+                
+        db.session.commit()
+        flash('Profile settings updated successfully!', 'success')
+        return redirect(url_for('student.profile'))
+        
+    return render_template('student/profile.html')
+
+
+@student_bp.route('/attendance')
+def attendance():
+    records = Attendance.query.filter_by(student_id=current_user.id).order_by(Attendance.date.desc()).all()
+    total_classes = len(records)
+    present_classes = sum(1 for r in records if r.status in ['Present', 'Late'])
+    pct = round((present_classes / total_classes * 100), 1) if total_classes > 0 else 100.0
+    
+    # Subject-wise breakdown
+    subjects = {}
+    for r in records:
+        if r.subject_name not in subjects:
+            subjects[r.subject_name] = {'total': 0, 'present': 0}
+        subjects[r.subject_name]['total'] += 1
+        if r.status in ['Present', 'Late']:
+            subjects[r.subject_name]['present'] += 1
+            
+    subject_stats = []
+    for subj, data in subjects.items():
+        s_pct = round((data['present'] / data['total'] * 100), 1) if data['total'] > 0 else 100.0
+        subject_stats.append({
+            'subject': subj,
+            'total': data['total'],
+            'present': data['present'],
+            'percentage': s_pct,
+            'is_low': s_pct < 75.0
+        })
+        
+    return render_template(
+        'student/attendance.html',
+        records=records,
+        total_classes=total_classes,
+        present_classes=present_classes,
+        overall_percentage=pct,
+        subject_stats=subject_stats
+    )
+
+
+@student_bp.route('/certificates')
+def certificates():
+    certs = Certificate.query.filter_by(user_id=current_user.id).order_by(Certificate.issue_date.desc()).all()
+    return render_template('student/certificates.html', certificates=certs)
+
+
+@student_bp.route('/leaderboard')
+def leaderboard():
+    # Top students ranked by completed lessons and exam scores
+    students = User.query.filter_by(role='student', is_active=True).all()
+    leaderboard_data = []
+    
+    for s in students:
+        exam_points = sum(r.score for r in s.exam_results)
+        lessons_points = LessonProgress.query.filter_by(user_id=s.id, is_completed=True).count() * 10
+        total_points = exam_points + lessons_points + (s.streak_days or 1) * 5
+        
+        # Badges
+        badges = []
+        if (s.streak_days or 1) >= 5:
+            badges.append({'name': 'Consistent Learner', 'icon': 'fa-fire', 'color': '#ff7675'})
+        if s.exam_results.count() >= 2:
+            badges.append({'name': 'Quiz Master', 'icon': 'fa-award', 'color': '#fdcb6e'})
+        if s.certificates.count() >= 1:
+            badges.append({'name': 'Course Certified', 'icon': 'fa-graduation-cap', 'color': '#0984e3'})
+        if total_points >= 100:
+            badges.append({'name': 'Top Scholar', 'icon': 'fa-crown', 'color': '#f1c40f'})
+            
+        leaderboard_data.append({
+            'user': s,
+            'points': total_points,
+            'badges': badges,
+            'exams_taken': s.exam_results.count(),
+            'streak': s.streak_days or 1
+        })
+        
+    leaderboard_data.sort(key=lambda x: x['points'], reverse=True)
+    return render_template('student/leaderboard.html', leaderboard=leaderboard_data)

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}System Settings & Diagnostics | Admin Console{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 900px;">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-server"></i> System Settings & Architecture Status</h1>
+            <p class="welcome-subtitle">Server diagnostics, database connectivity, and OpenAI API environment verify</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-microchip" style="color: var(--royal-blue);"></i> AI Model & API Configuration</span>
+        </div>
+        <div class="panel-body">
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-primary); border-radius: var(--radius-md);">
+                    <div>
+                        <strong>OpenAI API Key:</strong>
+                        <div style="font-size: 12px; color: var(--text-muted);">Loaded from server-side environment variable <code>OPENAI_API_KEY</code></div>
+                    </div>
+                    <div>
+                        {% if openai_key_set %}
+                            <span class="badge badge-success"><i class="fa-solid fa-check"></i> Configured in .env</span>
+                        {% else %}
+                            <span class="badge badge-warning"><i class="fa-solid fa-circle-exclamation"></i> SmartEdu Knowledge Engine Active (Fallback)</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-primary); border-radius: var(--radius-md);">
+                    <div>
+                        <strong>Target AI Model:</strong>
+                        <div style="font-size: 12px; color: var(--text-muted);">Default model configured for high-speed completions</div>
+                    </div>
+                    <code>{{ model_name }}</code>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-primary); border-radius: var(--radius-md);">
+                    <div>
+                        <strong>Database Engine:</strong>
+                        <div style="font-size: 12px; color: var(--text-muted);">SQLite for rapid development, fully PostgreSQL compliant via SQLAlchemy</div>
+                    </div>
+                    <code>{{ db_uri.split('/')[-1] if 'sqlite' in db_uri else 'PostgreSQL' }}</code>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-primary); border-radius: var(--radius-md);">
+                    <div>
+                        <strong>Document RAG Vector Pipeline:</strong>
+                        <div style="font-size: 12px; color: var(--text-muted);">pypdf document extractor with semantic chunking & keyword-grounded retrieval</div>
+                    </div>
+                    <span class="badge badge-success"><i class="fa-solid fa-check"></i> Operational</span>
+                </div>
+            </div>
+
+            <div style="margin-top: 24px; padding: 14px; background: rgba(33, 140, 255, 0.08); border-radius: var(--radius-md); font-size: 13px; color: var(--text-secondary);">
+                <strong><i class="fa-solid fa-circle-info"></i> How to add / update your live OpenAI API key:</strong><br>
+                Open <code>.env</code> in your project directory and set <code>OPENAI_API_KEY=sk-...your-key...</code>. The server automatically reads the key for live GPT-4o-mini completions without rebuilding.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

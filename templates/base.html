@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Education | AI-Powered Learning Management System{% endblock %}</title>
+    
+    <!-- Core Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    
+    <!-- Icons (Font Awesome 6.5.2) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- KaTeX for Mathematical Formulations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Unified Responsive Sidebar -->
+    <aside class="sidebar">
+        <a href="{{ url_for('main.index') }}" class="side-logo" title="Smart Education">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </a>
+
+        <!-- Public / Student Links -->
+        <a href="{{ url_for('main.index') }}" class="side-link {% if request.endpoint == 'main.index' %}active{% endif %}" title="Home">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="{{ url_for('courses.index') }}" class="side-link {% if 'courses' in request.endpoint %}active{% endif %}" title="Courses">
+            <i class="fa-solid fa-book-open"></i>
+            <span>Courses</span>
+        </a>
+
+        <!-- AI Assistant (Highlight) -->
+        <a href="{{ url_for('ai.chat_view') }}" class="side-link {% if 'ai' in request.endpoint %}active{% endif %}" title="AI Assistant" style="color: #2995ff;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI Tutor</span>
+        </a>
+
+        <a href="{{ url_for('library.index') }}" class="side-link {% if 'library' in request.endpoint %}active{% endif %}" title="Digital Library">
+            <i class="fa-solid fa-file-lines"></i>
+            <span>Library</span>
+        </a>
+
+        <a href="{{ url_for('exams.index') }}" class="side-link {% if 'exams' in request.endpoint %}active{% endif %}" title="Online Exams">
+            <i class="fa-solid fa-circle-play"></i>
+            <span>Exams</span>
+        </a>
+
+        {% if current_user.is_authenticated %}
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="side-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}" title="Dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Portal</span>
+                </a>
+                <a href="{{ url_for('assignments.index') }}" class="side-link {% if 'assignments' in request.endpoint %}active{% endif %}" title="Assignments">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Tasks</span>
+                </a>
+            {% elif current_user.role == 'teacher' %}
+                <a href="{{ url_for('teacher.dashboard') }}" class="side-link {% if 'teacher' in request.endpoint %}active{% endif %}" title="Faculty Dashboard">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>Faculty</span>
+                </a>
+            {% elif current_user.role == 'admin' %}
+                <a href="{{ url_for('admin.dashboard') }}" class="side-link {% if 'admin' in request.endpoint %}active{% endif %}" title="Admin Console">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Admin</span>
+                </a>
+            {% endif %}
+        {% endif %}
+
+        <!-- Bottom Controls -->
+        <div class="side-bottom">
+            <button class="theme-toggle-btn" title="Toggle Dark/Light Mode">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('student.profile') if current_user.role == 'student' else '#' }}" class="side-link" title="{{ current_user.name }}">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>Profile</span>
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="side-link" title="Login">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    <span>Login</span>
+                </a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- Main Website Container -->
+    <div class="main-content">
+        <!-- Sticky Navbar -->
+        <nav class="navbar">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="mobile-menu-btn" aria-label="Toggle Sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <a href="{{ url_for('main.index') }}" class="logo">
+                    Smart<span>Education</span>
+                    <span class="badge-pro">AI LMS</span>
+                </a>
+            </div>
+
+            <div class="nav-links">
+                <a href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">Home</a>
+                <a href="{{ url_for('courses.index') }}" class="{% if 'courses' in request.endpoint %}active{% endif %}">Courses</a>
+                <a href="{{ url_for('ai.chat_view') }}" class="{% if 'ai' in request.endpoint %}active{% endif %}">
+                    <i class="fa-solid fa-sparkles" style="color: var(--accent-blue);"></i> AI Assistant
+                </a>
+                <a href="{{ url_for('library.index') }}" class="{% if 'library' in request.endpoint %}active{% endif %}">Digital Library</a>
+                <a href="{{ url_for('exams.index') }}" class="{% if 'exams' in request.endpoint %}active{% endif %}">Exams</a>
+                <a href="{{ url_for('main.about') }}">About</a>
+                <a href="{{ url_for('main.contact') }}">Contact</a>
+            </div>
+
+            <div class="nav-actions">
+                <!-- Global Search Form -->
+                <form action="{{ url_for('main.search') }}" method="GET" style="display: flex; align-items: center; position: relative;">
+                    <input type="text" name="q" placeholder="Search courses, notes..." 
+                           style="padding: 7px 30px 7px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white; font-size: 13px; width: 180px; outline: none;">
+                    <button type="submit" style="position: absolute; right: 10px; background: none; border: none; color: #c4d2e5; cursor: pointer;">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
+
+                {% if current_user.is_authenticated %}
+                    <div class="user-nav-pill">
+                        <i class="fa-solid fa-circle-user user-avatar-icon"></i>
+                        <span>{{ current_user.name.split()[0] }} ({{ current_user.role.title() }})</span>
+                        <a href="{{ url_for('auth.logout') }}" title="Logout" style="color: #ff7675; margin-left: 6px;">
+                            <i class="fa-solid fa-power-off"></i>
+                        </a>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn-secondary" style="font-size: 13px; padding: 8px 16px;">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="nav-btn" style="font-size: 13px; padding: 8px 18px;">
+                        Get Started
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <!-- Flash Messages -->
+        <div class="flash-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <span><i class="fa-solid fa-circle-info" style="margin-right: 8px;"></i> {{ message }}</span>
+                            <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; font-size: 16px; cursor: pointer; color: inherit;">&times;</button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Dynamic Page Content -->
+        <main style="flex: 1;">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Professional Footer -->
+        <footer>
+            <div class="footer-content">
+                <div>
+                    <h3 style="color: white; margin-bottom: 6px;">Smart<span>Education</span></h3>
+                    <p style="font-size: 13px; color: #a0b2c6;">AI-Powered Academic Learning Management System &copy; {{ current_year }}</p>
+                </div>
+                <div class="footer-links">
+                    <a href="{{ url_for('main.about') }}">About Platform</a>
+                    <a href="{{ url_for('main.faq') }}">FAQ</a>
+                    <a href="{{ url_for('main.privacy') }}">Privacy Policy</a>
+                    <a href="{{ url_for('main.terms') }}">Terms of Service</a>
+                    <a href="{{ url_for('main.contact') }}">Help & Support</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

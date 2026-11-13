@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Help & Academic Support | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 900px;">
+    <div style="text-align: center; margin-bottom: 36px;">
+        <p class="section-tag" style="justify-content: center;">CONNECT WITH US</p>
+        <h1 style="font-size: 32px; font-weight: 800; color: var(--text-primary); margin-bottom: 10px;">Academic Support & Inquiries</h1>
+        <p style="color: var(--text-secondary); font-size: 15px;">Have questions about coursework, examination eligibility, or platform features?</p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-body" style="padding: 36px;">
+            <form method="POST" action="{{ url_for('main.contact') }}">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Your name" value="{{ current_user.name if current_user.is_authenticated else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="your.email@domain.com" value="{{ current_user.email if current_user.is_authenticated else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Subject / Topic</label>
+                    <input type="text" name="subject" class="form-control" placeholder="e.g. Course Enrollment or Attendance Query" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Detailed Message</label>
+                    <textarea name="message" class="form-control" rows="5" placeholder="Describe your query in detail..." required></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+                    <button type="submit" class="btn-primary" style="padding: 12px 28px;">
+                        Send Inquiries <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Question Bank: {{ exam.title }} | Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <a href="{{ url_for('teacher.exams') }}" style="color: var(--royal-blue); font-size: 13px; font-weight: 600;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Exams
+            </a>
+            <h1 class="welcome-title" style="margin-top: 6px;">Questions: {{ exam.title }}</h1>
+            <p class="welcome-subtitle">Subject: {{ exam.subject }} &bull; Duration: {{ exam.duration_minutes }} Mins</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Left: Current Questions List -->
+        <div>
+            {% if exam.questions.count() > 0 %}
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    {% for q in exam.questions %}
+                    <div class="panel" style="padding: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                            <strong style="color: var(--royal-blue); font-size: 15px;">Q{{ loop.index }}. {{ q.question_text }}</strong>
+                            <span class="badge badge-info">{{ q.marks }} Marks</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13.5px; margin-bottom: 14px;">
+                            <div style="padding: 6px 10px; border-radius: 6px; background: {% if q.correct_option == 'A' %}rgba(0,184,148,0.15); border: 1px solid #00b894;{% else %}var(--bg-primary);{% endif %}">
+                                <strong>A)</strong> {{ q.option_a }}
+                            </div>
+                            <div style="padding: 6px 10px; border-radius: 6px; background: {% if q.correct_option == 'B' %}rgba(0,184,148,0.15); border: 1px solid #00b894;{% else %}var(--bg-primary);{% endif %}">
+                                <strong>B)</strong> {{ q.option_b }}
+                            </div>
+                            <div style="padding: 6px 10px; border-radius: 6px; background: {% if q.correct_option == 'C' %}rgba(0,184,148,0.15); border: 1px solid #00b894;{% else %}var(--bg-primary);{% endif %}">
+                                <strong>C)</strong> {{ q.option_c }}
+                            </div>
+                            <div style="padding: 6px 10px; border-radius: 6px; background: {% if q.correct_option == 'D' %}rgba(0,184,148,0.15); border: 1px solid #00b894;{% else %}var(--bg-primary);{% endif %}">
+                                <strong>D)</strong> {{ q.option_d }}
+                            </div>
+                        </div>
+                        {% if q.explanation %}
+                        <div style="font-size: 12.5px; color: var(--text-secondary); background: var(--bg-primary); padding: 8px 12px; border-radius: 6px; border-left: 3px solid var(--royal-blue);">
+                            <strong>Explanation:</strong> {{ q.explanation }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="panel">
+                    <div class="panel-body" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                        No questions in this examination yet. Add your first MCQ question using the form on the right.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Add MCQ Question Form -->
+        <div>
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-plus"></i> Add Multiple Choice Question</span>
+                </div>
+                <div class="panel-body">
+                    <form method="POST">
+                        <div class="form-group">
+                            <label class="form-label">Question Text</label>
+                            <textarea name="question_text" class="form-control" rows="3" placeholder="Enter problem statement clearly..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Option A</label>
+                            <input type="text" name="option_a" class="form-control" placeholder="Choice A" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Option B</label>
+                            <input type="text" name="option_b" class="form-control" placeholder="Choice B" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Option C</label>
+                            <input type="text" name="option_c" class="form-control" placeholder="Choice C" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Option D</label>
+                            <input type="text" name="option_d" class="form-control" placeholder="Choice D" required>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                            <div class="form-group">
+                                <label class="form-label">Correct Option</label>
+                                <select name="correct_option" class="form-control" required>
+                                    <option value="A">Option A</option>
+                                    <option value="B">Option B</option>
+                                    <option value="C">Option C</option>
+                                    <option value="D">Option D</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Marks</label>
+                                <input type="number" name="marks" class="form-control" value="2" min="1" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Answer Explanation (Shown to students post-exam)</label>
+                            <textarea name="explanation" class="form-control" rows="2" placeholder="Explain why the chosen option is correct..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                            Add Question to Exam
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

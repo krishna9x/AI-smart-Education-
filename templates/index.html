@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Education | Smart Learning for a Brighter Future{% endblock %}
+
+{% block content %}
+<!-- Hero Section (Preserved & Enhanced) -->
+<section class="hero" id="home">
+    <div class="hero-content">
+        <p class="tagline">THE FUTURE OF LEARNING</p>
+
+        <h1>
+            Smart Education<br>
+            for a <span>Brighter Future</span>
+        </h1>
+
+        <p class="description">
+            Technology meets education to create better learning experiences. Learn anytime, anywhere
+            and build the skills for tomorrow with our AI-powered learning management ecosystem.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{{ url_for('courses.index') }}" class="btn-primary">
+                Explore Courses <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            <a href="{{ url_for('ai.chat_view') }}" class="btn-outline">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Try AI Study Assistant
+            </a>
+
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.register') }}" class="btn-secondary">
+                    Join as Student
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- Live Platform Stats -->
+        <div class="hero-stats">
+            <div class="stat-item">
+                <h4>{{ total_students }}+</h4>
+                <p>Active Scholars</p>
+            </div>
+            <div class="stat-item">
+                <h4>{{ total_courses }}+</h4>
+                <p>Curated Courses</p>
+            </div>
+            <div class="stat-item">
+                <h4>{{ total_materials }}+</h4>
+                <p>PDF Notes & PYQs</p>
+            </div>
+            <div class="stat-item">
+                <h4>24/7</h4>
+                <p>AI Doubt Solver</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Campus Announcements Ticker if available -->
+{% if announcements %}
+<div style="background: var(--navy-mid); padding: 12px 6%; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px; color: white; font-size: 13.5px;">
+    <span class="badge badge-warning" style="flex-shrink: 0;"><i class="fa-solid fa-bullhorn"></i> Campus Notice</span>
+    <marquee behavior="scroll" direction="left" scrollamount="6">
+        {% for a in announcements %}
+            <strong>{{ a.title }}:</strong> {{ a.content }} &nbsp;&bull;&nbsp; 
+        {% endfor %}
+    </marquee>
+</div>
+{% endif %}
+
+<!-- Features Section (Preserved Original 4 Features) -->
+<section class="features" id="features">
+    <p class="section-tag">WHY CHOOSE US</p>
+    <h2>Your Learning Partner</h2>
+
+    <p class="section-description">
+        Learn new skills with modern tools, personalized guidance, and real-time AI assistance tailored for your engineering curriculum.
+    </p>
+
+    <div class="feature-grid">
+        <div class="feature-card" id="courses">
+            <div class="feature-icon-wrapper">
+                <i class="fa-solid fa-laptop"></i>
+            </div>
+            <h3>Interactive Learning</h3>
+            <p>Learn through easy structured lessons, practical coding exercises, and video lectures with progress tracking.</p>
+        </div>
+
+        <div class="feature-card" id="about">
+            <div class="feature-icon-wrapper">
+                <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <h3>Expert Instructors</h3>
+            <p>Learn from experienced professors, university faculty, and industry mentors dedicated to your success.</p>
+        </div>
+
+        <div class="feature-card" id="lectures">
+            <div class="feature-icon-wrapper">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <h3>Flexible Access</h3>
+            <p>Study anytime and anywhere at your own pace across mobile, tablet, and desktop devices without interruptions.</p>
+        </div>
+
+        <div class="feature-card" id="progress">
+            <div class="feature-icon-wrapper">
+                <i class="fa-solid fa-chart-simple"></i>
+            </div>
+            <h3>Career Growth</h3>
+            <p>Build industry-relevant skills, earn verifiable completion certificates, and prepare for top technical placements.</p>
+        </div>
+    </div>
+</section>
+
+<!-- AI Study Assistant Spotlight Section -->
+<section style="padding: 60px 6%; background: var(--bg-surface); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+    <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;" class="ai-spotlight-grid">
+        <div>
+            <p class="section-tag"><i class="fa-solid fa-microchip"></i> REVOLUTIONARY LEARNING</p>
+            <h2 style="font-size: 32px; font-weight: 700; margin-bottom: 16px; color: var(--text-primary);">
+                Genuinely Working <span style="color: var(--royal-blue);">AI Study Assistant</span>
+            </h2>
+            <p style="color: var(--text-secondary); line-height: 1.8; font-size: 15px; margin-bottom: 24px;">
+                Never stay stuck on an academic doubt again. Our AI Study Assistant is built with official OpenAI integration and a Retrieval-Augmented Generation (RAG) pipeline for document grounding.
+            </p>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px;">
+                <li style="display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text-primary);">
+                    <i class="fa-solid fa-circle-check" style="color: #00b894;"></i> <strong>Bilingual Support:</strong> Ask questions in English, Hindi, or Hinglish.
+                </li>
+                <li style="display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text-primary);">
+                    <i class="fa-solid fa-circle-check" style="color: #00b894;"></i> <strong>Code Debugger:</strong> Step-by-step assistance in Python, Java, C, C++, HTML/CSS/JS.
+                </li>
+                <li style="display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text-primary);">
+                    <i class="fa-solid fa-circle-check" style="color: #00b894;"></i> <strong>Upload PDF Notes (RAG):</strong> Upload textbook chapters and ask questions with exact page references.
+                </li>
+                <li style="display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text-primary);">
+                    <i class="fa-solid fa-circle-check" style="color: #00b894;"></i> <strong>Exam Preparation:</strong> Instant MCQ quiz generation, flashcards, and step-by-step math solutions.
+                </li>
+            </ul>
+            <div style="display: flex; gap: 16px;">
+                <a href="{{ url_for('ai.chat_view') }}" class="btn-primary">
+                    <i class="fa-solid fa-comments"></i> Start AI Chat
+                </a>
+                <a href="{{ url_for('ai.doc_chat_view') }}" class="btn-outline" style="color: var(--royal-blue); border-color: var(--royal-blue);">
+                    <i class="fa-solid fa-file-pdf"></i> PDF Document Q&A
+                </a>
+            </div>
+        </div>
+
+        <!-- Interactive AI Chat Mockup Preview -->
+        <div style="background: var(--navy-dark); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-lg); color: white; border: 1px solid rgba(255,255,255,0.15);">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 10px; height: 10px; border-radius: 50%; background: #00b894;"></div>
+                    <strong style="font-size: 14px;">SmartEdu AI Assistant</strong>
+                </div>
+                <span class="badge badge-info" style="font-size: 10px;">GPT-4o-mini Ready</span>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 20px; font-size: 13.5px;">
+                <div style="background: rgba(33, 140, 255, 0.2); padding: 12px 16px; border-radius: 12px 12px 4px 12px; align-self: flex-end; max-width: 85%;">
+                    Explain Dijkstra's Algorithm with time complexity and provide a Python snippet.
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.08); padding: 14px 16px; border-radius: 12px 12px 12px 4px; max-width: 90%; border: 1px solid rgba(255,255,255,0.1);">
+                    <p style="margin-bottom: 8px;"><strong>Dijkstra's Algorithm</strong> computes the shortest path from a single source in a weighted graph with non-negative edge weights.</p>
+                    <code style="background: #071322; display: block; padding: 8px; border-radius: 6px; font-family: monospace; color: #74c0fc; font-size: 12px;">
+                        import heapq<br>
+                        # Time: O((V + E) log V) with Min-Heap
+                    </code>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Courses Section -->
+<section style="padding: 64px 6%; background: var(--bg-primary);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <p class="section-tag">EXPLORE PROGRAMS</p>
+            <h2 style="font-size: 30px; font-weight: 700; color: var(--text-primary);">Featured Academic Courses</h2>
+        </div>
+        <a href="{{ url_for('courses.index') }}" class="btn-outline" style="color: var(--royal-blue); border-color: var(--royal-blue);">
+            View All Courses <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+        {% for course in featured_courses %}
+        <div class="feature-card" style="padding: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <span class="badge badge-info">{{ course.category }}</span>
+                <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> {{ course.duration_hours }} Hours</span>
+            </div>
+            <h3 style="font-size: 18px; margin-bottom: 10px;">{{ course.title }}</h3>
+            <p style="margin-bottom: 20px; flex: 1;">{{ course.description[:120] }}...</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);"><i class="fa-solid fa-layer-group"></i> {{ course.level }}</span>
+                <a href="{{ url_for('courses.detail', slug=course.slug) }}" class="btn-primary" style="padding: 8px 18px; font-size: 13px;">
+                    Enroll Now
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section style="padding: 60px 6%; background: linear-gradient(135deg, #0b203b, #102b48); color: white; text-align: center;">
+    <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 14px;">Ready to Elevate Your Academic Success?</h2>
+    <p style="color: #c4d2e5; max-width: 600px; margin: 0 auto 28px; font-size: 15px;">
+        Join thousands of students accessing structured lectures, practice exams, digital library resources, and 24/7 AI-powered tutoring.
+    </p>
+    {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.register') }}" class="btn-primary" style="font-size: 16px; padding: 14px 32px;">
+            Create Free Student Account <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    {% else %}
+        <a href="{{ url_for('student.dashboard' if current_user.role == 'student' else 'teacher.dashboard') }}" class="btn-primary" style="font-size: 16px; padding: 14px 32px;">
+            Go to Your Dashboard <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    {% endif %}
+</section>
+{% endblock %}

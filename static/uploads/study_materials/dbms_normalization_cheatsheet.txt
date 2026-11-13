@@ -1,0 +1,16 @@
+============================================================
+SMART EDUCATION - CHEAT SHEET
+Subject: Database Management Systems (DBMS)
+Topic: Normalization & SQL Quick Reference
+============================================================
+
+1NF: Atomic values only. No multi-valued attributes or repeating columns.
+2NF: In 1NF + No Partial Dependency (all non-prime attributes must depend on entire PK).
+3NF: In 2NF + No Transitive Dependency (if X -> Y, X is Super Key or Y is Prime Attribute).
+BCNF: In 3NF + For EVERY functional dependency X -> Y, X MUST be a Super Key.
+
+ACID Properties:
+- Atomicity: All or nothing transaction.
+- Consistency: State preserves database integrity constraints.
+- Isolation: Concurrent transactions execute independently.
+- Durability: Committed updates survive system crashes.

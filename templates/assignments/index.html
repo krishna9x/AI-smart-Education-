@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Assignments & Tasks | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-list-check" style="color: var(--royal-blue);"></i> Coursework Assignments</h1>
+            <p class="welcome-subtitle">Submit laboratory assignments, track grading status, and view faculty feedback</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Assignment Title</th>
+                            <th>Course</th>
+                            <th>Due Date</th>
+                            <th>Max Marks</th>
+                            <th>My Status</th>
+                            <th>Score & Feedback</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if assignments %}
+                            {% for a in assignments %}
+                            {% set sub = user_submissions.get(a.id) %}
+                            <tr>
+                                <td><strong>{{ a.title }}</strong></td>
+                                <td>{{ a.course.title[:30] }}...</td>
+                                <td><span class="badge badge-warning">{{ a.due_date.strftime('%d %b, %Y') }}</span></td>
+                                <td>{{ a.max_marks }} pts</td>
+                                <td>
+                                    {% if sub %}
+                                        {% if sub.status == 'graded' %}
+                                            <span class="badge badge-success"><i class="fa-solid fa-check"></i> Graded</span>
+                                        {% else %}
+                                            <span class="badge badge-info"><i class="fa-solid fa-clock"></i> Submitted</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge badge-danger">Pending Submission</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if sub and sub.status == 'graded' %}
+                                        <strong>{{ sub.marks_obtained }} / {{ a.max_marks }}</strong>
+                                        <div style="font-size: 11px; color: var(--text-secondary);">{{ sub.feedback or 'Good work' }}</div>
+                                    {% elif sub %}
+                                        <span style="font-size: 12px; color: var(--text-muted);">Awaiting evaluation</span>
+                                    {% else %}
+                                        <span style="font-size: 12px; color: var(--text-muted);">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('assignments.detail', id=a.id) }}" class="btn-primary" style="padding: 6px 14px; font-size: 12px;">
+                                        {% if sub %}Review{% else %}Submit{% endif %} <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    No active assignments currently assigned for your enrolled courses.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

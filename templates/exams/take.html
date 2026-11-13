@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Assessment: {{ exam.title }} | Smart Education</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/exam.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <!-- KaTeX for Math in questions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+</head>
+<body class="exam-wrapper">
+
+    <!-- Sticky Exam Topbar -->
+    <header class="exam-topbar">
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 38px; height: 38px; border-radius: 8px; background: rgba(33, 140, 255, 0.2); color: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <strong style="font-size: 16px; color: white;">{{ exam.title }}</strong>
+                <div style="font-size: 11.5px; color: #a0b2c6;">Candidate: {{ current_user.name }} ({{ current_user.enrollment_number or 'Student' }})</div>
+            </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div class="timer-box">
+                <i class="fa-regular fa-clock"></i>
+                <span id="timerText">--:--</span>
+            </div>
+            <button type="submit" form="examForm" class="btn-primary" style="background: #00b894; font-size: 13.5px; padding: 9px 20px;">
+                Submit Exam <i class="fa-solid fa-check"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Exam Arena -->
+    <div class="exam-body-grid">
+        <!-- Left: Question Flow -->
+        <main>
+            <form id="examForm" method="POST" action="{{ url_for('exams.submit', id=exam.id) }}" data-duration="{{ exam.duration_minutes }}">
+                {% for q in questions %}
+                <div class="question-card" id="qCard_{{ loop.index0 }}" data-qid="{{ q.id }}" style="display: {% if loop.first %}block{% else %}none{% endif %};">
+                    <div class="question-header">
+                        <span class="question-number">Question {{ loop.index }} of {{ questions|length }}</span>
+                        <span class="question-marks">{{ q.marks }} Marks</span>
+                    </div>
+
+                    <div class="question-title">
+                        {{ q.question_text }}
+                    </div>
+
+                    <div class="options-list">
+                        <label class="option-label">
+                            <input type="radio" name="q_{{ q.id }}" value="A">
+                            <span><strong>A)</strong> {{ q.option_a }}</span>
+                        </label>
+
+                        <label class="option-label">
+                            <input type="radio" name="q_{{ q.id }}" value="B">
+                            <span><strong>B)</strong> {{ q.option_b }}</span>
+                        </label>
+
+                        <label class="option-label">
+                            <input type="radio" name="q_{{ q.id }}" value="C">
+                            <span><strong>C)</strong> {{ q.option_c }}</span>
+                        </label>
+
+                        <label class="option-label">
+                            <input type="radio" name="q_{{ q.id }}" value="D">
+                            <span><strong>D)</strong> {{ q.option_d }}</span>
+                        </label>
+                    </div>
+
+                    <div class="exam-nav-buttons">
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn-secondary" id="clearResponseBtn" style="color: var(--text-primary); border-color: var(--border-color); font-size: 13px;">
+                                Clear Response
+                            </button>
+                            <button type="button" class="btn-secondary" id="markReviewBtn" style="color: #f39c12; border-color: #f39c12; font-size: 13px;">
+                                <i class="fa-regular fa-bookmark"></i> Mark for Review
+                            </button>
+                        </div>
+
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn-secondary" id="prevQuestionBtn" style="color: var(--text-primary); border-color: var(--border-color); font-size: 13px;">
+                                <i class="fa-solid fa-arrow-left"></i> Previous
+                            </button>
+                            <button type="button" class="btn-primary" id="nextQuestionBtn" style="font-size: 13px;">
+                                Next <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </form>
+        </main>
+
+        <!-- Right: Question Palette -->
+        <aside>
+            <div class="palette-card">
+                <div class="palette-title">Question Navigation Palette</div>
+                <div class="palette-grid">
+                    {% for q in questions %}
+                    <button type="button" class="palette-btn {% if loop.first %}current{% endif %}" data-index="{{ loop.index0 }}">
+                        {{ loop.index }}
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <div class="palette-legend">
+                    <div class="legend-item">
+                        <div class="legend-box answered"></div>
+                        <span>Answered Question</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box review"></div>
+                        <span>Marked for Review</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box unattempted"></div>
+                        <span>Not Answered</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                    <button type="submit" form="examForm" class="btn-primary" style="width: 100%; justify-content: center; background: #00b894;">
+                        Finalize & Submit Exam
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Exam Controller Logic -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+</body>
+</html>

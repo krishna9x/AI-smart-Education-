@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header with Personalized Greeting & Streak -->
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title">{{ greeting }}, {{ current_user.name }}! 🎓</h1>
+            <p class="welcome-subtitle">
+                Department of {{ current_user.department }} &bull; Roll No: <strong>{{ current_user.enrollment_number or 'CS-2026' }}</strong>
+            </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="streak-badge">
+                <i class="fa-solid fa-fire"></i> {{ current_user.streak_days or 1 }} Days Learning Streak!
+            </div>
+            <a href="{{ url_for('ai.chat_view') }}" class="btn-primary" style="padding: 9px 18px; font-size: 13px;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Ask AI Assistant
+            </a>
+        </div>
+    </div>
+
+    <!-- Attendance Warning Banner if under 75% -->
+    {% if attendance_pct < 75.0 %}
+    <div class="attendance-warning">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 20px;"></i>
+        <div>
+            <strong>Attendance Warning ({{ attendance_pct }}%):</strong> 
+            Your current aggregate attendance is below the mandatory 75% threshold required for semester end-term examination eligibility. Please attend your scheduled theory and practical sessions regularly.
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Stat Cards Grid -->
+    <div class="stat-cards-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ enrollments|length }}</h3>
+                <p>Enrolled Courses</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ completed_lessons_count }}</h3>
+                <p>Completed Lessons</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon {% if attendance_pct >= 75 %}green{% else %}red{% endif %}">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ attendance_pct }}%</h3>
+                <p>Overall Attendance</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon yellow">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ pending_assignments|length }}</h3>
+                <p>Assignments Due</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ certificates_count }}</h3>
+                <p>Certificates Earned</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard 2-Column Layout -->
+    <div class="dashboard-grid">
+        <!-- Left Column: Courses, Analytics & Tasks -->
+        <div>
+            <!-- Course Progress Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">
+                        <i class="fa-solid fa-graduation-cap" style="color: var(--royal-blue);"></i> Enrolled Courses & Progress
+                    </span>
+                    <a href="{{ url_for('courses.index') }}" style="font-size: 13px; color: var(--royal-blue); font-weight: 600;">
+                        Browse All Courses <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="panel-body">
+                    {% if enrollments %}
+                        {% for enr in enrollments %}
+                        <div class="course-item-row">
+                            <div class="course-thumb">
+                                <i class="fa-solid fa-laptop-code"></i>
+                            </div>
+                            <div class="course-info">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <h4>{{ enr.course.title }}</h4>
+                                    <span style="font-size: 13px; font-weight: 700; color: var(--royal-blue);">{{ enr.progress_percent }}%</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: {{ enr.progress_percent }}%;"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--text-muted);">
+                                    <span>Level: {{ enr.course.level }} &bull; {{ enr.course.total_lessons() }} Lessons</span>
+                                    {% if enr.is_completed %}
+                                        <span class="badge badge-success"><i class="fa-solid fa-certificate"></i> Completed</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <a href="{{ url_for('courses.detail', slug=enr.course.slug) }}" class="btn-primary" style="padding: 8px 14px; font-size: 12px;">
+                                    Resume <i class="fa-solid fa-play"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-secondary); font-size: 14px;">You have not enrolled in any courses yet. Explore our curriculum to get started!</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Performance Analytics Chart Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">
+                        <i class="fa-solid fa-chart-pie" style="color: var(--royal-blue);"></i> Performance & Subject Analytics
+                    </span>
+                </div>
+                <div class="panel-body">
+                    <canvas id="performanceChart" height="110"></canvas>
+                </div>
+            </div>
+
+            <!-- Pending Assignments Table -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">
+                        <i class="fa-solid fa-list-check" style="color: var(--warning);"></i> Upcoming Assignments & Deadlines
+                    </span>
+                    <a href="{{ url_for('assignments.index') }}" style="font-size: 13px; color: var(--royal-blue);">View All</a>
+                </div>
+                <div class="panel-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Assignment</th>
+                                    <th>Course</th>
+                                    <th>Due Date</th>
+                                    <th>Max Marks</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if pending_assignments %}
+                                    {% for a in pending_assignments %}
+                                    <tr>
+                                        <td><strong>{{ a.title }}</strong></td>
+                                        <td>{{ a.course.title[:25] }}...</td>
+                                        <td><span class="badge badge-warning">{{ a.due_date.strftime('%d %b, %Y') }}</span></td>
+                                        <td>{{ a.max_marks }} pts</td>
+                                        <td>
+                                            <a href="{{ url_for('assignments.detail', id=a.id) }}" class="btn-primary" style="padding: 5px 12px; font-size: 11.5px;">
+                                                Submit <i class="fa-solid fa-upload"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                                            No pending assignments. You are all caught up! 🎉
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Quick Links, Upcoming Exams, Notifications -->
+        <div>
+            <!-- Quick Hub -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-bolt" style="color: var(--warning);"></i> Academic Quick Hub</span>
+                </div>
+                <div class="panel-body" style="display: flex; flex-direction: column; gap: 10px;">
+                    <a href="{{ url_for('ai.chat_view') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px 16px;">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--royal-blue);"></i> AI 24/7 Study Assistant
+                    </a>
+                    <a href="{{ url_for('ai.doc_chat_view') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px 16px;">
+                        <i class="fa-solid fa-file-pdf" style="color: #e74c3c;"></i> PDF Document Q&A (RAG)
+                    </a>
+                    <a href="{{ url_for('library.index') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px 16px;">
+                        <i class="fa-solid fa-book" style="color: #00b894;"></i> Digital Library & Notes
+                    </a>
+                    <a href="{{ url_for('student.attendance') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px 16px;">
+                        <i class="fa-solid fa-calendar-days" style="color: #f39c12;"></i> Attendance Tracker
+                    </a>
+                    <a href="{{ url_for('student.certificates') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px 16px;">
+                        <i class="fa-solid fa-certificate" style="color: #8e44ad;"></i> Earned Certificates
+                    </a>
+                    <a href="{{ url_for('student.leaderboard') }}" class="btn-outline" style="color: var(--text-primary); border-color: var(--border-color); justify-content: flex-start; padding: 12px 16px;">
+                        <i class="fa-solid fa-trophy" style="color: #f1c40f;"></i> Campus Leaderboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Available Exams Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-clock-rotate-left" style="color: var(--royal-blue);"></i> Online Assessments</span>
+                    <a href="{{ url_for('exams.index') }}" style="font-size: 13px; color: var(--royal-blue);">View All</a>
+                </div>
+                <div class="panel-body">
+                    {% if upcoming_exams %}
+                        <div style="display: flex; flex-direction: column; gap: 14px;">
+                            {% for ex in upcoming_exams %}
+                            <div style="padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-primary);">
+                                <h5 style="font-size: 14px; margin-bottom: 4px; color: var(--text-primary);">{{ ex.title }}</h5>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+                                    <span><i class="fa-regular fa-clock"></i> {{ ex.duration_minutes }} Mins</span> &bull; 
+                                    <span>{{ ex.total_marks }} Marks</span>
+                                </div>
+                                <a href="{{ url_for('exams.instructions', id=ex.id) }}" class="btn-primary" style="padding: 6px 14px; font-size: 12px; width: 100%; justify-content: center;">
+                                    Start Examination
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="color: var(--text-muted); font-size: 13.5px;">No active examinations right now.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Notifications -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-regular fa-bell" style="color: var(--royal-blue);"></i> Recent Notifications</span>
+                </div>
+                <div class="panel-body">
+                    {% if notifications %}
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            {% for n in notifications %}
+                            <div style="padding-bottom: 10px; border-bottom: 1px solid var(--border-color); font-size: 13px;">
+                                <strong style="display: block; color: var(--text-primary); margin-bottom: 2px;">{{ n.title }}</strong>
+                                <p style="color: var(--text-secondary); margin-bottom: 4px;">{{ n.message }}</p>
+                                <span style="font-size: 11px; color: var(--text-muted);">{{ n.created_at.strftime('%d %b, %H:%M') }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="color: var(--text-muted); font-size: 13.5px;">No new alerts.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const ctx = document.getElementById('performanceChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['DSA', 'Web Dev', 'OS', 'DBMS', 'AI & ML'],
+                    datasets: [
+                        {
+                            label: 'Attendance %',
+                            data: [85, 92, 72, 88, 95],
+                            backgroundColor: 'rgba(33, 140, 255, 0.7)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Course Progress %',
+                            data: [50, 100, 25, 60, 40],
+                            backgroundColor: 'rgba(0, 184, 148, 0.7)',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management | Admin Console{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-users-gear"></i> User Directory & Access Control</h1>
+            <p class="welcome-subtitle">Manage student scholars, faculty members, and administrative privileges</p>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="panel" style="margin-bottom: 24px; padding: 16px 24px;">
+        <form method="GET" style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <label style="font-size: 13px; font-weight: 600;">Role Filter:</label>
+                <select name="role" class="form-control" style="width: 140px; padding: 8px 12px;" onchange="this.form.submit()">
+                    <option value="all" {% if current_role == 'all' %}selected{% endif %}>All Roles</option>
+                    <option value="student" {% if current_role == 'student' %}selected{% endif %}>Students</option>
+                    <option value="teacher" {% if current_role == 'teacher' %}selected{% endif %}>Faculty</option>
+                    <option value="admin" {% if current_role == 'admin' %}selected{% endif %}>Admins</option>
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px;">
+                <input type="text" name="q" class="form-control" placeholder="Search by name or email..." value="{{ search_q }}" style="padding: 8px 14px;">
+                <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size: 13px;">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>User Name</th>
+                            <th>Email Address</th>
+                            <th>Role</th>
+                            <th>Department</th>
+                            <th>Roll / Reg No.</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if users %}
+                            {% for u in users %}
+                            <tr>
+                                <td><strong>{{ u.name }}</strong></td>
+                                <td>{{ u.email }}</td>
+                                <td>
+                                    <span class="badge {% if u.role == 'admin' %}badge-danger{% elif u.role == 'teacher' %}badge-info{% else %}badge-success{% endif %}">
+                                        {{ u.role.title() }}
+                                    </span>
+                                </td>
+                                <td>{{ u.department }}</td>
+                                <td>{{ u.enrollment_number or '-' }}</td>
+                                <td>
+                                    {% if u.is_active %}
+                                        <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Active</span>
+                                    {% else %}
+                                        <span class="badge badge-danger"><i class="fa-solid fa-ban"></i> Suspended</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if u.id != current_user.id %}
+                                    <form method="POST" action="{{ url_for('admin.toggle_user_status', id=u.id) }}" style="display: inline;">
+                                        <button type="submit" class="btn-secondary" style="padding: 4px 10px; font-size: 11px; color: {% if u.is_active %}#e74c3c{% else %}#00b894{% endif %}; border-color: var(--border-color);">
+                                            {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                        <span style="font-size: 11px; color: var(--text-muted);">Current User</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">No users match your criteria.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

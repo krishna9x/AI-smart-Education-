@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Assignments & Gradebook | Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-list-check"></i> Assignments & Gradebook</h1>
+            <p class="welcome-subtitle">Create coursework, review student submissions, and award marks</p>
+        </div>
+    </div>
+
+    <!-- Create Assignment Form Panel -->
+    <div class="panel" style="margin-bottom: 32px;">
+        <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-plus"></i> Create New Coursework Assignment</span>
+        </div>
+        <div class="panel-body">
+            <form method="POST">
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">Assignment Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Implement AVL Tree Self-Balancing Rotations" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Course</label>
+                        <select name="course_id" class="form-control" required>
+                            {% for c in my_courses %}
+                            <option value="{{ c.id }}">{{ c.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="form-group">
+                            <label class="form-label">Max Marks</label>
+                            <input type="number" name="max_marks" class="form-control" value="50" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" name="due_date" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Problem Statement & Instructions</label>
+                    <textarea name="description" class="form-control" rows="3" placeholder="Provide full problem specifications, test cases, and formatting guidelines..." required></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end;">
+                    <button type="submit" class="btn-primary">
+                        Publish Assignment <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Student Submissions Grading Table -->
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-award"></i> Student Submissions to Evaluate</span>
+        </div>
+        <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Assignment</th>
+                            <th>Submitted On</th>
+                            <th>Status</th>
+                            <th>Marks & Feedback</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if submissions %}
+                            {% for sub in submissions %}
+                            <tr>
+                                <td>
+                                    <strong>{{ sub.student.name }}</strong>
+                                    <div style="font-size: 11px; color: var(--text-muted);">{{ sub.student.enrollment_number or 'Student' }}</div>
+                                </td>
+                                <td>{{ sub.assignment.title }}</td>
+                                <td>{{ sub.submitted_at.strftime('%d %b, %H:%M') }}</td>
+                                <td>
+                                    {% if sub.status == 'graded' %}
+                                        <span class="badge badge-success"><i class="fa-solid fa-check"></i> Graded ({{ sub.marks_obtained }}/{{ sub.assignment.max_marks }})</span>
+                                    {% else %}
+                                        <span class="badge badge-warning">Needs Grading</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if sub.status == 'graded' %}
+                                        <div style="font-size: 12px; color: var(--text-secondary);"><em>"{{ sub.feedback or 'No comment' }}"</em></div>
+                                    {% else %}
+                                        <span style="font-size: 12px; color: var(--text-muted);">Pending evaluation</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn-primary" onclick="openGradeModal({{ sub.id }}, '{{ sub.student.name }}', '{{ sub.assignment.title }}', {{ sub.assignment.max_marks }}, '{{ sub.marks_obtained or 0 }}', '{{ sub.feedback or '' }}', `{{ sub.submission_text or 'No text solution' }}`)" style="padding: 5px 12px; font-size: 12px;">
+                                        Grade <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    No student submissions received yet.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grade Submission Modal -->
+<div id="gradeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; padding: 40px 20px; overflow-y: auto;">
+    <div style="max-width: 650px; margin: 0 auto; background: var(--bg-surface); border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: var(--shadow-lg); overflow: hidden;">
+        <div style="padding: 18px 24px; background: var(--navy-dark); color: white; display: flex; justify-content: space-between; align-items: center;">
+            <strong id="modalHeading" style="font-size: 16px;">Evaluate Student Submission</strong>
+            <button onclick="closeGradeModal()" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;">&times;</button>
+        </div>
+
+        <div style="padding: 24px;">
+            <div style="margin-bottom: 18px;">
+                <label style="font-size: 12.5px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Student Solution:</label>
+                <div id="modalSolutionText" style="margin-top: 6px; padding: 14px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 13.5px; max-height: 200px; overflow-y: auto; white-space: pre-wrap; font-family: monospace;"></div>
+            </div>
+
+            <form id="gradeForm" method="POST">
+                <div class="form-group">
+                    <label class="form-label">Marks Awarded (Max: <span id="modalMaxMarks"></span>)</label>
+                    <input type="number" name="marks" id="modalMarksInput" class="form-control" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Instructor Feedback</label>
+                    <textarea name="feedback" id="modalFeedbackInput" class="form-control" rows="3" placeholder="Add constructive commentary on coding style, complexity, or areas of improvement..."></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+                    <button type="button" onclick="closeGradeModal()" class="btn-secondary" style="color: var(--text-primary); border-color: var(--border-color);">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Grade & Feedback</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openGradeModal(subId, studentName, assignmentTitle, maxMarks, currentMarks, currentFeedback, solutionText) {
+        document.getElementById('modalHeading').textContent = `Grading: ${studentName} - ${assignmentTitle}`;
+        document.getElementById('modalSolutionText').textContent = solutionText;
+        document.getElementById('modalMaxMarks').textContent = maxMarks;
+        document.getElementById('modalMarksInput').max = maxMarks;
+        document.getElementById('modalMarksInput').value = currentMarks;
+        document.getElementById('modalFeedbackInput').value = currentFeedback;
+        document.getElementById('gradeForm').action = `/teacher/assignments/grade/${subId}`;
+        document.getElementById('gradeModal').style.display = 'block';
+    }
+
+    function closeGradeModal() {
+        document.getElementById('gradeModal').style.display = 'none';
+    }
+</script>
+{% endblock %}

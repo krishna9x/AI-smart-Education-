@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Online Examinations | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-clock-rotate-left" style="color: var(--royal-blue);"></i> Online Examination Portal</h1>
+            <p class="welcome-subtitle">Computer-based MCQ examinations with real-time countdown, question palettes, and instant evaluations</p>
+        </div>
+    </div>
+
+    <!-- Active Examinations List -->
+    <h3 style="font-size: 19px; margin-bottom: 16px; color: var(--text-primary);">Available Scheduled Examinations</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 40px;">
+        {% if exams %}
+            {% for ex in exams %}
+            {% set result = latest_results.get(ex.id) %}
+            <div class="panel" style="padding: 24px; display: flex; flex-direction: column;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                    <span class="badge badge-info">{{ ex.subject }}</span>
+                    {% if ex.id in taken_exam_ids %}
+                        <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Attempted</span>
+                    {% else %}
+                        <span class="badge badge-warning">Available</span>
+                    {% endif %}
+                </div>
+
+                <h3 style="font-size: 18px; margin-bottom: 8px; color: var(--text-primary);">{{ ex.title }}</h3>
+                <div style="display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 18px;">
+                    <span><i class="fa-regular fa-clock"></i> {{ ex.duration_minutes }} Minutes</span>
+                    <span><i class="fa-solid fa-list-check"></i> {{ ex.questions.count() }} Questions</span>
+                    <span><i class="fa-solid fa-award"></i> {{ ex.total_marks }} Marks</span>
+                </div>
+
+                <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                    {% if result %}
+                        <span style="font-size: 13px; font-weight: 700; color: {% if result.is_passed %}#00b894{% else %}#e74c3c{% endif %};">
+                            Score: {{ result.score }} / {{ result.total_marks }} ({{ result.percentage }}%)
+                        </span>
+                        <a href="{{ url_for('exams.result', result_id=result.id) }}" class="btn-primary" style="padding: 7px 16px; font-size: 12.5px;">
+                            Review Answers <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    {% else %}
+                        <span style="font-size: 12.5px; color: var(--text-muted);">Pass marks: {{ ex.passing_marks }} pts</span>
+                        <a href="{{ url_for('exams.instructions', id=ex.id) }}" class="btn-primary" style="padding: 7px 18px; font-size: 13px;">
+                            Take Exam <i class="fa-solid fa-play"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: var(--text-muted);">No online examinations are currently published.</p>
+        {% endif %}
+    </div>
+
+    <!-- Examination Attempt History -->
+    {% if results %}
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-chart-line"></i> My Past Examination Performance History</span>
+        </div>
+        <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Examination Title</th>
+                            <th>Subject</th>
+                            <th>Date Taken</th>
+                            <th>Score Obtained</th>
+                            <th>Percentage</th>
+                            <th>Result Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in results %}
+                        <tr>
+                            <td><strong>{{ r.exam.title }}</strong></td>
+                            <td>{{ r.exam.subject }}</td>
+                            <td>{{ r.submitted_at.strftime('%d %b, %Y (%H:%M)') }}</td>
+                            <td><strong>{{ r.score }} / {{ r.total_marks }}</strong></td>
+                            <td>{{ r.percentage }}%</td>
+                            <td>
+                                {% if r.is_passed %}
+                                    <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Passed</span>
+                                {% else %}
+                                    <span class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> Failed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('exams.result', result_id=r.id) }}" class="btn-primary" style="padding: 5px 12px; font-size: 12px;">
+                                    View Scorecard <i class="fa-solid fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

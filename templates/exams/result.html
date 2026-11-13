@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Examination Scorecard: {{ exam.title }} | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 900px;">
+    <!-- Scorecard Summary Header Card -->
+    <div class="result-card">
+        <span class="badge badge-info" style="margin-bottom: 8px;">{{ exam.subject }}</span>
+        <h1 style="font-size: 26px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">{{ exam.title }}</h1>
+        <p style="color: var(--text-secondary); font-size: 14px;">Evaluated on {{ result.submitted_at.strftime('%d %B, %Y at %H:%M') }}</p>
+
+        <div class="score-circle {% if result.is_passed %}passed{% else %}failed{% endif %}">
+            <div>{{ result.percentage }}%</div>
+            <span style="font-size: 13px; font-weight: 600; text-transform: uppercase;">
+                {% if result.is_passed %}PASSED 🎉{% else %}FAILED{% endif %}
+            </span>
+        </div>
+
+        <h3 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
+            Score: {{ result.score }} / {{ result.total_marks }} Marks
+        </h3>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 24px;">
+            Minimum Passing Threshold: {{ exam.passing_marks }} Marks
+        </p>
+
+        <!-- Metrics Grid -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px;">
+            <div style="padding: 14px; background: rgba(0, 184, 148, 0.1); border-radius: var(--radius-md);">
+                <div style="font-size: 20px; font-weight: 700; color: #00b894;">{{ correct_count }}</div>
+                <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Correct</div>
+            </div>
+
+            <div style="padding: 14px; background: rgba(231, 76, 60, 0.1); border-radius: var(--radius-md);">
+                <div style="font-size: 20px; font-weight: 700; color: #e74c3c;">{{ incorrect_count }}</div>
+                <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Incorrect</div>
+            </div>
+
+            <div style="padding: 14px; background: rgba(243, 156, 18, 0.1); border-radius: var(--radius-md);">
+                <div style="font-size: 20px; font-weight: 700; color: #f39c12;">{{ unattempted_count }}</div>
+                <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Unattempted</div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 14px;">
+            <a href="{{ url_for('exams.index') }}" class="btn-secondary" style="color: var(--text-primary); border-color: var(--border-color);">
+                <i class="fa-solid fa-list"></i> All Exams
+            </a>
+            <a href="{{ url_for('student.dashboard') }}" class="btn-primary">
+                Return to Portal Dashboard <i class="fa-solid fa-house"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Question-by-Question Detailed Review -->
+    <div style="margin-top: 40px;">
+        <h2 style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px;">
+            <i class="fa-solid fa-square-poll-vertical" style="color: var(--royal-blue);"></i> Detailed Question Review & Explanations
+        </h2>
+
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            {% for item in review %}
+            <div class="panel" style="padding: 24px; border-left: 6px solid {% if item.is_correct %}#00b894{% elif item.is_unattempted %}#f39c12{% else %}#e74c3c{% endif %};">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                    <strong style="font-size: 16px; color: var(--text-primary);">Q{{ loop.index }}. {{ item.question.question_text }}</strong>
+                    {% if item.is_correct %}
+                        <span class="badge badge-success"><i class="fa-solid fa-check"></i> +{{ item.question.marks }} Marks</span>
+                    {% elif item.is_unattempted %}
+                        <span class="badge badge-warning">Unattempted</span>
+                    {% else %}
+                        <span class="badge badge-danger"><i class="fa-solid fa-xmark"></i> 0 Marks</span>
+                    {% endif %}
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13.5px; margin-bottom: 16px;">
+                    <div style="padding: 8px 12px; border-radius: 6px; background: {% if item.correct_option == 'A' %}rgba(0,184,148,0.15); border: 1.5px solid #00b894; font-weight: 600;{% elif item.selected == 'A' %}rgba(231,76,60,0.15); border: 1.5px solid #e74c3c;{% else %}var(--bg-primary);{% endif %}">
+                        <strong>A)</strong> {{ item.question.option_a }}
+                    </div>
+                    <div style="padding: 8px 12px; border-radius: 6px; background: {% if item.correct_option == 'B' %}rgba(0,184,148,0.15); border: 1.5px solid #00b894; font-weight: 600;{% elif item.selected == 'B' %}rgba(231,76,60,0.15); border: 1.5px solid #e74c3c;{% else %}var(--bg-primary);{% endif %}">
+                        <strong>B)</strong> {{ item.question.option_b }}
+                    </div>
+                    <div style="padding: 8px 12px; border-radius: 6px; background: {% if item.correct_option == 'C' %}rgba(0,184,148,0.15); border: 1.5px solid #00b894; font-weight: 600;{% elif item.selected == 'C' %}rgba(231,76,60,0.15); border: 1.5px solid #e74c3c;{% else %}var(--bg-primary);{% endif %}">
+                        <strong>C)</strong> {{ item.question.option_c }}
+                    </div>
+                    <div style="padding: 8px 12px; border-radius: 6px; background: {% if item.correct_option == 'D' %}rgba(0,184,148,0.15); border: 1.5px solid #00b894; font-weight: 600;{% elif item.selected == 'D' %}rgba(231,76,60,0.15); border: 1.5px solid #e74c3c;{% else %}var(--bg-primary);{% endif %}">
+                        <strong>D)</strong> {{ item.question.option_d }}
+                    </div>
+                </div>
+
+                <div style="background: var(--bg-primary); padding: 12px 16px; border-radius: var(--radius-md); font-size: 13.5px; line-height: 1.7; color: var(--text-primary); border: 1px solid var(--border-color);">
+                    <div style="font-weight: 700; color: #00b894; margin-bottom: 4px;">
+                        <i class="fa-solid fa-circle-check"></i> Correct Answer: Option {{ item.correct_option }}
+                        {% if item.selected %}
+                            &bull; <span style="font-weight: normal; color: var(--text-secondary);">Your Choice: Option {{ item.selected }}</span>
+                        {% endif %}
+                    </div>
+                    <strong>Conceptual Explanation:</strong> {{ item.explanation }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

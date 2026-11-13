@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Platform Courses | Admin Console{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-graduation-cap"></i> University Course Oversight</h1>
+            <p class="welcome-subtitle">Review, publish, and audit faculty-created curricula</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Instructor</th>
+                            <th>Category</th>
+                            <th>Lessons</th>
+                            <th>Scholars</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in courses %}
+                        <tr>
+                            <td><strong>{{ c.title }}</strong></td>
+                            <td>{{ c.instructor.name if c.instructor else 'Department Faculty' }}</td>
+                            <td><span class="badge badge-info">{{ c.category }}</span></td>
+                            <td>{{ c.total_lessons() }}</td>
+                            <td>{{ c.enrollments.count() }}</td>
+                            <td>
+                                {% if c.is_published %}
+                                    <span class="badge badge-success">Published</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Draft</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.toggle_course_publish', id=c.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn-secondary" style="padding: 4px 10px; font-size: 11.5px; border-color: var(--border-color); color: var(--text-primary);">
+                                        {% if c.is_published %}Unpublish{% else %}Publish{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

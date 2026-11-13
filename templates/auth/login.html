@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div style="min-height: calc(100vh - 160px); display: flex; align-items: center; justify-content: center; padding: 40px 20px;">
+    <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); width: 100%; max-width: 480px; padding: 36px; box-shadow: var(--shadow-lg);">
+        <div style="text-align: center; margin-bottom: 28px;">
+            <div style="width: 54px; height: 54px; border-radius: var(--radius-md); background: rgba(33, 140, 255, 0.12); color: var(--royal-blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 26px;">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Welcome Back</h2>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">Sign in to your Smart Education portal</p>
+        </div>
+
+        <!-- Role Selector Tabs -->
+        <div style="display: flex; background: var(--bg-primary); border-radius: var(--radius-md); padding: 4px; margin-bottom: 24px; border: 1px solid var(--border-color);" id="roleTabs">
+            <button type="button" class="role-tab-btn active" data-role="student" style="flex: 1; padding: 9px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; background: var(--royal-blue); color: white;">
+                <i class="fa-solid fa-user-graduate"></i> Student
+            </button>
+            <button type="button" class="role-tab-btn" data-role="teacher" style="flex: 1; padding: 9px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; background: none; color: var(--text-secondary);">
+                <i class="fa-solid fa-chalkboard-user"></i> Faculty
+            </button>
+            <button type="button" class="role-tab-btn" data-role="admin" style="flex: 1; padding: 9px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; background: none; color: var(--text-secondary);">
+                <i class="fa-solid fa-shield-halved"></i> Admin
+            </button>
+        </div>
+
+        <!-- Login Form -->
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <input type="hidden" name="role" id="selectedRoleInput" value="{{ requested_role or 'student' }}">
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <div style="position: relative;">
+                    <i class="fa-regular fa-envelope" style="position: absolute; left: 14px; top: 14px; color: var(--text-muted);"></i>
+                    <input type="email" name="email" class="form-control" style="padding-left: 40px;" placeholder="name@smarteducation.edu" value="{{ email or '' }}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label class="form-label" style="margin-bottom: 0;">Password</label>
+                    <a href="{{ url_for('auth.forgot_password') }}" style="font-size: 12.5px; color: var(--royal-blue); font-weight: 500;">Forgot Password?</a>
+                </div>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 14px; color: var(--text-muted);"></i>
+                    <input type="password" name="password" id="loginPasswordInput" class="form-control" style="padding-left: 40px; padding-right: 40px;" placeholder="••••••••" required>
+                    <button type="button" class="toggle-password-btn" style="position: absolute; right: 12px; top: 12px; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 15px;">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-secondary); cursor: pointer;">
+                    <input type="checkbox" name="remember" style="accent-color: var(--royal-blue); width: 16px; height: 16px;"> Remember me
+                </label>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 13px; font-size: 15px;">
+                Sign In to Platform <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <!-- Demo Accounts Helper for Viva / Evaluation -->
+        <div style="margin-top: 24px; padding: 14px; background: var(--bg-primary); border-radius: var(--radius-md); border: 1px dashed var(--border-color); font-size: 12.5px;">
+            <strong style="display: block; margin-bottom: 6px; color: var(--text-primary);"><i class="fa-solid fa-key" style="color: var(--royal-blue);"></i> Major Project Demo Credentials:</strong>
+            <div style="display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary);">
+                <span>&bull; <strong>Student:</strong> <code>student@smarteducation.edu</code> / <code>Student@123</code></span>
+                <span>&bull; <strong>Teacher:</strong> <code>teacher@smarteducation.edu</code> / <code>Teacher@123</code></span>
+                <span>&bull; <strong>Admin:</strong> <code>admin@smarteducation.edu</code> / <code>Admin@123</code></span>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 24px; font-size: 14px; color: var(--text-secondary);">
+            Don't have an account? 
+            <a href="{{ url_for('auth.register') }}" style="color: var(--royal-blue); font-weight: 600;">Create Account</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const roleTabs = document.querySelectorAll('.role-tab-btn');
+        const roleInput = document.getElementById('selectedRoleInput');
+        const initialRole = "{{ requested_role or 'student' }}";
+
+        function setRole(role) {
+            roleInput.value = role;
+            roleTabs.forEach(btn => {
+                if (btn.dataset.role === role) {
+                    btn.style.background = 'var(--royal-blue)';
+                    btn.style.color = 'white';
+                } else {
+                    btn.style.background = 'none';
+                    btn.style.color = 'var(--text-secondary)';
+                }
+            });
+        }
+
+        setRole(initialRole);
+
+        roleTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                setRole(tab.dataset.role);
+            });
+        });
+    });
+</script>
+{% endblock %}
