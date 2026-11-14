@@ -3,9 +3,10 @@
 {% block title %}{{ lesson.title }} - {{ course.title }} | Smart Education LMS{% endblock %}
 
 {% block content %}
-<div class="dashboard-container" style="max-width: 1500px;">
-    <div style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
-        <a href="{{ url_for('courses.detail', slug=course.slug) }}" style="color: var(--royal-blue); font-size: 13px; font-weight: 600;">
+<div class="dashboard-container" style="max-width: 1560px;">
+    <!-- Top Breadcrumb & Progress Header -->
+    <div style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <a href="{{ url_for('courses.detail', slug=course.slug) }}" style="color: var(--royal-blue); font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-arrow-left"></i> Course Syllabus Overview
         </a>
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -16,34 +17,128 @@
         </div>
     </div>
 
-    <div class="dashboard-grid" style="grid-template-columns: 2.5fr 1fr;">
-        <!-- Left: Video Player & Lecture Notes -->
+    <!-- Main Grid: Player & Notes (Left) vs Playlist Sidebar (Right) -->
+    <div class="dashboard-grid" style="grid-template-columns: 2.6fr 1fr; align-items: start;">
         <div>
-            <!-- Video Player Embed -->
-            <div style="background: black; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); position: relative; padding-top: 56.25%;">
-                {% if lesson.video_url %}
-                    <iframe src="{{ lesson.video_url }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
+            <!-- Video Player Section -->
+            <div id="videoSection" class="panel" style="padding: 0; overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 24px; background: #000;">
+                
+                {% if primary_video and primary_video.embed_url %}
+                    <!-- Responsive 16:9 Iframe Container -->
+                    <div style="position: relative; padding-top: 56.25%; width: 100%; background: #070d19;">
+                        <iframe id="mainVideoPlayer" 
+                                src="{{ primary_video.embed_url }}" 
+                                title="{{ primary_video.title }}"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen 
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;">
+                        </iframe>
+                    </div>
+
+                    <!-- Active Video Bar -->
+                    <div style="padding: 14px 20px; background: var(--bg-surface); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                <span class="badge {% if primary_video.source == 'teacher' %}badge-success{% else %}badge-info{% endif %}" id="activeVideoSource">
+                                    <i class="fa-solid {% if primary_video.source == 'teacher' %}fa-chalkboard-user{% else %}fa-play{% endif %}"></i>
+                                    {{ 'Teacher Lecture' if primary_video.source == 'teacher' else 'Verified Educational Lecture' }}
+                                </span>
+                                <span style="font-size: 12px; color: var(--text-muted);" id="activeVideoChannel">
+                                    <i class="fa-regular fa-user"></i> {{ primary_video.channel_title or 'Verified CS Educator' }}
+                                </span>
+                            </div>
+                            <h3 id="activeVideoTitle" style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">
+                                {{ primary_video.title }}
+                            </h3>
+                        </div>
+
+                        <!-- Fallback & Switch Trigger -->
+                        <div style="display: flex; gap: 8px;">
+                            {% if alternate_videos %}
+                                <button type="button" class="btn-outline" onclick="tryNextAlternative()" style="font-size: 12px; padding: 6px 12px; border-radius: var(--radius-sm);" title="Try next video if current is blocked or unavailable">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Switch to Next Video
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+
                 {% else %}
-                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; flex-direction: column;">
-                        <i class="fa-solid fa-play" style="font-size: 40px; margin-bottom: 10px; color: var(--royal-blue);"></i>
-                        <p>Lecture Video Material</p>
+                    <!-- Clear Video Unavailable Fallback -->
+                    <div class="video-unavailable-card" style="padding: 60px 30px; text-align: center; background: var(--bg-surface); border: 1px solid var(--border-color);">
+                        <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(231, 76, 60, 0.1); display: inline-flex; align-items: center; justify-content: center; color: #e74c3c; font-size: 28px; margin-bottom: 16px;">
+                            <i class="fa-solid fa-video-slash"></i>
+                        </div>
+                        <h3 style="font-size: 18px; color: var(--text-primary); margin-bottom: 8px;">Video Currently Unavailable</h3>
+                        <p style="font-size: 13.5px; color: var(--text-muted); max-width: 520px; margin: 0 auto 20px auto;">
+                            Verified video lectures for this specific topic are currently being curated by our faculty. Please review the detailed lecture notes, practical code examples, and checkpoint quiz below.
+                        </p>
+                        <a href="{{ url_for('ai.chat') }}" class="btn-primary" style="font-size: 13px; padding: 8px 18px;">
+                            <i class="fa-solid fa-robot"></i> Ask AI Study Assistant for this Topic
+                        </a>
                     </div>
                 {% endif %}
             </div>
 
-            <!-- Lecture Title & Complete Controls -->
-            <div class="panel" style="margin-top: 24px;">
+            <!-- Alternative Video Recommendations (Switcher) -->
+            {% if alternate_videos or (primary_video and lesson.videos.count() > 1) %}
+            <div class="panel" style="margin-bottom: 24px; padding: 18px 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <span style="font-size: 13px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-film" style="color: var(--royal-blue);"></i> Available Video Explanations & Alternate Lectures:
+                    </span>
+                    <span style="font-size: 11.5px; color: var(--text-muted);">Click to switch player instantly</span>
+                </div>
+
+                <div id="videoRecommendationsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;">
+                    {% for vid in lesson.videos %}
+                    <div class="video-card-item {% if vid.video_id == primary_video.video_id %}video-card-active{% endif %}" 
+                         id="vid-card-{{ vid.video_id }}"
+                         onclick="switchActiveVideo('{{ vid.video_id }}', '{{ vid.embed_url|safe }}', '{{ vid.title|replace('\'', '\\\'') }}', '{{ vid.channel_title|replace('\'', '\\\'') }}', '{{ vid.source }}')"
+                         style="cursor: pointer; padding: 10px; border-radius: var(--radius-md); border: 1px solid {% if vid.video_id == primary_video.video_id %}var(--royal-blue){% else %}var(--border-color){% endif %}; background: {% if vid.video_id == primary_video.video_id %}rgba(33, 140, 255, 0.08){% else %}var(--bg-surface){% endif %}; display: flex; gap: 10px; align-items: center; transition: 0.2s;">
+                        <div style="position: relative; width: 72px; height: 46px; border-radius: var(--radius-sm); overflow: hidden; flex-shrink: 0; background: #000;">
+                            <img src="{{ vid.thumbnail_url or 'https://img.youtube.com/vi/' ~ vid.video_id ~ '/mqdefault.jpg' }}" alt="Thumbnail" style="width: 100%; height: 100%; object-fit: cover;">
+                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;">
+                                <i class="fa-solid fa-play"></i>
+                            </div>
+                        </div>
+                        <div style="flex: 1; min-width: 0;">
+                            <h4 style="font-size: 12.5px; font-weight: 600; color: var(--text-primary); margin: 0 0 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {{ vid.title }}
+                            </h4>
+                            <span style="font-size: 11px; color: var(--text-muted); display: block;">
+                                {{ vid.channel_title or 'Educational Source' }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Lecture Title & Controls -->
+            <div class="panel" style="margin-bottom: 24px;">
                 <div class="panel-body">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
                         <div>
-                            <span class="badge badge-info" style="margin-bottom: 6px;">{{ lesson.chapter.title }}</span>
-                            <h2 style="font-size: 22px; color: var(--text-primary); font-weight: 700;">{{ lesson.title }}</h2>
+                            <span class="badge badge-info" style="margin-bottom: 8px;">{{ lesson.chapter.title }}</span>
+                            <h2 style="font-size: 22px; color: var(--text-primary); font-weight: 700; margin-bottom: 6px;">{{ lesson.title }}</h2>
                             <span style="font-size: 12.5px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> Duration: {{ lesson.duration_mins }} Minutes</span>
                         </div>
-                        <div style="display: flex; gap: 10px;">
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <!-- Bookmark button -->
+                            <form action="{{ url_for('student.toggle_bookmark') }}" method="POST" style="margin: 0;">
+                                <input type="hidden" name="item_type" value="lesson">
+                                <input type="hidden" name="item_id" value="{{ lesson.id }}">
+                                <input type="hidden" name="title" value="{{ lesson.title }}">
+                                <input type="hidden" name="link" value="{{ url_for('courses.learn', slug=course.slug, lesson_id=lesson.id) }}">
+                                <button type="submit" class="btn-outline" style="padding: 10px 14px; font-size: 13px;" title="Save to bookmarks">
+                                    <i class="fa-regular fa-bookmark"></i>
+                                </button>
+                            </form>
+
                             {% if lesson.id in completed_ids %}
                                 <span class="badge badge-success" style="padding: 10px 16px; font-size: 13px;">
-                                    <i class="fa-solid fa-circle-check"></i> Completed
+                                    <i class="fa-solid fa-circle-check"></i> Lesson Completed
                                 </span>
                             {% else %}
                                 <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=lesson.id, complete='true') }}" class="btn-primary" style="padding: 10px 18px; font-size: 13px;">
@@ -53,42 +148,104 @@
                         </div>
                     </div>
 
-                    <!-- Lecture Content / Notes -->
+                    <!-- Lecture Content / Detailed Notes -->
                     <div style="padding-top: 20px; border-top: 1px solid var(--border-color); font-size: 15px; line-height: 1.8; color: var(--text-primary);" class="lecture-content">
-                        {{ lesson.content|safe if lesson.content else 'Follow along with the video lecture and practice the algorithms step-by-step.' }}
+                        {{ lesson.content|safe if lesson.content else 'Review the video lecture above and complete the checkpoint quiz below.' }}
                     </div>
 
                     <!-- Next & Previous Buttons -->
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color);">
                         {% if prev_lesson %}
-                            <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=prev_lesson.id) }}" class="btn-secondary" style="color: var(--text-primary); border-color: var(--border-color);">
-                                <i class="fa-solid fa-arrow-left"></i> Previous: {{ prev_lesson.title[:20] }}...
+                            <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=prev_lesson.id) }}" class="btn-secondary" style="color: var(--text-primary); border-color: var(--border-color); font-size: 13px;">
+                                <i class="fa-solid fa-arrow-left"></i> Previous: {{ prev_lesson.title[:24] }}...
                             </a>
                         {% else %}
                             <div></div>
                         {% endif %}
 
                         {% if next_lesson %}
-                            <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=next_lesson.id) }}" class="btn-primary">
-                                Next Lesson: {{ next_lesson.title[:20] }}... <i class="fa-solid fa-arrow-right"></i>
+                            <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=next_lesson.id) }}" class="btn-primary" style="font-size: 13px;">
+                                Next Lesson: {{ next_lesson.title[:24] }}... <i class="fa-solid fa-arrow-right"></i>
                             </a>
                         {% else %}
-                            <a href="{{ url_for('student.certificates') if enrollment.is_completed else '#' }}" class="btn-primary">
-                                {% if enrollment.is_completed %}View Certificate 🎓{% else %}Course Complete!{% endif %}
+                            <a href="{{ url_for('student.certificates') if enrollment.is_completed else '#' }}" class="btn-primary" style="font-size: 13px;">
+                                {% if enrollment.is_completed %}View Official Certificate 🎓{% else %}All Modules Complete!{% endif %}
                             </a>
                         {% endif %}
                     </div>
                 </div>
             </div>
+
+            <!-- Interactive Lesson Checkpoint Quiz Section -->
+            {% if quizzes %}
+            <div class="panel" style="margin-bottom: 30px; border-top: 3px solid var(--royal-blue);">
+                <div class="panel-header">
+                    <span class="panel-title" style="display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-brain" style="color: #f39c12;"></i> Lesson Checkpoint Quiz & Knowledge Check
+                    </span>
+                    <span style="font-size: 12px; color: var(--text-muted);">Test your understanding of this lecture</span>
+                </div>
+                <div class="panel-body">
+                    {% for q in quizzes %}
+                    <div class="quiz-block" id="quiz-block-{{ q.id }}" style="margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+                        <h4 style="font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px;">
+                            {{ loop.index }}. {{ q.question }}
+                        </h4>
+
+                        <!-- 4 Options Grid -->
+                        <div style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px;">
+                            <label class="quiz-option" id="opt-{{ q.id }}-A" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-surface); cursor: pointer; transition: 0.2s;">
+                                <input type="radio" name="quiz_{{ q.id }}" value="A" style="margin: 0;">
+                                <span style="font-weight: 700; color: var(--text-muted); width: 20px;">A.</span>
+                                <span style="font-size: 13.5px; color: var(--text-primary);">{{ q.option_a }}</span>
+                            </label>
+
+                            <label class="quiz-option" id="opt-{{ q.id }}-B" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-surface); cursor: pointer; transition: 0.2s;">
+                                <input type="radio" name="quiz_{{ q.id }}" value="B" style="margin: 0;">
+                                <span style="font-weight: 700; color: var(--text-muted); width: 20px;">B.</span>
+                                <span style="font-size: 13.5px; color: var(--text-primary);">{{ q.option_b }}</span>
+                            </label>
+
+                            <label class="quiz-option" id="opt-{{ q.id }}-C" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-surface); cursor: pointer; transition: 0.2s;">
+                                <input type="radio" name="quiz_{{ q.id }}" value="C" style="margin: 0;">
+                                <span style="font-weight: 700; color: var(--text-muted); width: 20px;">C.</span>
+                                <span style="font-size: 13.5px; color: var(--text-primary);">{{ q.option_c }}</span>
+                            </label>
+
+                            <label class="quiz-option" id="opt-{{ q.id }}-D" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-surface); cursor: pointer; transition: 0.2s;">
+                                <input type="radio" name="quiz_{{ q.id }}" value="D" style="margin: 0;">
+                                <span style="font-weight: 700; color: var(--text-muted); width: 20px;">D.</span>
+                                <span style="font-size: 13.5px; color: var(--text-primary);">{{ q.option_d }}</span>
+                            </label>
+                        </div>
+
+                        <!-- Check Button & Result -->
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <button type="button" class="btn-primary" onclick="verifyQuizAnswer('{{ q.id }}', '{{ q.correct_option }}')" style="font-size: 12.5px; padding: 6px 16px;">
+                                <i class="fa-solid fa-check"></i> Check Answer
+                            </button>
+                            <span id="quiz-status-{{ q.id }}" style="font-size: 13px; font-weight: 600;"></span>
+                        </div>
+
+                        <!-- Explanation Box (Revealed on check) -->
+                        <div id="quiz-exp-{{ q.id }}" style="display: none; margin-top: 12px; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--bg-surface); border-left: 4px solid var(--royal-blue); font-size: 13px; color: var(--text-secondary);">
+                            <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;"><i class="fa-solid fa-circle-info" style="color: var(--royal-blue);"></i> Conceptual Explanation:</strong>
+                            {{ q.explanation }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
         </div>
 
         <!-- Right: Course Syllabus Sidebar -->
         <div>
-            <div class="panel">
+            <div class="panel" style="position: sticky; top: 90px;">
                 <div class="panel-header">
-                    <span class="panel-title"><i class="fa-solid fa-bars-staggered"></i> Course Playlist</span>
+                    <span class="panel-title"><i class="fa-solid fa-bars-staggered" style="color: var(--royal-blue);"></i> Course Playlist</span>
                 </div>
-                <div class="panel-body" style="padding: 12px; max-height: 600px; overflow-y: auto;">
+                <div class="panel-body" style="padding: 12px; max-height: 700px; overflow-y: auto;">
                     {% for ch in course.chapters %}
                     <div style="margin-bottom: 16px;">
                         <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">
@@ -97,12 +254,13 @@
                         <div style="display: flex; flex-direction: column; gap: 6px;">
                             {% for l in ch.lessons %}
                             <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=l.id) }}" 
-                               style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--radius-md); font-size: 13px; text-decoration: none; transition: 0.2s; {% if l.id == lesson.id %}background: var(--royal-blue); color: white; font-weight: 600;{% else %}background: var(--bg-primary); color: var(--text-primary);{% endif %}">
-                                <div style="display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                    <i class="fa-solid {% if l.id in completed_ids %}fa-circle-check{% else %}fa-play{% endif %}" style="font-size: 11px; color: {% if l.id == lesson.id %}white{% elif l.id in completed_ids %}#00b894{% else %}var(--royal-blue){% endif %};"></i>
-                                    <span>{{ l.title }}</span>
+                               style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--radius-md); font-size: 13px; text-decoration: none; transition: 0.2s; {% if l.id == lesson.id %}background: var(--royal-blue); color: white; font-weight: 600;{% else %}background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color);{% endif %}">
+                                <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                                    <i class="fa-regular {% if l.id in completed_ids %}fa-circle-check{% elif l.id == lesson.id %}fa-circle-play{% else %}fa-circle{% endif %}" 
+                                       style="{% if l.id in completed_ids and l.id != lesson.id %}color: #00b894;{% endif %}"></i>
+                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ l.title }}</span>
                                 </div>
-                                <span style="font-size: 11px; opacity: 0.8;">{{ l.duration_mins }}m</span>
+                                <span style="font-size: 11px; opacity: 0.8; margin-left: 6px;">{{ l.duration_mins }}m</span>
                             </a>
                             {% endfor %}
                         </div>
@@ -110,18 +268,140 @@
                     {% endfor %}
                 </div>
             </div>
-
-            <!-- Doubt Quick Ask Box -->
-            <div class="panel" style="background: linear-gradient(135deg, #0b203b, #102b48); color: white;">
-                <div class="panel-body">
-                    <h4 style="font-size: 15px; margin-bottom: 8px; color: white;"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent-blue);"></i> Have a doubt in this lesson?</h4>
-                    <p style="font-size: 12.5px; color: #c4d2e5; margin-bottom: 14px;">Ask our AI Study Assistant for instant concept clarity or code debugging in Hindi or English.</p>
-                    <a href="{{ url_for('ai.chat_view') }}" class="btn-primary" style="font-size: 12px; width: 100%; justify-content: center;">
-                        Ask AI Assistant Now
-                    </a>
-                </div>
-            </div>
         </div>
     </div>
 </div>
+
+<style>
+.video-card-item:hover {
+    border-color: var(--royal-blue) !important;
+}
+.video-card-active {
+    border-color: var(--royal-blue) !important;
+    background: rgba(33, 140, 255, 0.12) !important;
+}
+.quiz-option:hover {
+    border-color: var(--royal-blue) !important;
+}
+</style>
+
+<script>
+const currentLessonId = {{ lesson.id }};
+let allVideos = [
+    {% for vid in lesson.videos %}
+    {
+        id: '{{ vid.video_id }}',
+        embedUrl: '{{ vid.embed_url|safe }}',
+        title: '{{ vid.title|replace('\'', '\\\'') }}',
+        channel: '{{ vid.channel_title|replace('\'', '\\\'') }}',
+        source: '{{ vid.source }}'
+    },
+    {% endfor %}
+];
+let activeVideoIndex = 0;
+
+// Switch Active Video function
+function switchActiveVideo(videoId, embedUrl, title, channel, source) {
+    const player = document.getElementById('mainVideoPlayer');
+    if (!player) return;
+
+    // Switch iframe source
+    player.src = embedUrl;
+
+    // Update active video metadata
+    const titleElem = document.getElementById('activeVideoTitle');
+    const channelElem = document.getElementById('activeVideoChannel');
+    const sourceElem = document.getElementById('activeVideoSource');
+
+    if (titleElem) titleElem.textContent = title;
+    if (channelElem) channelElem.innerHTML = `<i class="fa-regular fa-user"></i> ${channel}`;
+    if (sourceElem) {
+        if (source === 'teacher') {
+            sourceElem.className = 'badge badge-success';
+            sourceElem.innerHTML = '<i class="fa-solid fa-chalkboard-user"></i> Teacher Lecture';
+        } else {
+            sourceElem.className = 'badge badge-info';
+            sourceElem.innerHTML = '<i class="fa-solid fa-play"></i> Verified Educational Lecture';
+        }
+    }
+
+    // Highlight active card
+    document.querySelectorAll('.video-card-item').forEach(card => {
+        card.classList.remove('video-card-active');
+        card.style.borderColor = 'var(--border-color)';
+        card.style.background = 'var(--bg-surface)';
+    });
+    const activeCard = document.getElementById(`vid-card-${videoId}`);
+    if (activeCard) {
+        activeCard.classList.add('video-card-active');
+        activeCard.style.borderColor = 'var(--royal-blue)';
+        activeCard.style.background = 'rgba(33, 140, 255, 0.08)';
+    }
+
+    // Persist choice to server
+    fetch('{{ url_for("courses.switch_video") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lesson_id: currentLessonId, video_id: videoId })
+    }).catch(e => console.error(e));
+}
+
+// Automatic fallback to next video
+function tryNextAlternative() {
+    if (allVideos.length <= 1) return;
+    activeVideoIndex = (activeVideoIndex + 1) % allVideos.length;
+    const nextVid = allVideos[activeVideoIndex];
+    if (nextVid) {
+        switchActiveVideo(nextVid.id, nextVid.embedUrl, nextVid.title, nextVid.channel, nextVid.source);
+    }
+}
+
+// Interactive Checkpoint Quiz Validator
+function verifyQuizAnswer(quizId, correctOpt) {
+    const selected = document.querySelector(`input[name="quiz_${quizId}"]:checked`);
+    const statusElem = document.getElementById(`quiz-status-${quizId}`);
+    const expBox = document.getElementById(`quiz-exp-${quizId}`);
+
+    if (!selected) {
+        alert('Please choose an answer option before checking!');
+        return;
+    }
+
+    const chosen = selected.value;
+
+    // Reset option card styles
+    ['A', 'B', 'C', 'D'].forEach(opt => {
+        const optCard = document.getElementById(`opt-${quizId}-${opt}`);
+        if (optCard) {
+            optCard.style.borderColor = 'var(--border-color)';
+            optCard.style.background = 'var(--bg-surface)';
+        }
+    });
+
+    const chosenCard = document.getElementById(`opt-${quizId}-${chosen}`);
+    const correctCard = document.getElementById(`opt-${quizId}-${correctOpt}`);
+
+    if (chosen === correctOpt) {
+        if (chosenCard) {
+            chosenCard.style.borderColor = '#00b894';
+            chosenCard.style.background = 'rgba(0, 184, 148, 0.12)';
+        }
+        statusElem.innerHTML = '<span style="color: #00b894;"><i class="fa-solid fa-circle-check"></i> Correct! Excellent understanding.</span>';
+    } else {
+        if (chosenCard) {
+            chosenCard.style.borderColor = '#e74c3c';
+            chosenCard.style.background = 'rgba(231, 76, 60, 0.12)';
+        }
+        if (correctCard) {
+            correctCard.style.borderColor = '#00b894';
+            correctCard.style.background = 'rgba(0, 184, 148, 0.12)';
+        }
+        statusElem.innerHTML = `<span style="color: #e74c3c;"><i class="fa-solid fa-circle-xmark"></i> Incorrect. Option ${correctOpt} is the correct answer.</span>`;
+    }
+
+    if (expBox) {
+        expBox.style.display = 'block';
+    }
+}
+</script>
 {% endblock %}

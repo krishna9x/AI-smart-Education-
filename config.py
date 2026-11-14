@@ -19,9 +19,10 @@ class Config:
     
     ALLOWED_EXTENSIONS = {'pdf', 'txt', 'doc', 'docx', 'png', 'jpg', 'jpeg', 'zip'}
     
-    # AI Configuration
+    # AI & Video Search Configuration
     OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '')
     OPENAI_MODEL = os.environ.get('OPENAI_MODEL', 'gpt-4o-mini')
+    YOUTUBE_API_KEY = os.environ.get('YOUTUBE_API_KEY', '')
     
     # Session security
     SESSION_COOKIE_HTTPONLY = True

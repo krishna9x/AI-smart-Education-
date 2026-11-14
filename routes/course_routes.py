@@ -1,8 +1,10 @@
 import uuid
 from datetime import datetime, timezone
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
-from models import db, Course, Chapter, Lesson, Enrollment, LessonProgress, Certificate, Notification
+from models import db, Course, Chapter, Lesson, Enrollment, LessonProgress, Certificate, Notification, LessonVideo, LessonQuiz
+from services.video_service import VideoService
+from services.course_generator_service import CourseGeneratorService
 
 course_bp = Blueprint('courses', __name__, url_prefix='/courses')
 
@@ -29,7 +31,7 @@ def index():
     if current_user.is_authenticated:
         user_enrolled_ids = [e.course_id for e in current_user.enrollments]
         
-    categories = ['Computer Science', 'Web Development', 'Artificial Intelligence', 'Database Systems', 'Algorithms']
+    categories = ['Computer Science', 'Web Development', 'Artificial Intelligence', 'Database Systems', 'Algorithms', 'Cloud & DevOps']
     
     return render_template(
         'courses/index.html',
@@ -40,6 +42,32 @@ def index():
         categories=categories,
         user_enrolled_ids=user_enrolled_ids
     )
+
+
+@course_bp.route('/generate-ai', methods=['GET', 'POST'])
+@login_required
+def generate_ai():
+    """
+    AI-powered Course Architecture Endpoint.
+    Generates a full curriculum with verified playable educational videos,
+    notes, and checkpoint quizzes based on student's search prompt.
+    """
+    if request.method == 'POST':
+        topic = request.form.get('topic', '').strip()
+        if not topic:
+            flash('Please enter a course topic or concept to architect.', 'warning')
+            return redirect(url_for('courses.index'))
+            
+        try:
+            course = CourseGeneratorService.generate_ai_course(topic, student_user=current_user)
+            flash(f'🎉 AI Course "{course.title}" architected successfully with playable video lectures, notes & quizzes!', 'success')
+            return redirect(url_for('courses.detail', slug=course.slug))
+        except Exception as e:
+            flash(f'Error generating AI course: {str(e)}', 'danger')
+            return redirect(url_for('courses.index'))
+            
+    topic = request.args.get('topic', '').strip()
+    return render_template('courses/generate_ai.html', initial_topic=topic)
 
 
 @course_bp.route('/<slug>')
@@ -111,6 +139,11 @@ def learn(slug, lesson_id):
         
     lesson = Lesson.query.get_or_404(lesson_id)
     
+    # Dynamic video discovery & caching for any lesson lacking video records
+    if lesson.videos.count() == 0:
+        ch_title = lesson.chapter.title if lesson.chapter else ''
+        VideoService.attach_videos_to_lesson(lesson, course.title, ch_title)
+
     # Mark lesson completed if user clicks complete
     mark_done = request.args.get('complete', 'false') == 'true'
     if mark_done:
@@ -131,7 +164,6 @@ def learn(slug, lesson_id):
             enrollment.is_completed = True
             enrollment.completed_at = datetime.now(timezone.utc)
             
-            # Generate certificate
             cert_code = f"SE-{course.id:03d}-{uuid.uuid4().hex[:6].upper()}"
             if not Certificate.query.filter_by(user_id=current_user.id, course_id=course.id).first():
                 cert = Certificate(
@@ -142,7 +174,6 @@ def learn(slug, lesson_id):
                 )
                 db.session.add(cert)
                 
-                # Notify student
                 note = Notification(
                     user_id=current_user.id,
                     title='Course Completed! Certificate Earned 🎓',
@@ -154,7 +185,6 @@ def learn(slug, lesson_id):
                 
         db.session.commit()
         
-    # Get all completed lesson IDs for this student
     completed_ids = [p.lesson_id for p in LessonProgress.query.filter_by(user_id=current_user.id, course_id=course.id, is_completed=True).all()]
     
     # Find next and previous lessons
@@ -172,6 +202,11 @@ def learn(slug, lesson_id):
     prev_lesson = all_lessons[cur_idx - 1] if cur_idx > 0 else None
     next_lesson = all_lessons[cur_idx + 1] if cur_idx < len(all_lessons) - 1 else None
     
+    # Video and Quiz assets
+    primary_video = lesson.get_primary_video()
+    alternate_videos = lesson.get_alternate_videos()
+    quizzes = lesson.quizzes.all()
+    
     return render_template(
         'courses/lesson.html',
         course=course,
@@ -179,5 +214,33 @@ def learn(slug, lesson_id):
         enrollment=enrollment,
         completed_ids=completed_ids,
         prev_lesson=prev_lesson,
-        next_lesson=next_lesson
+        next_lesson=next_lesson,
+        primary_video=primary_video,
+        alternate_videos=alternate_videos,
+        quizzes=quizzes
     )
+
+
+@course_bp.route('/api/switch-video', methods=['POST'])
+@login_required
+def switch_video():
+    """
+    API endpoint to switch the primary active video for a lesson.
+    """
+    data = request.get_json(silent=True) or request.form
+    lesson_id = data.get('lesson_id')
+    video_id = data.get('video_id')
+    
+    if not lesson_id or not video_id:
+        return jsonify({'success': False, 'error': 'Missing parameters'}), 400
+        
+    target = VideoService.switch_primary_video(lesson_id, video_id)
+    if target:
+        return jsonify({
+            'success': True,
+            'video_id': target.video_id,
+            'title': target.title,
+            'channel_title': target.channel_title,
+            'embed_url': target.embed_url
+        })
+    return jsonify({'success': False, 'error': 'Target video not found'}), 404

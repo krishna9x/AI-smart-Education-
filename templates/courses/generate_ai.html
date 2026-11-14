@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Course Architect | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 960px;">
+    <div class="dashboard-header" style="text-align: center; margin-bottom: 30px;">
+        <div>
+            <span class="badge badge-info" style="font-size: 13px; padding: 6px 14px; margin-bottom: 12px; display: inline-block;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Autonomous AI Curriculum Engine
+            </span>
+            <h1 class="welcome-title" style="font-size: 32px; margin-bottom: 8px;">Architect a Complete Course with AI</h1>
+            <p class="welcome-subtitle" style="font-size: 15px; max-width: 650px; margin: 0 auto;">
+                Enter any engineering subject or technical topic. Our AI will automatically construct a full university-level syllabus with <strong>playable educational video lectures, notes, practical code examples, and checkpoint quizzes</strong>.
+            </p>
+        </div>
+    </div>
+
+    <!-- Generator Panel -->
+    <div class="panel" style="padding: 36px 32px; box-shadow: var(--shadow-lg);">
+        <form id="aiCourseForm" method="POST" action="{{ url_for('courses.generate_ai') }}">
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
+                    <i class="fa-solid fa-graduation-cap" style="color: var(--royal-blue);"></i> Course Topic or Engineering Subject:
+                </label>
+                <div style="position: relative;">
+                    <input type="text" id="topicInput" name="topic" class="form-control" 
+                           placeholder="e.g. Distributed Systems & Raft Consensus, Docker & Kubernetes, Compiler Design, Deep Learning..." 
+                           value="{{ initial_topic }}" required style="font-size: 15px; padding: 14px 18px; border-radius: var(--radius-md);">
+                </div>
+            </div>
+
+            <!-- Quick Recommended Topics -->
+            <div style="margin-bottom: 28px;">
+                <label style="font-size: 12.5px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 10px;">
+                    Popular Engineering Specializations:
+                </label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn-outline topic-pill" onclick="setTopic('Computer Networks & Socket Programming')" style="font-size: 12px; padding: 6px 12px; border-radius: 20px;">
+                        🌐 Computer Networks & Sockets
+                    </button>
+                    <button type="button" class="btn-outline topic-pill" onclick="setTopic('Docker Containers & Kubernetes Architecture')" style="font-size: 12px; padding: 6px 12px; border-radius: 20px;">
+                        🐳 Docker & Kubernetes
+                    </button>
+                    <button type="button" class="btn-outline topic-pill" onclick="setTopic('Compiler Design & Lexical Analysis')" style="font-size: 12px; padding: 6px 12px; border-radius: 20px;">
+                        ⚙️ Compiler Design & Parsing
+                    </button>
+                    <button type="button" class="btn-outline topic-pill" onclick="setTopic('Full-Stack React & Node.js Microservices')" style="font-size: 12px; padding: 6px 12px; border-radius: 20px;">
+                        ⚛️ React & Node Microservices
+                    </button>
+                    <button type="button" class="btn-outline topic-pill" onclick="setTopic('Cybersecurity Essentials & Ethical Hacking')" style="font-size: 12px; padding: 6px 12px; border-radius: 20px;">
+                        🛡️ Cybersecurity & Ethical Hacking
+                    </button>
+                    <button type="button" class="btn-outline topic-pill" onclick="setTopic('Deep Learning & Convolutional Neural Networks')" style="font-size: 12px; padding: 6px 12px; border-radius: 20px;">
+                        🧠 Deep Learning & CNNs
+                    </button>
+                </div>
+            </div>
+
+            <!-- Features Highlights -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 30px; padding: 20px; background: var(--bg-surface); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <div style="display: flex; gap: 10px; align-items: flex-start;">
+                    <i class="fa-solid fa-circle-play" style="color: #00b894; font-size: 18px; margin-top: 2px;"></i>
+                    <div style="font-size: 13px;">
+                        <strong style="color: var(--text-primary); display: block;">Playable Video Lectures</strong>
+                        <span style="color: var(--text-muted); font-size: 12px;">Verified YouTube educational videos with alternative recommendations.</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: flex-start;">
+                    <i class="fa-solid fa-file-code" style="color: var(--royal-blue); font-size: 18px; margin-top: 2px;"></i>
+                    <div style="font-size: 13px;">
+                        <strong style="color: var(--text-primary); display: block;">Code Examples & Notes</strong>
+                        <span style="color: var(--text-muted); font-size: 12px;">Step-by-step algorithms, complexity analysis, and implementation.</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: flex-start;">
+                    <i class="fa-solid fa-brain" style="color: #f39c12; font-size: 18px; margin-top: 2px;"></i>
+                    <div style="font-size: 13px;">
+                        <strong style="color: var(--text-primary); display: block;">Interactive Quizzes</strong>
+                        <span style="color: var(--text-muted); font-size: 12px;">Instant checkpoint assessment with conceptual explanations.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button & Loader -->
+            <div style="text-align: center;">
+                <button type="submit" id="generateBtn" class="btn-primary" style="font-size: 16px; padding: 14px 36px; border-radius: var(--radius-md); font-weight: 700; width: 100%; max-width: 420px; margin: 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px;">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Architect & Build Course Now
+                </button>
+            </div>
+        </form>
+
+        <!-- Loading Overlay -->
+        <div id="generationLoader" style="display: none; text-align: center; padding: 40px 20px;">
+            <div style="font-size: 48px; color: var(--royal-blue); margin-bottom: 20px; animation: spin 2s linear infinite;">
+                <i class="fa-solid fa-spinner"></i>
+            </div>
+            <h3 style="font-size: 20px; color: var(--text-primary); margin-bottom: 8px;">Architecting Your AI Course...</h3>
+            <p id="loaderStatus" style="font-size: 14px; color: var(--text-muted); max-width: 500px; margin: 0 auto;">
+                Synthesizing academic modules, querying verified educational video sources, and generating checkpoint assessments.
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.topic-pill:hover {
+    background: var(--royal-blue) !important;
+    color: white !important;
+    border-color: var(--royal-blue) !important;
+}
+</style>
+
+<script>
+function setTopic(text) {
+    const input = document.getElementById('topicInput');
+    if (input) {
+        input.value = text;
+        input.focus();
+    }
+}
+
+document.getElementById('aiCourseForm').addEventListener('submit', function() {
+    const btn = document.getElementById('generateBtn');
+    const form = document.getElementById('aiCourseForm');
+    const loader = document.getElementById('generationLoader');
+    const statusText = document.getElementById('loaderStatus');
+    
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+    
+    // Smooth status progression
+    setTimeout(() => {
+        form.style.display = 'none';
+        loader.style.display = 'block';
+    }, 400);
+
+    const statuses = [
+        "Analyzing computer science curriculum requirements...",
+        "Generating structured modules and lecture notes...",
+        "Searching & verifying playable YouTube educational video lectures...",
+        "Constructing interactive checkpoint quizzes...",
+        "Finalizing course enrollment and database indexing..."
+    ];
+    let step = 0;
+    setInterval(() => {
+        if (step < statuses.length) {
+            statusText.textContent = statuses[step];
+            step++;
+        }
+    }, 2200);
+});
+</script>
+{% endblock %}

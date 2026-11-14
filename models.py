@@ -113,13 +113,91 @@ class Lesson(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     chapter_id = db.Column(db.Integer, db.ForeignKey('chapters.id'), nullable=False)
     title = db.Column(db.String(200), nullable=False)
-    video_url = db.Column(db.String(500), nullable=True)  # YouTube embed or video link
+    video_url = db.Column(db.String(500), nullable=True)  # Teacher or direct video link
     content = db.Column(db.Text, nullable=True)           # Markdown or HTML lecture notes
     duration_mins = db.Column(db.Integer, default=15)
     order_num = db.Column(db.Integer, default=1)
+    is_preview = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     
     progress = db.relationship('LessonProgress', backref='lesson', lazy='dynamic', cascade='all, delete-orphan')
+    videos = db.relationship('LessonVideo', backref='lesson', lazy='dynamic', cascade='all, delete-orphan', order_by='LessonVideo.order_num')
+    quizzes = db.relationship('LessonQuiz', backref='lesson', lazy='dynamic', cascade='all, delete-orphan', order_by='LessonQuiz.order_num')
+
+    def get_primary_video(self):
+        # 1. Primary marked video in DB
+        v = self.videos.filter_by(is_primary=True).first()
+        if v:
+            return v
+        # 2. First video recommendation in DB
+        first_v = self.videos.first()
+        if first_v:
+            return first_v
+        # 3. Fallback to lesson.video_url if present
+        if self.video_url:
+            vid_id = self.extract_youtube_id(self.video_url)
+            return {
+                'id': 0,
+                'video_id': vid_id or '',
+                'title': self.title,
+                'channel_title': 'Faculty Provided Lecture',
+                'thumbnail_url': f"https://img.youtube.com/vi/{vid_id}/mqdefault.jpg" if vid_id else None,
+                'embed_url': self.video_url if 'embed' in self.video_url else f"https://www.youtube.com/embed/{vid_id}" if vid_id else self.video_url,
+                'source': 'teacher',
+                'is_primary': True
+            }
+        return None
+
+    def get_alternate_videos(self):
+        primary = self.get_primary_video()
+        primary_id = primary.id if hasattr(primary, 'id') else 0
+        return self.videos.filter(LessonVideo.id != primary_id).all()
+
+    @staticmethod
+    def extract_youtube_id(url):
+        if not url:
+            return None
+        import re
+        match = re.search(r'(?:v=|\/embed\/|youtu\.be\/|\/v\/|watch\?v=|\&v=)([a-zA-Z0-9_-]{11})', url)
+        return match.group(1) if match else None
+
+
+class LessonVideo(db.Model):
+    __tablename__ = 'lesson_videos'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    lesson_id = db.Column(db.Integer, db.ForeignKey('lessons.id', ondelete='CASCADE'), nullable=False)
+    video_id = db.Column(db.String(50), nullable=False)
+    title = db.Column(db.String(300), nullable=False)
+    channel_title = db.Column(db.String(200), nullable=True)
+    thumbnail_url = db.Column(db.String(500), nullable=True)
+    embed_url = db.Column(db.String(500), nullable=False)
+    source = db.Column(db.String(50), default='youtube')  # 'teacher', 'ai', 'youtube'
+    is_primary = db.Column(db.Boolean, default=False)
+    order_num = db.Column(db.Integer, default=1)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+    def __repr__(self):
+        return f'<LessonVideo {self.title}>'
+
+
+class LessonQuiz(db.Model):
+    __tablename__ = 'lesson_quizzes'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    lesson_id = db.Column(db.Integer, db.ForeignKey('lessons.id', ondelete='CASCADE'), nullable=False)
+    question = db.Column(db.Text, nullable=False)
+    option_a = db.Column(db.String(300), nullable=False)
+    option_b = db.Column(db.String(300), nullable=False)
+    option_c = db.Column(db.String(300), nullable=False)
+    option_d = db.Column(db.String(300), nullable=False)
+    correct_option = db.Column(db.String(10), nullable=False)  # 'A', 'B', 'C', or 'D'
+    explanation = db.Column(db.Text, nullable=True)
+    order_num = db.Column(db.Integer, default=1)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+    def __repr__(self):
+        return f'<LessonQuiz {self.question[:30]}>'
 
 
 class Enrollment(db.Model):

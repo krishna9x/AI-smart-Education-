@@ -1,7 +1,8 @@
 from app import app
-from models import db, User, Course, Exam, StudyMaterial, Assignment
+from models import db, User, Course, Exam, StudyMaterial, Assignment, Lesson
 from services.ai_service import AIService
 from services.rag_service import RAGService
+from services.video_service import VideoService
 
 def run_tests():
     with app.app_context():
@@ -106,7 +107,46 @@ def run_tests():
         assert retrieved[0]['page'] == 2, "RAG did not retrieve the most relevant page"
         print(f"✓ RAG successfully matched term 'deadlock' to Page {retrieved[0]['page']}")
 
-        print("\nALL BACKEND & SYSTEM CHECKS PASSED PERFECTLY! 🚀")
+        # Test Educational Video Discovery & Player
+        print("\nTesting Educational Video Player & Recommendations...")
+        dsa_course = Course.query.filter_by(slug='dsa-masterclass').first()
+        first_les = dsa_course.chapters.first().lessons.first()
+        assert first_les.videos.count() >= 2, "Lesson has insufficient video recommendations"
+        primary_vid = first_les.get_primary_video()
+        assert primary_vid is not None, "Primary video is None"
+        assert 'embed' in (primary_vid.embed_url if hasattr(primary_vid, 'embed_url') else primary_vid['embed_url']), "Invalid embed URL format"
+        print(f"✓ Lesson '{first_les.title[:30]}...' has {first_les.videos.count()} verified videos (Primary: {primary_vid.title if hasattr(primary_vid, 'title') else primary_vid['title']})")
+
+        # Test Video Switcher API
+        client.post('/login', data={'email': 'student@smarteducation.edu', 'password': 'Student@123', 'role': 'student'})
+        vids = first_les.videos.all()
+        switch_res = client.post('/courses/api/switch-video', json={'lesson_id': first_les.id, 'video_id': vids[1].video_id})
+        assert switch_res.status_code == 200, "Switch video API failed"
+        assert switch_res.get_json()['success'] is True, "Switch video API returned success: False"
+        print(f"✓ Video Switcher API successfully swapped primary video to '{vids[1].title}'")
+
+        # Test Lesson Page Loads with Video Player and Quizzes
+        learn_res = client.get(f'/courses/{dsa_course.slug}/learn/{first_les.id}')
+        assert learn_res.status_code == 200, "Lesson learn page failed to load"
+        assert b'mainVideoPlayer' in learn_res.data, "Video player iframe missing from lesson page"
+        assert b'Lesson Checkpoint Quiz' in learn_res.data, "Lesson Checkpoint Quiz missing from lesson page"
+        print(f"✓ Lesson page '/courses/{dsa_course.slug}/learn/{first_les.id}' successfully rendered embedded video player & quiz")
+
+        # Test AI Course Generator with Videos & Quizzes
+        print("\nTesting Autonomous AI Course Generator...")
+        gen_res = client.post('/courses/generate-ai', data={'topic': 'Cloud Infrastructure with Terraform'}, follow_redirects=True)
+        assert gen_res.status_code == 200, "AI Course Generator failed"
+        generated_course = Course.query.filter(Course.title.ilike('%Terraform%')).first()
+        assert generated_course is not None, "Generated course not found in database"
+        assert generated_course.total_lessons() >= 2, "Generated course has no lessons"
+        gen_lesson = generated_course.chapters.first().lessons.first()
+        assert gen_lesson.videos.count() >= 1, "Generated lesson has no attached videos"
+        assert gen_lesson.quizzes.count() >= 1, "Generated lesson has no attached quizzes"
+        print(f"✓ AI Course Generator created '{generated_course.title}' with {generated_course.total_lessons()} lessons, verified videos, and quizzes")
+
+        client.get('/logout')
+
+        print("\nALL BACKEND, VIDEO SEARCH & LMS SYSTEM CHECKS PASSED PERFECTLY! 🚀")
 
 if __name__ == '__main__':
     run_tests()
