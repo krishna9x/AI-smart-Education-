@@ -42,7 +42,19 @@
 - **Admin Console:** System KPIs, user directory with toggle-activation controls, course oversight, broadcast campus announcements, OpenAI environment status check.
 - **Security:** Hashed passwords (`werkzeug.security`), session hijacking defense, password reveal toggles, remember-me cookies, CSRF protection.
 
-### 2. Course Management & Certification
+### 2. Autonomous AI Course Architecture & Video Discovery System
+- **On-Demand AI Course Generation (`/courses/generate-ai`):** Students can enter any technical topic (e.g. Distributed Systems, Kubernetes, Compiler Design, Cyber Security) and the AI synthesizes an entire B.Tech curriculum with modules, lessons, notes, and practical code examples.
+- **Automated Video Search & Embeddability Verification:**
+  - **Priority 1:** Teacher-provided videos take first precedence.
+  - **Priority 2:** Official YouTube Data API v3 integration with safeSearch and embeddability flags.
+  - **Priority 3:** High-yield educational video registry covering premier institutions (MIT OCW, Harvard CS50, freeCodeCamp, Abdul Bari, Gate Smashers, etc.).
+  - **Live oEmbed Verification:** Confirms video accessibility and third-party embedding permissions before storage.
+- **In-Platform Embedded Player:** Students play, seek, adjust volume, and view in fullscreen without leaving the LMS.
+- **Multi-Video Recommendation Switcher:** Every lesson includes 2-4 verified alternate video lectures with instant 1-click player switching and database persistence (`/courses/api/switch-video`).
+- **Interactive Checkpoint Quizzes:** Every lesson features conceptual MCQs with instant feedback and detailed explanations.
+- **Graceful Fallback:** Displays a dedicated "Video currently unavailable" card if a video cannot be embedded, avoiding broken or misleading players.
+
+### 3. Course Management & Certification
 - Full curriculum organized into Modules (Chapters) and Video Lessons with lecture notes.
 - Lesson completion tracking with dynamic percentage calculation.
 - **Automatic Certificate of Completion:** Awarded instantly upon 100% course completion with unique verification code, dean and instructor signatures, and printable layout.
