@@ -14,25 +14,32 @@ def index():
     category = request.args.get('category', 'all')
     level = request.args.get('level', 'all')
     search_q = request.args.get('q', '').strip()
+    discipline = request.args.get('discipline', 'all')
     autogen = request.args.get('autogen', 'false') == 'true'
-    
+    page = request.args.get('page', 1, type=int)
+    per_page = 24
+
     query = Course.query.filter_by(is_published=True)
-    
+
     if category != 'all':
-        query = query.filter_by(category=category)
+        query = query.filter(Course.category.ilike(f"%{category}%"))
     if level != 'all':
         query = query.filter_by(level=level)
+    if discipline != 'all':
+        query = query.filter(Course.discipline.ilike(f"%{discipline}%"))
     if search_q:
         pattern = f"%{search_q}%"
         query = query.filter(
-            (Course.title.ilike(pattern)) | 
-            (Course.description.ilike(pattern)) | 
+            (Course.title.ilike(pattern)) |
+            (Course.description.ilike(pattern)) |
             (Course.category.ilike(pattern)) |
             (Course.discipline.ilike(pattern))
         )
-        
-    courses_list = query.order_by(Course.created_at.desc()).all()
-    
+
+    total_count = query.count()
+    courses_list = query.order_by(Course.created_at.desc()).offset((page - 1) * per_page).limit(per_page).all()
+    total_pages = max(1, (total_count + per_page - 1) // per_page)
+
     # Check if student requested auto-generation when course is not in database
     if autogen and search_q and not courses_list:
         try:
@@ -41,30 +48,35 @@ def index():
             return redirect(url_for('courses.detail', slug=new_course.slug))
         except Exception as e:
             flash(f'Auto-generation error: {e}', 'warning')
-    
+
     # Check current user enrollments if logged in
     user_enrolled_ids = []
     if current_user.is_authenticated:
         user_enrolled_ids = [e.course_id for e in current_user.enrollments]
-        
-    categories = [
-        'Computer Science', 
-        'Physiotherapy & Medical Sciences', 
-        'Web Development', 
-        'Artificial Intelligence', 
-        'Database Systems', 
-        'Cloud & DevOps',
-        'Applied Sciences & Engineering'
-    ]
-    
+
+    categories = sorted(list(set(
+        c[0] for c in db.session.query(Course.category).filter_by(is_published=True).distinct().all()
+    )))
+
+    disciplines = sorted(list(set(
+        c[0] for c in db.session.query(Course.discipline).filter_by(is_published=True).distinct().all()
+        if c[0]
+    )))
+
     return render_template(
         'courses/index.html',
         courses=courses_list,
         current_category=category,
         current_level=level,
+        current_discipline=discipline,
         search_q=search_q,
         categories=categories,
-        user_enrolled_ids=user_enrolled_ids
+        disciplines=disciplines,
+        user_enrolled_ids=user_enrolled_ids,
+        total_count=total_count,
+        page=page,
+        total_pages=total_pages,
+        per_page=per_page
     )
 
 

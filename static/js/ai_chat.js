@@ -276,35 +276,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 6. Client-side Markdown Rendering
+    // 6. Client-side Markdown Rendering (uses marked.js from base.html if available)
     function renderMarkdown(md) {
         if (!md) return '';
+        // Use marked.js if loaded (from base.html CDN)
+        if (typeof marked !== 'undefined') {
+            const rendered = marked.parse(md);
+            // Apply hljs to code blocks after inserting
+            setTimeout(() => {
+                if (typeof hljs !== 'undefined') {
+                    document.querySelectorAll('.message-content pre code').forEach(b => {
+                        if (!b.classList.contains('hljs')) hljs.highlightElement(b);
+                    });
+                }
+            }, 50);
+            return rendered;
+        }
+        // Fallback: basic regex renderer
         let html = md
-            // Escape HTML
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            // Code blocks
-            .replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (match, lang, code) => {
-                return `<pre><div class="code-header"><span class="lang-tag">${lang || 'code'}</span></div><code>${code.trim()}</code></pre>`;
-            })
-            // Inline code
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (m, lang, code) =>
+                `<pre><div class="code-header"><span class="lang-tag">${lang||'code'}</span></div><code>${code.trim()}</code></pre>`)
             .replace(/`([^`]+)`/g, '<code>$1</code>')
-            // Headings
             .replace(/^### (.*$)/gim, '<h3>$1</h3>')
             .replace(/^## (.*$)/gim, '<h2>$1</h2>')
             .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-            // Bold & Italic
             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
             .replace(/\*(.*?)\*/g, '<em>$1</em>')
-            // Blockquotes
             .replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>')
-            // Lists
             .replace(/^\- (.*$)/gim, '<li>$1</li>')
-            .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
-            // Line breaks
             .replace(/\n\n/g, '<br><br>');
-
         return html;
     }
 

@@ -225,6 +225,28 @@
 
     <!-- Core Scripts -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <!-- Syntax Highlighting (highlight.js) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hljs-theme">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Markdown Renderer (marked.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+    <script>
+    if (typeof marked !== 'undefined') {
+        marked.setOptions({ breaks: true, gfm: true });
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof hljs !== 'undefined') { hljs.highlightAll(); }
+        // Switch hljs theme with dark mode
+        const hljsTheme = document.getElementById('hljs-theme');
+        const obs = new MutationObserver(function() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (hljsTheme) hljsTheme.href = isDark
+                ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'
+                : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+        });
+        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    });
+    </script>
     {% block scripts %}{% endblock %}
 </body>
 </html>
