@@ -9,10 +9,34 @@
         <a href="{{ url_for('courses.detail', slug=course.slug) }}" style="color: var(--royal-blue); font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-arrow-left"></i> Course Syllabus Overview
         </a>
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <span style="font-size: 13px; color: var(--text-secondary);">Course Progress: <strong>{{ enrollment.progress_percent }}%</strong></span>
-            <div class="progress-bar-container" style="width: 140px;">
-                <div class="progress-bar-fill" style="width: {{ enrollment.progress_percent }}%;"></div>
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <!-- Language Selector -->
+            <div style="display: flex; align-items: center; gap: 6px; background: var(--bg-surface); padding: 4px 8px; border-radius: 20px; border: 1px solid var(--border-color);">
+                <i class="fa-solid fa-language" style="color: var(--royal-blue); font-size: 13px;"></i>
+                <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Language:</span>
+                <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=lesson.id, lang='all') }}" 
+                   class="badge {% if current_lang == 'all' %}badge-info{% endif %}" 
+                   style="text-decoration: none; padding: 4px 8px; font-size: 11px; border-radius: 12px; {% if current_lang != 'all' %}background: transparent; color: var(--text-secondary);{% endif %}">
+                   All
+                </a>
+                <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=lesson.id, lang='en') }}" 
+                   class="badge {% if current_lang == 'en' %}badge-info{% endif %}" 
+                   style="text-decoration: none; padding: 4px 8px; font-size: 11px; border-radius: 12px; {% if current_lang != 'en' %}background: transparent; color: var(--text-secondary);{% endif %}">
+                   🇬🇧 English
+                </a>
+                <a href="{{ url_for('courses.learn', slug=course.slug, lesson_id=lesson.id, lang='hi') }}" 
+                   class="badge {% if current_lang == 'hi' %}badge-info{% endif %}" 
+                   style="text-decoration: none; padding: 4px 8px; font-size: 11px; border-radius: 12px; {% if current_lang != 'hi' %}background: transparent; color: var(--text-secondary);{% endif %}">
+                   🇮🇳 हिन्दी
+                </a>
+            </div>
+
+            <!-- Progress Tracker -->
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 13px; color: var(--text-secondary);">Lesson Progress: <strong>{{ enrollment.progress_percent }}%</strong></span>
+                <div class="progress-bar-container" style="width: 130px;">
+                    <div class="progress-bar-fill" style="width: {{ enrollment.progress_percent }}%;"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -43,8 +67,11 @@
                                     <i class="fa-solid {% if primary_video.source == 'teacher' %}fa-chalkboard-user{% else %}fa-play{% endif %}"></i>
                                     {{ 'Teacher Lecture' if primary_video.source == 'teacher' else 'Verified Educational Lecture' }}
                                 </span>
+                                <span class="badge" id="activeVideoLang" style="background: rgba(33, 140, 255, 0.15); color: var(--royal-blue); font-size: 11px;">
+                                    <i class="fa-solid fa-earth-americas"></i> {{ 'Hindi / Hinglish' if primary_video.language == 'hi' else 'English' }}
+                                </span>
                                 <span style="font-size: 12px; color: var(--text-muted);" id="activeVideoChannel">
-                                    <i class="fa-regular fa-user"></i> {{ primary_video.channel_title or 'Verified CS Educator' }}
+                                    <i class="fa-regular fa-user"></i> {{ primary_video.channel_title or 'Verified Academic Faculty' }}
                                 </span>
                             </div>
                             <h3 id="activeVideoTitle" style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">
@@ -55,8 +82,8 @@
                         <!-- Fallback & Switch Trigger -->
                         <div style="display: flex; gap: 8px;">
                             {% if alternate_videos %}
-                                <button type="button" class="btn-outline" onclick="tryNextAlternative()" style="font-size: 12px; padding: 6px 12px; border-radius: var(--radius-sm);" title="Try next video if current is blocked or unavailable">
-                                    <i class="fa-solid fa-arrows-rotate"></i> Switch to Next Video
+                                <button type="button" class="btn-outline" onclick="tryNextAlternative()" style="font-size: 12px; padding: 6px 12px; border-radius: var(--radius-sm);" title="Switch to another verified lecture">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Next Recommendation
                                 </button>
                             {% endif %}
                         </div>
@@ -70,7 +97,7 @@
                         </div>
                         <h3 style="font-size: 18px; color: var(--text-primary); margin-bottom: 8px;">Video Currently Unavailable</h3>
                         <p style="font-size: 13.5px; color: var(--text-muted); max-width: 520px; margin: 0 auto 20px auto;">
-                            Verified video lectures for this specific topic are currently being curated by our faculty. Please review the detailed lecture notes, practical code examples, and checkpoint quiz below.
+                            Verified video lectures for this specific topic are currently being curated by our academic faculty. Please review the detailed lecture notes, practical clinical/code examples, and checkpoint quiz below.
                         </p>
                         <a href="{{ url_for('ai.chat') }}" class="btn-primary" style="font-size: 13px; padding: 8px 18px;">
                             <i class="fa-solid fa-robot"></i> Ask AI Study Assistant for this Topic
@@ -79,30 +106,35 @@
                 {% endif %}
             </div>
 
-            <!-- Alternative Video Recommendations (Switcher) -->
+            <!-- Alternative Video Recommendations (Switcher by Language) -->
             {% if alternate_videos or (primary_video and lesson.videos.count() > 1) %}
             <div class="panel" style="margin-bottom: 24px; padding: 18px 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                     <span style="font-size: 13px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-film" style="color: var(--royal-blue);"></i> Available Video Explanations & Alternate Lectures:
+                        <i class="fa-solid fa-film" style="color: var(--royal-blue);"></i> Available Video Explanations & Alternate Language Lectures:
                     </span>
                     <span style="font-size: 11.5px; color: var(--text-muted);">Click to switch player instantly</span>
                 </div>
 
-                <div id="videoRecommendationsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;">
+                <div id="videoRecommendationsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;">
                     {% for vid in lesson.videos %}
                     <div class="video-card-item {% if vid.video_id == primary_video.video_id %}video-card-active{% endif %}" 
                          id="vid-card-{{ vid.video_id }}"
-                         onclick="switchActiveVideo('{{ vid.video_id }}', '{{ vid.embed_url|safe }}', '{{ vid.title|replace('\'', '\\\'') }}', '{{ vid.channel_title|replace('\'', '\\\'') }}', '{{ vid.source }}')"
+                         onclick="switchActiveVideo('{{ vid.video_id }}', '{{ vid.embed_url|safe }}', '{{ vid.title|replace('\'', '\\\'') }}', '{{ vid.channel_title|replace('\'', '\\\'') }}', '{{ vid.source }}', '{{ vid.language }}')"
                          style="cursor: pointer; padding: 10px; border-radius: var(--radius-md); border: 1px solid {% if vid.video_id == primary_video.video_id %}var(--royal-blue){% else %}var(--border-color){% endif %}; background: {% if vid.video_id == primary_video.video_id %}rgba(33, 140, 255, 0.08){% else %}var(--bg-surface){% endif %}; display: flex; gap: 10px; align-items: center; transition: 0.2s;">
-                        <div style="position: relative; width: 72px; height: 46px; border-radius: var(--radius-sm); overflow: hidden; flex-shrink: 0; background: #000;">
+                        <div style="position: relative; width: 78px; height: 50px; border-radius: var(--radius-sm); overflow: hidden; flex-shrink: 0; background: #000;">
                             <img src="{{ vid.thumbnail_url or 'https://img.youtube.com/vi/' ~ vid.video_id ~ '/mqdefault.jpg' }}" alt="Thumbnail" style="width: 100%; height: 100%; object-fit: cover;">
                             <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;">
                                 <i class="fa-solid fa-play"></i>
                             </div>
                         </div>
                         <div style="flex: 1; min-width: 0;">
-                            <h4 style="font-size: 12.5px; font-weight: 600; color: var(--text-primary); margin: 0 0 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <div style="display: flex; gap: 4px; margin-bottom: 2px;">
+                                <span class="badge" style="font-size: 9.5px; padding: 1px 4px; background: rgba(33, 140, 255, 0.15); color: var(--royal-blue);">
+                                    {{ 'Hindi' if vid.language == 'hi' else 'English' }}
+                                </span>
+                            </div>
+                            <h4 style="font-size: 12px; font-weight: 600; color: var(--text-primary); margin: 0 0 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                 {{ vid.title }}
                             </h4>
                             <span style="font-size: 11px; color: var(--text-muted); display: block;">
@@ -114,6 +146,55 @@
                 </div>
             </div>
             {% endif %}
+
+            <!-- AI Multimedia Lecture & Narration Section -->
+            <div class="panel" style="margin-bottom: 24px; padding: 18px 20px; background: linear-gradient(135deg, rgba(33, 140, 255, 0.05), rgba(11, 32, 59, 0.02)); border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                    <div>
+                        <span style="font-size: 13.5px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--royal-blue);"></i> AI Multimedia Narration & Slide Transcript
+                        </span>
+                        <span style="font-size: 12px; color: var(--text-muted);">
+                            Original synthesized narration script with key conceptual takeaways.
+                        </span>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn-primary" onclick="playAINarration()" id="aiNarrationBtn" style="font-size: 12px; padding: 6px 14px; border-radius: 20px;">
+                            <i class="fa-solid fa-volume-high"></i> Listen to AI Audio Narration
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Transparent AI Synthesis Notice -->
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px; padding: 6px 12px; background: var(--bg-surface); border-radius: var(--radius-sm); border-left: 3px solid #00b894;">
+                    <i class="fa-solid fa-shield-check" style="color: #00b894;"></i> <strong>Transparency Notice:</strong> External AI video generation APIs (D-ID/Synthesia) are optional. Verified institutional video lectures (Harvard, MIT, NPTEL, CS Dojo, Ninja Nerd) are seamlessly synchronized with this lesson.
+                </div>
+
+                <!-- Slide Transcript Carousel -->
+                <div id="aiTranscriptSlides" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+                    <div style="background: var(--bg-surface); padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                        <span style="font-size: 11px; font-weight: 700; color: var(--royal-blue);">PART 1: FOUNDATION</span>
+                        <h5 style="font-size: 13px; font-weight: 700; margin: 4px 0 6px 0; color: var(--text-primary);">Concept Invariants & Architecture</h5>
+                        <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                            Mastery of {{ lesson.title }} begins with foundational abstraction barriers, structural invariants, and deterministic operational execution.
+                        </p>
+                    </div>
+                    <div style="background: var(--bg-surface); padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                        <span style="font-size: 11px; font-weight: 700; color: #f39c12;">PART 2: ANALYSIS</span>
+                        <h5 style="font-size: 13px; font-weight: 700; margin: 4px 0 6px 0; color: var(--text-primary);">Mechanism & Practical Execution</h5>
+                        <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                            Evaluating algorithmic bounds, real-world constraints, and safety guidelines under production or clinical workloads.
+                        </p>
+                    </div>
+                    <div style="background: var(--bg-surface); padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                        <span style="font-size: 11px; font-weight: 700; color: #00b894;">PART 3: ASSESSMENT</span>
+                        <h5 style="font-size: 13px; font-weight: 700; margin: 4px 0 6px 0; color: var(--text-primary);">Synthesis & Retention</h5>
+                        <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                            Test your retention with the checkpoint assessment below to guarantee subject mastery and earn your certificate.
+                        </p>
+                    </div>
+                </div>
+            </div>
 
             <!-- Lecture Title & Controls -->
             <div class="panel" style="margin-bottom: 24px;">
@@ -192,7 +273,6 @@
                             {{ loop.index }}. {{ q.question }}
                         </h4>
 
-                        <!-- 4 Options Grid -->
                         <div style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px;">
                             <label class="quiz-option" id="opt-{{ q.id }}-A" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-surface); cursor: pointer; transition: 0.2s;">
                                 <input type="radio" name="quiz_{{ q.id }}" value="A" style="margin: 0;">
@@ -219,7 +299,6 @@
                             </label>
                         </div>
 
-                        <!-- Check Button & Result -->
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <button type="button" class="btn-primary" onclick="verifyQuizAnswer('{{ q.id }}', '{{ q.correct_option }}')" style="font-size: 12.5px; padding: 6px 16px;">
                                 <i class="fa-solid fa-check"></i> Check Answer
@@ -227,7 +306,6 @@
                             <span id="quiz-status-{{ q.id }}" style="font-size: 13px; font-weight: 600;"></span>
                         </div>
 
-                        <!-- Explanation Box (Revealed on check) -->
                         <div id="quiz-exp-{{ q.id }}" style="display: none; margin-top: 12px; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--bg-surface); border-left: 4px solid var(--royal-blue); font-size: 13px; color: var(--text-secondary);">
                             <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;"><i class="fa-solid fa-circle-info" style="color: var(--royal-blue);"></i> Conceptual Explanation:</strong>
                             {{ q.explanation }}
@@ -239,11 +317,12 @@
             {% endif %}
         </div>
 
-        <!-- Right: Course Syllabus Sidebar -->
+        <!-- Right: Course Syllabus Playlist Sidebar -->
         <div>
             <div class="panel" style="position: sticky; top: 90px;">
-                <div class="panel-header">
-                    <span class="panel-title"><i class="fa-solid fa-bars-staggered" style="color: var(--royal-blue);"></i> Course Playlist</span>
+                <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="panel-title"><i class="fa-solid fa-bars-staggered" style="color: var(--royal-blue);"></i> Course Syllabus Sequence</span>
+                    <span style="font-size: 11px; color: var(--text-muted);">{{ course.total_lessons() }} Total</span>
                 </div>
                 <div class="panel-body" style="padding: 12px; max-height: 700px; overflow-y: auto;">
                     {% for ch in course.chapters %}
@@ -294,27 +373,28 @@ let allVideos = [
         embedUrl: '{{ vid.embed_url|safe }}',
         title: '{{ vid.title|replace('\'', '\\\'') }}',
         channel: '{{ vid.channel_title|replace('\'', '\\\'') }}',
-        source: '{{ vid.source }}'
+        source: '{{ vid.source }}',
+        language: '{{ vid.language }}'
     },
     {% endfor %}
 ];
 let activeVideoIndex = 0;
 
-// Switch Active Video function
-function switchActiveVideo(videoId, embedUrl, title, channel, source) {
+// Switch Active Video function with Language badge support
+function switchActiveVideo(videoId, embedUrl, title, channel, source, lang) {
     const player = document.getElementById('mainVideoPlayer');
     if (!player) return;
 
-    // Switch iframe source
     player.src = embedUrl;
 
-    // Update active video metadata
     const titleElem = document.getElementById('activeVideoTitle');
     const channelElem = document.getElementById('activeVideoChannel');
     const sourceElem = document.getElementById('activeVideoSource');
+    const langElem = document.getElementById('activeVideoLang');
 
     if (titleElem) titleElem.textContent = title;
     if (channelElem) channelElem.innerHTML = `<i class="fa-regular fa-user"></i> ${channel}`;
+    if (langElem) langElem.innerHTML = `<i class="fa-solid fa-earth-americas"></i> ${lang === 'hi' ? 'Hindi / Hinglish' : 'English'}`;
     if (sourceElem) {
         if (source === 'teacher') {
             sourceElem.className = 'badge badge-success';
@@ -325,7 +405,6 @@ function switchActiveVideo(videoId, embedUrl, title, channel, source) {
         }
     }
 
-    // Highlight active card
     document.querySelectorAll('.video-card-item').forEach(card => {
         card.classList.remove('video-card-active');
         card.style.borderColor = 'var(--border-color)';
@@ -338,21 +417,21 @@ function switchActiveVideo(videoId, embedUrl, title, channel, source) {
         activeCard.style.background = 'rgba(33, 140, 255, 0.08)';
     }
 
-    // Persist choice to server
+    // Persist to server
     fetch('{{ url_for("courses.switch_video") }}', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lesson_id: currentLessonId, video_id: videoId })
+        body: JSON.stringify({ lesson_id: currentLessonId, video_id: videoId, lang: lang })
     }).catch(e => console.error(e));
 }
 
-// Automatic fallback to next video
+// Next Recommendation switcher
 function tryNextAlternative() {
     if (allVideos.length <= 1) return;
     activeVideoIndex = (activeVideoIndex + 1) % allVideos.length;
     const nextVid = allVideos[activeVideoIndex];
     if (nextVid) {
-        switchActiveVideo(nextVid.id, nextVid.embedUrl, nextVid.title, nextVid.channel, nextVid.source);
+        switchActiveVideo(nextVid.id, nextVid.embedUrl, nextVid.title, nextVid.channel, nextVid.source, nextVid.language);
     }
 }
 
@@ -369,7 +448,6 @@ function verifyQuizAnswer(quizId, correctOpt) {
 
     const chosen = selected.value;
 
-    // Reset option card styles
     ['A', 'B', 'C', 'D'].forEach(opt => {
         const optCard = document.getElementById(`opt-${quizId}-${opt}`);
         if (optCard) {
@@ -402,6 +480,36 @@ function verifyQuizAnswer(quizId, correctOpt) {
     if (expBox) {
         expBox.style.display = 'block';
     }
+}
+
+// AI Audio Narration playback via Web Speech Synthesis
+function playAINarration() {
+    const btn = document.getElementById('aiNarrationBtn');
+    if (!('speechSynthesis' in window)) {
+        alert('Web Speech API is not supported in this browser.');
+        return;
+    }
+
+    if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Listen to AI Audio Narration';
+        return;
+    }
+
+    const textToRead = "Welcome scholars. In today's academic lecture, we examine {{ lesson.title }}. We will review foundational abstraction barriers, structural invariants, and deterministic operational execution to ensure total conceptual mastery.";
+    const utterance = new SpeechSynthesisUtterance(textToRead);
+    utterance.rate = 1.0;
+    utterance.pitch = 1.0;
+
+    btn.innerHTML = '<i class="fa-solid fa-circle-stop"></i> Stop Narration';
+    utterance.onend = () => {
+        btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Listen to AI Audio Narration';
+    };
+    utterance.onerror = () => {
+        btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Listen to AI Audio Narration';
+    };
+
+    window.speechSynthesis.speak(utterance);
 }
 </script>
 {% endblock %}

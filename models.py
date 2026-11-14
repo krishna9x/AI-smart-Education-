@@ -80,6 +80,8 @@ class Course(db.Model):
     thumbnail = db.Column(db.String(255), default='photo.jpg')
     instructor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
     is_published = db.Column(db.Boolean, default=True)
+    playlist_id = db.Column(db.String(100), nullable=True)
+    discipline = db.Column(db.String(100), default='Computer Science')
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     
     # Relationships
@@ -124,7 +126,14 @@ class Lesson(db.Model):
     videos = db.relationship('LessonVideo', backref='lesson', lazy='dynamic', cascade='all, delete-orphan', order_by='LessonVideo.order_num')
     quizzes = db.relationship('LessonQuiz', backref='lesson', lazy='dynamic', cascade='all, delete-orphan', order_by='LessonQuiz.order_num')
 
-    def get_primary_video(self):
+    def get_primary_video(self, lang=None):
+        if lang:
+            v_lang = self.videos.filter_by(language=lang, is_primary=True).first()
+            if v_lang:
+                return v_lang
+            v_any_lang = self.videos.filter_by(language=lang).first()
+            if v_any_lang:
+                return v_any_lang
         # 1. Primary marked video in DB
         v = self.videos.filter_by(is_primary=True).first()
         if v:
@@ -144,14 +153,27 @@ class Lesson(db.Model):
                 'thumbnail_url': f"https://img.youtube.com/vi/{vid_id}/mqdefault.jpg" if vid_id else None,
                 'embed_url': self.video_url if 'embed' in self.video_url else f"https://www.youtube.com/embed/{vid_id}" if vid_id else self.video_url,
                 'source': 'teacher',
+                'language': 'en',
                 'is_primary': True
             }
         return None
 
-    def get_alternate_videos(self):
-        primary = self.get_primary_video()
+    def get_alternate_videos(self, lang=None):
+        primary = self.get_primary_video(lang=lang)
         primary_id = primary.id if hasattr(primary, 'id') else 0
-        return self.videos.filter(LessonVideo.id != primary_id).all()
+        q = self.videos.filter(LessonVideo.id != primary_id)
+        if lang:
+            lang_vids = q.filter(LessonVideo.language.in_([lang, 'bilingual'])).all()
+            if lang_vids:
+                return lang_vids
+        return q.all()
+
+    def get_available_languages(self):
+        langs = set()
+        for v in self.videos:
+            if v.language:
+                langs.add(v.language)
+        return sorted(list(langs)) if langs else ['en']
 
     @staticmethod
     def extract_youtube_id(url):
@@ -172,13 +194,18 @@ class LessonVideo(db.Model):
     channel_title = db.Column(db.String(200), nullable=True)
     thumbnail_url = db.Column(db.String(500), nullable=True)
     embed_url = db.Column(db.String(500), nullable=False)
-    source = db.Column(db.String(50), default='youtube')  # 'teacher', 'ai', 'youtube'
+    playlist_id = db.Column(db.String(100), nullable=True)
+    language = db.Column(db.String(20), default='en')  # 'en', 'hi', 'bilingual'
+    is_ai_generated = db.Column(db.Boolean, default=False)
+    ai_generation_status = db.Column(db.String(50), nullable=True)  # 'synthesized', 'fallback_youtube'
+    ai_script = db.Column(db.Text, nullable=True)
+    source = db.Column(db.String(50), default='youtube')  # 'teacher', 'ai_synthesized', 'youtube', 'playlist'
     is_primary = db.Column(db.Boolean, default=False)
     order_num = db.Column(db.Integer, default=1)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     def __repr__(self):
-        return f'<LessonVideo {self.title}>'
+        return f'<LessonVideo {self.title} [{self.language}]>'
 
 
 class LessonQuiz(db.Model):

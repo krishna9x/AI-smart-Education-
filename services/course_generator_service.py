@@ -11,9 +11,16 @@ logger = logging.getLogger(__name__)
 
 class CourseGeneratorService:
     """
-    Automated AI Course & Curriculum Architecture Engine.
-    Generates comprehensive B.Tech curriculum modules, lecture notes, practical code examples,
-    checkpoint quizzes, and automatically attaches verified, playable educational videos.
+    Universal Autonomous AI Course & Curriculum Architecture Engine.
+    Dynamically supports ALL academic & professional disciplines:
+      - Computer Science & Programming (Python, Java, DSA, Web Dev, AI/ML, Cyber Security, Networking)
+      - BPT & Physiotherapy (Anatomy, Physiology, Biomechanics, Exercise Therapy, Rehabilitation)
+      - Engineering (Mechanical, Electrical, Civil)
+      - Management, Economics, Sciences & Humanities
+    
+    Generates structured modules, detailed lessons, practical case studies/code,
+    interactive checkpoint quizzes, and maps complete educational video sequences
+    and YouTube playlists with multi-language (Hindi + English) recommendations.
     """
 
     @classmethod
@@ -28,90 +35,115 @@ class CourseGeneratorService:
         return slug
 
     @classmethod
+    def detect_discipline(cls, topic):
+        """Intelligently classifies any topic into its academic domain."""
+        t_low = topic.lower()
+        medical_keywords = ['physiotherapy', 'bpt', 'anatomy', 'physiology', 'biomechanics', 'kinesiology',
+                            'exercise therapy', 'rehabilitation', 'musculoskeletal', 'orthopedic', 'neuro rehab', 'gait']
+        if any(kw in t_low for kw in medical_keywords):
+            return "Physiotherapy & Medical Sciences", "Physiotherapy (BPT)"
+        
+        cs_keywords = ['programming', 'python', 'java', 'c++', 'data structures', 'algorithm', 'web', 'full stack',
+                       'artificial intelligence', 'machine learning', 'cybersecurity', 'networking', 'database', 'cloud', 'devops', 'software']
+        if any(kw in t_low for kw in cs_keywords):
+            return "Computer Science", "Engineering & Computing"
+
+        return "Applied Sciences & Engineering", "Interdisciplinary Studies"
+
+    @classmethod
     def generate_ai_course(cls, topic, student_user=None, instructor_id=None):
         """
-        Creates an end-to-end course on `topic` with modules, lessons, notes, practical examples,
-        interactive checkpoint quizzes, and verified playable YouTube educational videos.
+        Creates an end-to-end multi-disciplinary course with modules, lessons, notes, practical examples,
+        checkpoint quizzes, and sequenced educational video lectures with Hindi & English options.
         """
         clean_topic = topic.strip()
         if not clean_topic:
-            clean_topic = "Advanced Computer Science Engineering"
+            clean_topic = "Advanced Computer Science & Engineering"
 
         # Determine instructor
         if not instructor_id:
             faculty = User.query.filter_by(role='teacher').first()
             instructor_id = faculty.id if faculty else 1
 
-        # Generate curriculum structure (OpenAI API with Knowledge Engine fallback)
-        course_data = cls._fetch_or_synthesize_curriculum(clean_topic)
+        category, discipline = cls.detect_discipline(clean_topic)
 
-        # 1. Create Course
+        # Step 1: Check for full-course YouTube playlist
+        playlist_id, playlist_vids = VideoService.search_youtube_playlist(clean_topic, lang='en')
+
+        # Step 2: Generate curriculum structure (OpenAI API with Knowledge Engine fallback)
+        course_data = cls._fetch_or_synthesize_curriculum(clean_topic, category, discipline)
+
+        # Step 3: Create Course
         slug = cls.generate_slug(course_data['title'])
         course = Course(
             title=course_data['title'],
             slug=slug,
             description=course_data['description'],
-            category=course_data.get('category', 'Computer Science'),
+            category=course_data.get('category', category),
+            discipline=discipline,
+            playlist_id=playlist_id,
             level=course_data.get('level', 'Intermediate'),
-            duration_hours=course_data.get('duration_hours', 30),
+            duration_hours=course_data.get('duration_hours', 32),
             instructor_id=instructor_id,
             is_published=True
         )
         db.session.add(course)
         db.session.flush()
 
-        # 2. Create Chapters & Lessons
+        # Step 4: Create Chapters & Lessons
+        pl_vid_idx = 0
         for ch_idx, ch_data in enumerate(course_data.get('chapters', [])):
             chapter = Chapter(
                 course_id=course.id,
-                title=ch_data.get('title', f"Module {ch_idx+1}: Core Principles"),
+                title=ch_data.get('title', f"Module {ch_idx+1}: Foundations"),
                 order_num=ch_idx + 1
             )
             db.session.add(chapter)
             db.session.flush()
 
             for les_idx, les_data in enumerate(ch_data.get('lessons', [])):
-                # Prepare lecture content with notes & practical code example
                 raw_notes = les_data.get('content', '')
-                practical_code = les_data.get('practical_example', '')
+                practical_section = les_data.get('practical_example', '')
                 
                 full_content = f"{raw_notes}\n\n"
-                if practical_code:
-                    full_content += f"### 💻 Practical Implementation & Engineering Walkthrough\n```python\n{practical_code}\n```\n\n"
-                    full_content += "> **Key Engineering Insight:** Analyze edge cases, ensure bounded time/space complexity, and follow clean coding standards."
+                if practical_section:
+                    if "Physiotherapy" in category:
+                        full_content += f"### 🩺 Clinical Protocol & Practical Rehabilitation Case Study\n```text\n{practical_section}\n```\n\n"
+                    else:
+                        full_content += f"### 💻 Practical Implementation & Engineering Walkthrough\n```python\n{practical_section}\n```\n\n"
+                    full_content += "> **Key Academic Takeaway:** Adhere strictly to evidence-based protocols, complexity constraints, and safety guidelines."
 
                 lesson = Lesson(
                     chapter_id=chapter.id,
                     title=les_data.get('title', f"Lesson {les_idx+1}"),
-                    duration_mins=les_data.get('duration_mins', 20),
+                    duration_mins=les_data.get('duration_mins', 25),
                     content=full_content,
                     order_num=les_idx + 1
                 )
                 db.session.add(lesson)
                 db.session.flush()
 
-                # 3. Attach Quizzes
+                # Step 5: Attach Quizzes
                 quizzes_data = les_data.get('quizzes', [])
                 if not quizzes_data:
-                    # Default checkpoint questions if none supplied
                     quizzes_data = [
                         {
-                            'question': f"What is the primary architectural objective of {lesson.title}?",
-                            'option_a': 'Maximizing asymptotic computational complexity',
-                            'option_b': 'Ensuring deterministic, reliable, and scalable system execution',
-                            'option_c': 'Bypassing memory allocation and processor registers',
-                            'option_d': 'Eliminating operating system abstraction barriers',
-                            'correct_option': 'B',
-                            'explanation': f"The foundation of {lesson.title} centers on predictable performance, resource isolation, and scalability."
+                            'question': f"What is the foundational principle demonstrated in {lesson.title}?",
+                            'option_a': 'Evidence-based structured methodology and validated invariants',
+                            'option_b': 'Bypassing safety protocols and verification standards',
+                            'option_c': 'Uncontrolled execution without error boundaries',
+                            'option_d': 'Arbitrary guesswork without formal evaluation',
+                            'correct_option': 'A',
+                            'explanation': f"Mastery of {lesson.title} requires rigorous adherence to validated methodology and formal standards."
                         },
                         {
-                            'question': f"In real-world deployment, how should edge cases in {clean_topic} be handled?",
-                            'option_a': 'Through structured error handling and boundary validation',
-                            'option_b': 'By ignoring memory leaks during peak traffic',
-                            'option_c': 'By disabling CPU context switching',
-                            'option_d': 'By omitting unit testing and invariant verification',
+                            'question': f"How should practitioners evaluate outcomes when applying {clean_topic}?",
+                            'option_a': 'Through systematic assessment, objective metrics, and periodic re-evaluation',
+                            'option_b': 'By ignoring diagnostic feedback and telemetry',
+                            'option_c': 'By relying solely on unverified anecdotal claims',
+                            'option_d': 'By avoiding standard documentation',
                             'correct_option': 'A',
-                            'explanation': 'Production engineering requires resilient defensive programming, input validation, and bounded invariants.'
+                            'explanation': 'Professional practice demands objective metric tracking and standardized assessment protocols.'
                         }
                     ]
 
@@ -129,7 +161,12 @@ class CourseGeneratorService:
                     )
                     db.session.add(lq)
 
-                # 4. Find & Attach Verified Educational Videos
+                # Step 6: Map Playlist Video or Find Multiple Videos (Hindi + English)
+                if playlist_vids and pl_vid_idx < len(playlist_vids):
+                    pl_v = playlist_vids[pl_vid_idx]
+                    pl_vid_idx += 1
+                    lesson.video_url = pl_v['embed_url']
+
                 VideoService.attach_videos_to_lesson(
                     lesson=lesson,
                     course_title=course.title,
@@ -137,7 +174,7 @@ class CourseGeneratorService:
                     commit=False
                 )
 
-        # 5. Auto-enroll student if user provided
+        # Step 7: Auto-enroll student if user provided
         if student_user and student_user.is_authenticated and student_user.role == 'student':
             if not Enrollment.query.filter_by(user_id=student_user.id, course_id=course.id).first():
                 enrollment = Enrollment(user_id=student_user.id, course_id=course.id, progress_percent=0.0)
@@ -148,24 +185,24 @@ class CourseGeneratorService:
         return course
 
     @classmethod
-    def _fetch_or_synthesize_curriculum(cls, topic):
+    def _fetch_or_synthesize_curriculum(cls, topic, category, discipline):
         """
-        Attempts to call OpenAI API for a dynamic curriculum,
-        falling back to the comprehensive offline Academic Course Generator.
+        Synthesizes university-level curriculum.
+        Queries OpenAI API if available, else falls back to the rich multi-disciplinary curriculum engine.
         """
         api_key = getattr(Config, 'OPENAI_API_KEY', '') or os.environ.get('OPENAI_API_KEY', '')
         if api_key:
             try:
                 from openai import OpenAI
                 client = OpenAI(api_key=api_key)
-                prompt = f"""Generate a university-level computer science course curriculum for the topic: "{topic}".
-Return ONLY a valid JSON object with this exact schema:
+                prompt = f"""Generate a university-level curriculum for: "{topic}" (Domain: {category} - {discipline}).
+Return ONLY a valid JSON object matching this schema:
 {{
   "title": "Course Title",
-  "description": "Comprehensive course description (2-3 sentences)",
-  "category": "Computer Science | Web Development | Artificial Intelligence | Database Systems | Cloud & DevOps",
+  "description": "Comprehensive academic overview (2-3 sentences)",
+  "category": "{category}",
   "level": "Beginner | Intermediate | Advanced",
-  "duration_hours": 30,
+  "duration_hours": 32,
   "chapters": [
     {{
       "title": "Module 1: Title",
@@ -173,17 +210,17 @@ Return ONLY a valid JSON object with this exact schema:
         {{
           "title": "Lesson 1 Title",
           "duration_mins": 25,
-          "content": "Detailed academic notes with concepts, definitions, and theory",
-          "practical_example": "# Working Python/C++ code snippet with comments",
+          "content": "Detailed academic notes with theory, anatomy/architecture, mechanisms, and principles",
+          "practical_example": "Clinical protocol or working code snippet",
           "quizzes": [
             {{
-              "question": "Clear multiple choice question?",
+              "question": "Multiple choice question?",
               "option_a": "Choice A",
               "option_b": "Choice B",
               "option_c": "Choice C",
               "option_d": "Choice D",
               "correct_option": "A",
-              "explanation": "Detailed explanation of why choice is correct."
+              "explanation": "Detailed explanation."
             }}
           ]
         }}
@@ -191,12 +228,12 @@ Return ONLY a valid JSON object with this exact schema:
     }}
   ]
 }}
-Provide 2 modules, each with 2 lessons. Ensure high academic quality and realistic code examples."""
+Provide 2 modules, each with 2 lessons. Ensure high academic rigor."""
 
                 resp = client.chat.completions.create(
                     model=getattr(Config, 'OPENAI_MODEL', 'gpt-4o-mini'),
                     messages=[
-                        {"role": "system", "content": "You are a distinguished Professor of Computer Science. Output strictly valid JSON without markdown wrapping."},
+                        {"role": "system", "content": "You are a university academic dean and professor. Output strictly valid JSON without markdown wrapping."},
                         {"role": "user", "content": prompt}
                     ],
                     temperature=0.7
@@ -212,12 +249,131 @@ Provide 2 modules, each with 2 lessons. Ensure high academic quality and realist
             except Exception as e:
                 logger.warning(f"OpenAI course generation fallback triggered: {e}")
 
-        # Resilient Academic Course Knowledge Engine
-        return cls._synthesize_offline_curriculum(topic)
+        # Domain-Specific Curriculum Synthesis Engine
+        if "Physiotherapy" in category:
+            return cls._synthesize_medical_curriculum(topic)
+        return cls._synthesize_engineering_curriculum(topic)
 
     @classmethod
-    def _synthesize_offline_curriculum(cls, topic):
-        """Generates comprehensive curriculum structure when OpenAI is unavailable."""
+    def _synthesize_medical_curriculum(cls, topic):
+        """Generates authentic Physiotherapy (BPT) / Medical Science curriculum."""
+        title = f"{topic.title()} - Clinical Foundations & Rehabilitation"
+        return {
+            "title": title,
+            "description": f"An evidence-based university curriculum in {topic}. Explores musculoskeletal anatomy, neuro-biomechanics, manual therapy assessment protocols, and therapeutic rehabilitation exercises.",
+            "category": "Physiotherapy & Medical Sciences",
+            "level": "Intermediate",
+            "duration_hours": 36,
+            "chapters": [
+                {
+                    "title": f"Module 1: Anatomical Foundations & Biomechanics of {topic.title()}",
+                    "lessons": [
+                        {
+                            "title": f"Functional Anatomy, Bone Articulations & Joint Mechanics",
+                            "duration_mins": 30,
+                            "content": f"""### Functional Anatomy & Structural Morphology in {topic.title()}
+Understanding the osteology, arthrology, and myology of the relevant kinetic chain is essential for accurate clinical diagnosis.
+
+#### Core Anatomical Principles:
+1. **Osteokinematics:** Gross movement of bones in the three cardinal planes (Sagittal, Frontal, Transverse).
+2. **Arthrokinematics:** Involuntary microscopic joint motion (Roll, Slide, and Spin) described by the Convex-Concave Rule.
+3. **Passive Stabilizers:** Ligaments, joint capsules, and fibrocartilaginous labrum protecting against abnormal translation.""",
+                            "practical_example": f"""CLINICAL ASSESSMENT PROTOCOL:
+1. Patient Position: Supine with spine in neutral alignment.
+2. Palpation Landmarks: Identify bony prominences, muscle belly tenderness, and edema.
+3. Goniometric Range of Motion Measurement:
+   - Axis: Placed over lateral joint line center.
+   - Stationary Arm: Aligned with proximal bony longitudinal axis.
+   - Moving Arm: Parallels distal anatomical segment.
+4. Normal Expected ROM: Document degrees and compare bilaterally.""",
+                            "quizzes": [
+                                {
+                                    "question": "According to the Convex-Concave Rule in arthrokinematics, when a convex joint surface moves on a stable concave surface:",
+                                    "option_a": "Roll and slide occur in opposite directions",
+                                    "option_b": "Roll and slide occur in the same direction",
+                                    "option_c": "No sliding motion occurs",
+                                    "option_d": "The joint capsule immediately dislocates",
+                                    "correct_option": "A",
+                                    "explanation": "When a convex surface moves on a fixed concave surface, the roll occurs in the direction of segment movement while the slide occurs in the opposite direction."
+                                }
+                            ]
+                        },
+                        {
+                            "title": f"Neuromuscular Physiology, Motor Control & Pathomechanics",
+                            "duration_mins": 35,
+                            "content": f"""### Neuromuscular Transmission & Reflex Activation
+In this lesson, we examine muscle spindle afferents, Golgi tendon organs (GTO), and reciprocal inhibition mechanisms during therapeutic movement.""",
+                            "practical_example": f"""NEUROMUSCULAR RE-EDUCATION PROTOCOL:
+- Technique: Proprioceptive Neuromuscular Facilitation (PNF) - Hold-Relax.
+- Target: Facilitate autogenic inhibition via GTO activation.
+- Execution: 10-second isometric contraction against submaximal resistance, followed by passive stretch into gained range.""",
+                            "quizzes": [
+                                {
+                                    "question": "Which sensory receptor is stimulated during rapid muscle stretch to trigger protective contraction?",
+                                    "option_a": "Muscle Spindle (Ia sensory fibers)",
+                                    "option_b": "Golgi Tendon Organ (Ib sensory fibers)",
+                                    "option_c": "Pacinian corpuscle",
+                                    "option_d": "Merkel disc",
+                                    "correct_option": "A",
+                                    "explanation": "Muscle spindles detect rate and magnitude of muscle length changes, initiating the protective stretch reflex arc."
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "title": f"Module 2: Therapeutic Exercise & Rehabilitation Protocols in {topic.title()}",
+                    "lessons": [
+                        {
+                            "title": f"Therapeutic Exercise Prescription & Progressive Loading",
+                            "duration_mins": 35,
+                            "content": f"""### Progressive Resistance Exercise & Soft-Tissue Remodeling
+Therapeutic rehabilitation requires structured tissue adaptation through controlled mechanical stress (Davis's Law for soft tissue and Wolff's Law for bone).""",
+                            "practical_example": f"""PROGRESSIVE REHABILITATION PHASES:
+- Phase 1 (Acute Protection): Pain modulation, cryotherapy, and passive ROM exercises.
+- Phase 2 (Subacute Recovery): Active-assisted ROM, concentric isometric loading.
+- Phase 3 (Functional Reconditioning): Eccentric strengthening, closed-chain kinetic exercises, and neuromuscular proprioceptive drills.""",
+                            "quizzes": [
+                                {
+                                    "question": "Which contraction type generates the highest force output per unit of muscle volume and is key for tendinopathy rehab?",
+                                    "option_a": "Eccentric Contraction",
+                                    "option_b": "Concentric Contraction",
+                                    "option_c": "Isometric Contraction",
+                                    "option_d": "Isokinetic Contraction",
+                                    "correct_option": "A",
+                                    "explanation": "Eccentric loading produces high tensile forces that stimulate collagen synthesis and tendon remodeling."
+                                }
+                            ]
+                        },
+                        {
+                            "title": f"Gait Training, Functional Re-education & Clinical Discharge Criteria",
+                            "duration_mins": 30,
+                            "content": f"""### Gait Analysis & Return to Function
+Evaluation of stance phase (Heel strike, Midstance, Push-off) and swing phase. Correction of pathological gait patterns (Trendelenburg, Antalgic, Circumduction).""",
+                            "practical_example": f"""DISCHARGE CRITERIA CHECKLIST:
+1. Bilateral limb symmetry index (LSI) > 90%.
+2. Absence of joint effusion and resting pain.
+3. Successful completion of single-leg balance and functional hop test.""",
+                            "quizzes": [
+                                {
+                                    "question": "A positive Trendelenburg sign during unilateral weight-bearing indicates weakness of which muscle group?",
+                                    "option_a": "Contralateral Hip Abductors (Gluteus Medius)",
+                                    "option_b": "Ipsilateral Hip Adductors",
+                                    "option_c": "Quadriceps Femoris",
+                                    "option_d": "Hamstrings",
+                                    "correct_option": "A",
+                                    "explanation": "A dropped pelvis on the unsupported side reflects weakness of the gluteus medius on the stance (weight-bearing) leg."
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+
+    @classmethod
+    def _synthesize_engineering_curriculum(cls, topic):
+        """Generates comprehensive curriculum structure for Computing and Engineering subjects."""
         title = f"{topic.title()} Engineering & Architecture"
         return {
             "title": title,
@@ -233,40 +389,26 @@ Provide 2 modules, each with 2 lessons. Ensure high academic quality and realist
                             "title": f"Introduction, Principles & Theoretical Background of {topic.title()}",
                             "duration_mins": 25,
                             "content": f"""### Fundamentals of {topic.title()}
-{topic.title()} constitutes a pivotal pillar in modern computer science and software systems. 
+{topic.title()} constitutes a pivotal pillar in modern computer science and software systems.
 
 #### Core Architectural Pillars:
 1. **Mathematical & Formal Foundations:** Abstraction barriers that guarantee correctness, invariants, and deterministic behavior.
 2. **Resource Management:** Memory allocation, CPU context isolation, and bounded algorithmic latency.
-3. **Fault Tolerance & Reliability:** Handling edge cases, distributed failures, and concurrent race conditions.
-
-#### Real-World Engineering Applications:
-High-throughput web servers, microservice orchestrators, real-time data pipelines, and mission-critical enterprise systems.""",
-                            "practical_example": f"""# Practical Implementation: Basic Pipeline for {topic}
-class {re.sub(r'[^a-zA-Z]', '', topic.title()) or 'CoreSystem'}:
+3. **Fault Tolerance & Reliability:** Handling edge cases, distributed failures, and concurrent race conditions.""",
+                            "practical_example": f"""# Practical Implementation: Core Architecture for {topic}
+class SystemEngine:
     def __init__(self, name: str):
         self.name = name
-        self.state = "INITIALIZED"
-        self.metrics = {{}}
+        self.status = "INITIALIZED"
 
-    def execute_operation(self, payload: dict) -> dict:
-        \"\"\"Executes a bounded, safe operational transform.\"\"\"
+    def execute_transaction(self, payload: dict) -> dict:
         if not payload:
-            raise ValueError("Empty operational payload")
-        self.state = "RUNNING"
-        # Simulate processing invariant
-        result = {{
-            "status": "SUCCESS",
-            "module": self.name,
-            "processed_items": len(payload),
-            "state": self.state
-        }}
-        return result
+            raise ValueError("Payload cannot be empty")
+        self.status = "ACTIVE"
+        return {{"status": "SUCCESS", "module": self.name, "records": len(payload)}}
 
-# Demonstration
-system = {re.sub(r'[^a-zA-Z]', '', topic.title()) or 'CoreSystem'}("Core-Engine-v1")
-res = system.execute_operation({{"task_id": 101, "priority": "HIGH"}})
-print(f"System Response: {{res}}")""",
+engine = SystemEngine("{re.sub(r'[^a-zA-Z]', '', topic.title()) or 'Core'}")
+print(engine.execute_transaction({{"id": 1, "action": "INITIALIZE"}}))""",
                             "quizzes": [
                                 {
                                     "question": f"What is the key advantage of structured architecture in {topic}?",
@@ -276,50 +418,38 @@ print(f"System Response: {{res}}")""",
                                     "option_d": "Avoiding compiler optimizations",
                                     "correct_option": "A",
                                     "explanation": "Separation of concerns ensures modularity, maintainability, and predictable runtime latency."
-                                },
-                                {
-                                    "question": f"When scaling {topic} in production environments, what is the primary metric to monitor?",
-                                    "option_a": "Throughput and p99 latency percentiles",
-                                    "option_b": "Number of source code comments",
-                                    "option_c": "Total physical monitor size",
-                                    "option_d": "Hard drive manufacturer brand",
-                                    "correct_option": "A",
-                                    "explanation": "Production systems are benchmarked on throughput (requests/sec) and tail latency (p95/p99)."
                                 }
                             ]
                         },
                         {
-                            "title": f"Algorithmic Mechanics, Data Flow & Invariants in {topic.title()}",
+                            "title": f"Internal Mechanics, Data Structures & Concurrency in {topic.title()}",
                             "duration_mins": 30,
-                            "content": f"""### Internal Data Structures and Latency Analysis
-In this lesson, we dissect the internal mechanisms governing {topic.title()}.
+                            "content": f"""### Invariant Verification & Latency Bounds
+Analyzing asymptotic complexity, thread-safety, and synchronization primitives under peak concurrent workload.""",
+                            "practical_example": f"""# Thread-Safe Concurrency Pattern
+import threading
 
-#### Complexity Analysis:
-- **Best Case Running Time:** $\\Omega(1)$ for cached lookups.
-- **Average Case Running Time:** $\\Theta(n \\log n)$ for hierarchical index traversals.
-- **Worst Case Running Time:** $O(n)$ with linear fallback strategies.
+class SafeDataStore:
+    def __init__(self):
+        self._data = {{}}
+        self._lock = threading.Lock()
 
-Understanding these algorithmic constraints enables engineers to optimize critical paths and prevent performance bottlenecks.""",
-                            "practical_example": f"""# Algorithmic Data Flow Demonstration
-def process_data_stream(items: list) -> list:
-    \"\"\"Filters and transforms data stream with O(n log n) efficiency.\"\"\"
-    # Step 1: Filter null and invalid values
-    cleaned = [x for x in items if x is not None]
-    # Step 2: Sort based on priority
-    cleaned.sort(reverse=True)
-    return cleaned
+    def set(self, k, v):
+        with self._lock:
+            self._data[k] = v
 
-sample_stream = [42, 18, None, 99, 3, None, 75]
-print("Processed Stream:", process_data_stream(sample_stream))""",
+store = SafeDataStore()
+store.set("system_metric", 99.4)
+print("State Safely Committed.")""",
                             "quizzes": [
                                 {
-                                    "question": "Why is asymptotic analysis essential before system deployment?",
-                                    "option_a": "It predicts how algorithmic performance scales with increasing input size n",
-                                    "option_b": "It proves that hardware never fails",
-                                    "option_c": "It converts interpreted scripts directly to binary silicon",
-                                    "option_d": "It replaces the need for database indexing",
+                                    "question": "What synchronization primitive allows multiple concurrent reads while serializing write operations?",
+                                    "option_a": "Read-Write Lock (RWLock)",
+                                    "option_b": "Binary Semaphore only",
+                                    "option_c": "Spinlock with zero timeout",
+                                    "option_d": "Unsynchronized Global Variable",
                                     "correct_option": "A",
-                                    "explanation": "Asymptotic analysis gives rigorous bounds on how CPU and memory consumption grow as n approaches infinity."
+                                    "explanation": "Read-Write locks permit multiple readers to concurrently inspect state while blocking writes until readers finish."
                                 }
                             ]
                         }
@@ -329,79 +459,59 @@ print("Processed Stream:", process_data_stream(sample_stream))""",
                     "title": f"Module 2: Advanced Design Patterns & Production Scaling for {topic.title()}",
                     "lessons": [
                         {
-                            "title": f"Concurrency, Thread Safety & Scalability in {topic.title()}",
+                            "title": f"Distributed Scaling, Fault Tolerance & Caching Strategies",
                             "duration_mins": 35,
-                            "content": f"""### High-Concurrency Patterns & Thread Synchronization
-When operating under high concurrent load, {topic.title()} architectures must protect shared state against race conditions, deadlocks, and starvation.
-
-#### Key Synchronization Primitives:
-- **Mutexes & Spinlocks:** Enforcing mutual exclusion across critical sections.
-- **Read-Write Locks:** Allowing concurrent non-blocking reads while serializing write operations.
-- **Optimistic Concurrency Control (OCC):** Verifying state validity before atomic commit operations.""",
-                            "practical_example": f"""# Concurrency & Thread-Safe Pattern
-import threading
+                            "content": f"""### High-Availability Patterns & Resilience
+Implementing load balancing, circuit breakers, and distributed caching to ensure high system availability.""",
+                            "practical_example": f"""# Resilient Retry Pattern with Exponential Backoff
 import time
 
-class ThreadSafeCounter:
-    def __init__(self):
-        self._value = 0
-        self._lock = threading.Lock()
+def resilient_call(attempt=1, max_attempts=3):
+    try:
+        return {{"status": "HEALTHY", "attempt": attempt}}
+    except Exception:
+        if attempt < max_attempts:
+            time.sleep(2 ** attempt)
+            return resilient_call(attempt + 1, max_attempts)
+        raise
 
-    def increment(self):
-        with self._lock:
-            self._value += 1
-            return self._value
-
-counter = ThreadSafeCounter()
-threads = [threading.Thread(target=counter.increment) for _ in range(5)]
-for t in threads:
-    t.start()
-for t in threads:
-    t.join()
-
-print(f"Final Synchronized Counter: {{counter._value}}")""",
+print("Operation Result:", resilient_call())""",
                             "quizzes": [
                                 {
-                                    "question": "What is the primary cause of race conditions in concurrent systems?",
-                                    "option_a": "Multiple threads reading and writing shared memory without synchronization",
-                                    "option_b": "Too many comments in source code",
-                                    "option_c": "Using dynamic typing instead of static typing",
-                                    "option_d": "Running on solid-state drives",
+                                    "question": "Which architectural pattern prevents cascading failures when downstream services experience outages?",
+                                    "option_a": "Circuit Breaker Pattern",
+                                    "option_b": "Monolithic Tight Coupling",
+                                    "option_c": "Infinite Unbounded Retry",
+                                    "option_d": "Disabling Network Firewalls",
                                     "correct_option": "A",
-                                    "explanation": "Race conditions emerge when non-atomic concurrent accesses mutate shared state simultaneously."
+                                    "explanation": "Circuit Breakers trip to fail fast when error thresholds are exceeded, protecting upstream callers."
                                 }
                             ]
                         },
                         {
-                            "title": f"Production Deployment, Monitoring & Best Practices in {topic.title()}",
+                            "title": f"Production Deployment, CI/CD & Observability Metrics",
                             "duration_mins": 30,
-                            "content": f"""### Deployment Strategies & Observability
-Transitioning {topic.title()} systems to production requires enterprise-grade observability, health checks, and CI/CD pipelines.
-
-#### Core Checklist:
-- **Structured Logging:** JSON-formatted logs with correlation IDs.
-- **Telemetry & Tracing:** OpenTelemetry or Prometheus metrics for CPU, memory, and error rates.
-- **Automated Rollbacks:** Blue-green or canary deployments to mitigate regressions.""",
-                            "practical_example": f"""# Production Health Check Demonstration
-def perform_system_healthcheck() -> dict:
+                            "content": f"""### Telemetry, Tracing & Production Benchmarking
+Comprehensive monitoring of throughput, memory utilization, and p99 latency percentiles in production.""",
+                            "practical_example": f"""# Structured Healthcheck Telemetry
+def emit_telemetry() -> dict:
     return {{
         "service": "{topic.lower().replace(' ', '-')}",
-        "status": "HEALTHY",
-        "cpu_usage_pct": 14.2,
-        "memory_mb": 256,
-        "active_connections": 48
+        "status": "UP",
+        "latency_ms": 12.4,
+        "availability_pct": 99.98
     }}
 
-print("Health Check:", perform_system_healthcheck())""",
+print("Telemetry Log:", emit_telemetry())""",
                             "quizzes": [
                                 {
-                                    "question": "Which deployment technique allows zero-downtime releases by routing traffic between two identical environments?",
-                                    "option_a": "Blue-Green Deployment",
-                                    "option_b": "Direct In-Place Server Overwrite",
-                                    "option_c": "Manual FTP Copy",
-                                    "option_d": "Cold Rebooting",
+                                    "question": "Which metric provides the most accurate reflection of outlier latency experienced by real users?",
+                                    "option_a": "99th Percentile Latency (p99)",
+                                    "option_b": "Arithmetic Mean Latency",
+                                    "option_c": "Minimum Latency",
+                                    "option_d": "Total Line Count of Source Files",
                                     "correct_option": "A",
-                                    "explanation": "Blue-Green deployments maintain two identical production environments to enable instant zero-downtime cutovers."
+                                    "explanation": "Tail latency percentiles (such as p99) reflect worst-case user experiences obscured by average metrics."
                                 }
                             ]
                         }

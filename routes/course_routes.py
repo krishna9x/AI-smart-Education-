@@ -1,4 +1,5 @@
 import uuid
+import json
 from datetime import datetime, timezone
 from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
@@ -13,6 +14,7 @@ def index():
     category = request.args.get('category', 'all')
     level = request.args.get('level', 'all')
     search_q = request.args.get('q', '').strip()
+    autogen = request.args.get('autogen', 'false') == 'true'
     
     query = Course.query.filter_by(is_published=True)
     
@@ -22,16 +24,38 @@ def index():
         query = query.filter_by(level=level)
     if search_q:
         pattern = f"%{search_q}%"
-        query = query.filter((Course.title.ilike(pattern)) | (Course.description.ilike(pattern)))
+        query = query.filter(
+            (Course.title.ilike(pattern)) | 
+            (Course.description.ilike(pattern)) | 
+            (Course.category.ilike(pattern)) |
+            (Course.discipline.ilike(pattern))
+        )
         
     courses_list = query.order_by(Course.created_at.desc()).all()
+    
+    # Check if student requested auto-generation when course is not in database
+    if autogen and search_q and not courses_list:
+        try:
+            new_course = CourseGeneratorService.generate_ai_course(search_q, student_user=current_user)
+            flash(f'✨ "{new_course.title}" was not found in catalog, so AI automatically generated the complete course with video lectures, notes & quizzes!', 'success')
+            return redirect(url_for('courses.detail', slug=new_course.slug))
+        except Exception as e:
+            flash(f'Auto-generation error: {e}', 'warning')
     
     # Check current user enrollments if logged in
     user_enrolled_ids = []
     if current_user.is_authenticated:
         user_enrolled_ids = [e.course_id for e in current_user.enrollments]
         
-    categories = ['Computer Science', 'Web Development', 'Artificial Intelligence', 'Database Systems', 'Algorithms', 'Cloud & DevOps']
+    categories = [
+        'Computer Science', 
+        'Physiotherapy & Medical Sciences', 
+        'Web Development', 
+        'Artificial Intelligence', 
+        'Database Systems', 
+        'Cloud & DevOps',
+        'Applied Sciences & Engineering'
+    ]
     
     return render_template(
         'courses/index.html',
@@ -48,19 +72,19 @@ def index():
 @login_required
 def generate_ai():
     """
-    AI-powered Course Architecture Endpoint.
-    Generates a full curriculum with verified playable educational videos,
-    notes, and checkpoint quizzes based on student's search prompt.
+    Multi-Disciplinary AI Course Architecture Endpoint.
+    Generates structured modules, sequenced educational videos (with Hindi/English options),
+    detailed notes, practical case studies/code, and checkpoint quizzes.
     """
     if request.method == 'POST':
         topic = request.form.get('topic', '').strip()
         if not topic:
-            flash('Please enter a course topic or concept to architect.', 'warning')
+            flash('Please enter a course topic, engineering discipline, or medical subject to architect.', 'warning')
             return redirect(url_for('courses.index'))
             
         try:
             course = CourseGeneratorService.generate_ai_course(topic, student_user=current_user)
-            flash(f'🎉 AI Course "{course.title}" architected successfully with playable video lectures, notes & quizzes!', 'success')
+            flash(f'🎉 Course "{course.title}" architected with video lectures, notes & quizzes across all modules!', 'success')
             return redirect(url_for('courses.detail', slug=course.slug))
         except Exception as e:
             flash(f'Error generating AI course: {str(e)}', 'danger')
@@ -109,7 +133,6 @@ def enroll(slug):
         new_enrollment = Enrollment(user_id=current_user.id, course_id=course.id, progress_percent=0.0)
         db.session.add(new_enrollment)
         
-        # Add welcome notification
         note = Notification(
             user_id=current_user.id,
             title='Course Enrolled!',
@@ -152,14 +175,12 @@ def learn(slug, lesson_id):
             progress_record = LessonProgress(user_id=current_user.id, lesson_id=lesson.id, course_id=course.id, is_completed=True)
             db.session.add(progress_record)
             
-        # Recalculate course percentage
         total_lessons = course.total_lessons()
         completed_lessons = LessonProgress.query.filter_by(user_id=current_user.id, course_id=course.id, is_completed=True).count()
         
         pct = round((completed_lessons / total_lessons * 100), 1) if total_lessons > 0 else 100.0
         enrollment.progress_percent = pct
         
-        # Check 100% completion & award certificate
         if pct >= 100.0 and not enrollment.is_completed:
             enrollment.is_completed = True
             enrollment.completed_at = datetime.now(timezone.utc)
@@ -187,7 +208,7 @@ def learn(slug, lesson_id):
         
     completed_ids = [p.lesson_id for p in LessonProgress.query.filter_by(user_id=current_user.id, course_id=course.id, is_completed=True).all()]
     
-    # Find next and previous lessons
+    # Ordered playlist navigation
     all_lessons = []
     for ch in course.chapters:
         for les in ch.lessons:
@@ -202,11 +223,21 @@ def learn(slug, lesson_id):
     prev_lesson = all_lessons[cur_idx - 1] if cur_idx > 0 else None
     next_lesson = all_lessons[cur_idx + 1] if cur_idx < len(all_lessons) - 1 else None
     
-    # Video and Quiz assets
-    primary_video = lesson.get_primary_video()
-    alternate_videos = lesson.get_alternate_videos()
+    # Language filtering
+    current_lang = request.args.get('lang', 'all')
+    primary_video = lesson.get_primary_video(lang=None if current_lang == 'all' else current_lang)
+    alternate_videos = lesson.get_alternate_videos(lang=None if current_lang == 'all' else current_lang)
+    available_languages = lesson.get_available_languages()
     quizzes = lesson.quizzes.all()
     
+    # Check if primary video has AI script
+    ai_script_data = None
+    if primary_video and hasattr(primary_video, 'ai_script') and primary_video.ai_script:
+        try:
+            ai_script_data = json.loads(primary_video.ai_script)
+        except Exception:
+            pass
+
     return render_template(
         'courses/lesson.html',
         course=course,
@@ -217,7 +248,10 @@ def learn(slug, lesson_id):
         next_lesson=next_lesson,
         primary_video=primary_video,
         alternate_videos=alternate_videos,
-        quizzes=quizzes
+        available_languages=available_languages,
+        current_lang=current_lang,
+        quizzes=quizzes,
+        ai_script_data=ai_script_data
     )
 
 
@@ -230,17 +264,19 @@ def switch_video():
     data = request.get_json(silent=True) or request.form
     lesson_id = data.get('lesson_id')
     video_id = data.get('video_id')
+    lang = data.get('lang')
     
     if not lesson_id or not video_id:
         return jsonify({'success': False, 'error': 'Missing parameters'}), 400
         
-    target = VideoService.switch_primary_video(lesson_id, video_id)
+    target = VideoService.switch_primary_video(lesson_id, video_id, lang=lang)
     if target:
         return jsonify({
             'success': True,
             'video_id': target.video_id,
             'title': target.title,
             'channel_title': target.channel_title,
+            'language': target.language,
             'embed_url': target.embed_url
         })
     return jsonify({'success': False, 'error': 'Target video not found'}), 404
