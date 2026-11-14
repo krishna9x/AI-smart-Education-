@@ -15,6 +15,8 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     role = db.Column(db.String(20), nullable=False, default='student')  # 'student', 'teacher', 'admin'
     is_active = db.Column(db.Boolean, default=True)
+    is_verified = db.Column(db.Boolean, default=True)
+    verification_token = db.Column(db.String(100), nullable=True)
     profile_image = db.Column(db.String(255), default='default-avatar.png')
     phone = db.Column(db.String(20), nullable=True)
     bio = db.Column(db.Text, nullable=True)
@@ -32,6 +34,7 @@ class User(UserMixin, db.Model):
     certificates = db.relationship('Certificate', backref='student', lazy='dynamic', cascade='all, delete-orphan')
     conversations = db.relationship('Conversation', backref='user', lazy='dynamic', cascade='all, delete-orphan')
     notifications = db.relationship('Notification', backref='user', lazy='dynamic', cascade='all, delete-orphan')
+    bookmarks = db.relationship('Bookmark', backref='user', lazy='dynamic', cascade='all, delete-orphan')
     taught_courses = db.relationship('Course', backref='instructor', lazy='dynamic')
     uploaded_materials = db.relationship('StudyMaterial', backref='uploader', lazy='dynamic')
     
@@ -350,4 +353,29 @@ class Feedback(db.Model):
     email = db.Column(db.String(120), nullable=False)
     subject = db.Column(db.String(200), nullable=False)
     message = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class Bookmark(db.Model):
+    __tablename__ = 'bookmarks'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    item_type = db.Column(db.String(50), default='course')  # 'course', 'lesson', 'material'
+    item_id = db.Column(db.Integer, nullable=False)
+    title = db.Column(db.String(250), nullable=False)
+    link = db.Column(db.String(350), nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class Subject(db.Model):
+    __tablename__ = 'subjects'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(20), unique=True, nullable=False)
+    name = db.Column(db.String(150), nullable=False)
+    department = db.Column(db.String(100), default='Computer Science & Engineering')
+    semester = db.Column(db.Integer, default=5)
+    credits = db.Column(db.Integer, default=4)
+    description = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))

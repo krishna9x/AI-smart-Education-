@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
-from models import db, User, Course, Enrollment, Assignment, Submission, Exam, ExamResult, Attendance, Notification, Certificate, LessonProgress
+from models import db, User, Course, Enrollment, Assignment, Submission, Exam, ExamResult, Attendance, Notification, Certificate, LessonProgress, Bookmark
 
 student_bp = Blueprint('student', __name__, url_prefix='/student')
 
@@ -180,3 +180,30 @@ def leaderboard():
         
     leaderboard_data.sort(key=lambda x: x['points'], reverse=True)
     return render_template('student/leaderboard.html', leaderboard=leaderboard_data)
+
+
+@student_bp.route('/bookmarks')
+def bookmarks():
+    user_bookmarks = Bookmark.query.filter_by(user_id=current_user.id).order_by(Bookmark.created_at.desc()).all()
+    return render_template('student/bookmarks.html', bookmarks=user_bookmarks)
+
+
+@student_bp.route('/bookmarks/toggle', methods=['POST'])
+def toggle_bookmark():
+    item_type = request.form.get('item_type', 'course')
+    item_id = int(request.form.get('item_id', 0))
+    title = request.form.get('title', 'Academic Resource')
+    link = request.form.get('link', '#')
+    
+    existing = Bookmark.query.filter_by(user_id=current_user.id, item_type=item_type, item_id=item_id).first()
+    if existing:
+        db.session.delete(existing)
+        db.session.commit()
+        flash(f'Removed "{title}" from bookmarks.', 'info')
+    else:
+        new_bm = Bookmark(user_id=current_user.id, item_type=item_type, item_id=item_id, title=title, link=link)
+        db.session.add(new_bm)
+        db.session.commit()
+        flash(f'Added "{title}" to your bookmarks!', 'success')
+        
+    return redirect(request.referrer or url_for('student.bookmarks'))

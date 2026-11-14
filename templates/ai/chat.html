@@ -49,8 +49,11 @@
                 </h3>
                 <div class="chat-status-pill">
                     <span class="status-dot"></span>
-                    <span>Ready</span>
+                    <span id="aiStatusText">Ready (GPT-4o)</span>
                 </div>
+                <button type="button" class="btn-secondary" onclick="renameCurrentConversation()" style="padding: 3px 8px; font-size: 11px; border-color: var(--border-color); color: var(--text-muted);" title="Rename this conversation">
+                    <i class="fa-solid fa-pen"></i> Rename
+                </button>
             </div>
 
             <div style="display: flex; align-items: center; gap: 14px;">
@@ -66,6 +69,28 @@
                     <i class="fa-solid fa-file-pdf"></i> Upload PDF for Q&A
                 </a>
             </div>
+        </div>
+
+        <!-- Quick AI Study Tools Bar -->
+        <div style="display: flex; gap: 8px; padding: 8px 8%; background: var(--bg-surface); border-bottom: 1px solid var(--border-color); overflow-x: auto; scrollbar-width: none;">
+            <button type="button" class="tool-pill" onclick="insertStudyPrompt('notes')" style="padding: 5px 12px; border-radius: var(--radius-full); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                <i class="fa-solid fa-file-pen" style="color: var(--royal-blue);"></i> Generate Notes
+            </button>
+            <button type="button" class="tool-pill" onclick="insertStudyPrompt('mcq')" style="padding: 5px 12px; border-radius: var(--radius-full); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                <i class="fa-solid fa-circle-question" style="color: #00b894;"></i> Generate 5 MCQs
+            </button>
+            <button type="button" class="tool-pill" onclick="insertStudyPrompt('flashcards')" style="padding: 5px 12px; border-radius: var(--radius-full); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                <i class="fa-solid fa-layer-group" style="color: #f39c12;"></i> Flashcards
+            </button>
+            <button type="button" class="tool-pill" onclick="insertStudyPrompt('timetable')" style="padding: 5px 12px; border-radius: var(--radius-full); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                <i class="fa-solid fa-calendar-week" style="color: #8e44ad;"></i> 7-Day Timetable
+            </button>
+            <button type="button" class="tool-pill" onclick="insertStudyPrompt('code')" style="padding: 5px 12px; border-radius: var(--radius-full); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                <i class="fa-solid fa-bug" style="color: #e74c3c;"></i> Debug Code
+            </button>
+            <button type="button" class="tool-pill" onclick="insertStudyPrompt('hindi')" style="padding: 5px 12px; border-radius: var(--radius-full); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                <i class="fa-solid fa-language" style="color: var(--accent-blue);"></i> Hindi Explanation
+            </button>
         </div>
 
         <!-- Messages Area -->
@@ -118,7 +143,26 @@
 
         <!-- Bottom Input Area -->
         <div class="chat-input-area">
+            <!-- Stop generation pill -->
+            <div id="stopGenContainer" style="display: none; justify-content: center; margin-bottom: 8px;">
+                <button type="button" id="stopGenBtn" class="btn-secondary" style="padding: 5px 14px; font-size: 12px; border-radius: var(--radius-full); background: rgba(231,76,60,0.15); color: #e74c3c; border: 1px solid #e74c3c; cursor: pointer;">
+                    <i class="fa-solid fa-stop"></i> Stop Generation
+                </button>
+            </div>
+
+            <!-- Selected attachment pill -->
+            <div id="attachedFilePill" style="display: none; align-items: center; gap: 8px; margin-bottom: 8px; background: rgba(33,140,255,0.12); padding: 4px 12px; border-radius: var(--radius-full); font-size: 12px; color: var(--royal-blue); width: fit-content;">
+                <i class="fa-solid fa-paperclip"></i>
+                <span id="attachedFileName">file.txt</span>
+                <button type="button" onclick="removeAttachment()" style="background: none; border: none; color: inherit; cursor: pointer; font-size: 12px;">&times;</button>
+            </div>
+
             <form class="chat-input-form" id="chatForm">
+                <input type="file" id="fileAttachInput" style="display: none;" accept=".txt,.py,.java,.cpp,.c,.js,.html,.css,.md">
+                <button type="button" class="chat-icon-btn" id="attachBtn" title="Attach Code/Text File" onclick="document.getElementById('fileAttachInput').click()">
+                    <i class="fa-solid fa-paperclip"></i>
+                </button>
+
                 <textarea class="chat-textarea" id="chatInput" placeholder="Ask your doubt, request code debugging, or math derivations (English or Hindi)..." rows="1"></textarea>
 
                 <button type="button" class="chat-icon-btn" id="voiceBtn" title="Voice Input (Speech-to-Text)">

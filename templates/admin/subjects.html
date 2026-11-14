@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Subject & Curriculum Management | Admin Console{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-shapes"></i> Academic Subject Directory</h1>
+            <p class="welcome-subtitle">Define university subjects, course codes, semester mappings, and credits</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Left: Subject List -->
+        <div>
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-list"></i> University Course Offerings</span>
+                    <span class="badge badge-info">{{ subjects|length }} Subjects</span>
+                </div>
+                <div class="panel-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Subject Name</th>
+                                    <th>Semester</th>
+                                    <th>Credits</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if subjects %}
+                                    {% for s in subjects %}
+                                    <tr>
+                                        <td><strong>{{ s.code }}</strong></td>
+                                        <td>{{ s.name }}</td>
+                                        <td>Sem {{ s.semester }}</td>
+                                        <td>{{ s.credits }} Credits</td>
+                                        <td>
+                                            <form method="POST" action="{{ url_for('admin.delete_subject', id=s.id) }}" onsubmit="return confirm('Remove subject {{ s.code }}?');">
+                                                <button type="submit" class="btn-secondary" style="padding: 4px 8px; font-size: 11px; color: #e74c3c; border-color: var(--border-color);">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                            No subjects registered yet. Use the form on the right to add curriculum subjects.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Add Subject Form -->
+        <div>
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-plus"></i> Add New Subject</span>
+                </div>
+                <div class="panel-body">
+                    <form method="POST">
+                        <div class="form-group">
+                            <label class="form-label">Subject Code</label>
+                            <input type="text" name="code" class="form-control" placeholder="e.g. CS-501" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Subject Title</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Advanced Database Systems" required>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                            <div class="form-group">
+                                <label class="form-label">Semester</label>
+                                <select name="semester" class="form-control">
+                                    {% for sem in range(1, 9) %}
+                                    <option value="{{ sem }}">Semester {{ sem }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Academic Credits</label>
+                                <input type="number" name="credits" class="form-control" value="4" min="1" max="6" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Department</label>
+                            <select name="department" class="form-control">
+                                <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Artificial Intelligence & Data Science">AI & Data Science</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Syllabus Overview</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Core topics, reference textbooks, and prerequisites..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                            Register Subject to Catalog
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

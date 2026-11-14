@@ -2,7 +2,7 @@ import re
 from datetime import datetime, timezone
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
-from models import db, User, Course, Chapter, Lesson, Assignment, Submission, Exam, Question, Attendance, Notification
+from models import db, User, Course, Chapter, Lesson, Assignment, Submission, Exam, Question, Attendance, Notification, Enrollment
 
 teacher_bp = Blueprint('teacher', __name__, url_prefix='/teacher')
 
@@ -299,3 +299,29 @@ def attendance():
         return redirect(url_for('teacher.attendance'))
         
     return render_template('teacher/attendance.html', students=students, courses=courses)
+
+
+@teacher_bp.route('/students')
+def students():
+    my_courses = Course.query.filter_by(instructor_id=current_user.id).all()
+    my_course_ids = [c.id for c in my_courses]
+    
+    # Get students enrolled in instructor courses
+    students_data = []
+    if my_course_ids:
+        enrollments = Enrollment.query.filter(Enrollment.course_id.in_(my_course_ids)).all()
+        student_set = {}
+        for enr in enrollments:
+            s = enr.student
+            if s.id not in student_set:
+                student_set[s.id] = {
+                    'student': s,
+                    'courses': [],
+                    'attendance_pct': s.get_attendance_percentage(),
+                    'submissions_count': s.submissions.count(),
+                    'exam_results_count': s.exam_results.count()
+                }
+            student_set[s.id]['courses'].append(enr.course.title)
+        students_data = list(student_set.values())
+        
+    return render_template('teacher/students.html', students=students_data, my_courses=my_courses)

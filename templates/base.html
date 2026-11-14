@@ -66,15 +66,47 @@
                     <i class="fa-solid fa-list-check"></i>
                     <span>Tasks</span>
                 </a>
+                <a href="{{ url_for('student.attendance') }}" class="side-link {% if request.endpoint == 'student.attendance' %}active{% endif %}" title="Attendance Tracker">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Attend</span>
+                </a>
+                <a href="{{ url_for('student.bookmarks') }}" class="side-link {% if request.endpoint == 'student.bookmarks' %}active{% endif %}" title="My Bookmarks">
+                    <i class="fa-solid fa-bookmark"></i>
+                    <span>Saved</span>
+                </a>
             {% elif current_user.role == 'teacher' %}
-                <a href="{{ url_for('teacher.dashboard') }}" class="side-link {% if 'teacher' in request.endpoint %}active{% endif %}" title="Faculty Dashboard">
+                <a href="{{ url_for('teacher.dashboard') }}" class="side-link {% if request.endpoint == 'teacher.dashboard' %}active{% endif %}" title="Faculty Dashboard">
                     <i class="fa-solid fa-chalkboard-user"></i>
                     <span>Faculty</span>
                 </a>
+                <a href="{{ url_for('teacher.courses') }}" class="side-link {% if request.endpoint == 'teacher.courses' %}active{% endif %}" title="Manage Courses">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span>Courses</span>
+                </a>
+                <a href="{{ url_for('teacher.students') }}" class="side-link {% if request.endpoint == 'teacher.students' %}active{% endif %}" title="Students Directory">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Students</span>
+                </a>
+                <a href="{{ url_for('teacher.attendance') }}" class="side-link {% if request.endpoint == 'teacher.attendance' %}active{% endif %}" title="Mark Attendance">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                    <span>Attend</span>
+                </a>
             {% elif current_user.role == 'admin' %}
-                <a href="{{ url_for('admin.dashboard') }}" class="side-link {% if 'admin' in request.endpoint %}active{% endif %}" title="Admin Console">
+                <a href="{{ url_for('admin.dashboard') }}" class="side-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" title="Admin Console">
                     <i class="fa-solid fa-shield-halved"></i>
                     <span>Admin</span>
+                </a>
+                <a href="{{ url_for('admin.users') }}" class="side-link {% if request.endpoint == 'admin.users' %}active{% endif %}" title="User Directory">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Users</span>
+                </a>
+                <a href="{{ url_for('admin.subjects') }}" class="side-link {% if request.endpoint == 'admin.subjects' %}active{% endif %}" title="Curriculum Subjects">
+                    <i class="fa-solid fa-shapes"></i>
+                    <span>Subjects</span>
+                </a>
+                <a href="{{ url_for('admin.reports') }}" class="side-link {% if request.endpoint == 'admin.reports' %}active{% endif %}" title="Academic Reports">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Reports</span>
                 </a>
             {% endif %}
         {% endif %}

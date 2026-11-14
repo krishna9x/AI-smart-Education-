@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Email Verification | Smart Education LMS{% endblock %}
+
+{% block content %}
+<div style="min-height: calc(100vh - 160px); display: flex; align-items: center; justify-content: center; padding: 40px 20px;">
+    <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); width: 100%; max-width: 480px; padding: 36px; box-shadow: var(--shadow-lg); text-align: center;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(33, 140, 255, 0.12); color: var(--royal-blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 26px;">
+            <i class="fa-solid fa-envelope-circle-check"></i>
+        </div>
+
+        <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Verify Your Academic Email</h2>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; line-height: 1.6;">
+            We have dispatched an email confirmation with a 6-digit verification code to <strong>{{ email or 'your registered email' }}</strong>.
+        </p>
+
+        <form method="POST" action="{{ url_for('auth.verify_email') }}">
+            <input type="hidden" name="email" value="{{ email }}">
+
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label class="form-label">Enter 6-Digit Verification Code</label>
+                <input type="text" name="code" class="form-control" placeholder="123456" maxlength="6" style="text-align: center; font-size: 22px; letter-spacing: 8px; font-weight: 700;" required>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 13px; font-size: 15px;">
+                Verify & Activate Account <i class="fa-solid fa-circle-check"></i>
+            </button>
+        </form>
+
+        <div style="margin-top: 24px; font-size: 13px; color: var(--text-secondary);">
+            Didn't receive the email? 
+            <a href="#" onclick="alert('Verification code re-sent! (Demo code: 123456)'); return false;" style="color: var(--royal-blue); font-weight: 600;">Resend Code</a>
+        </div>
+
+        <div style="margin-top: 16px; font-size: 13px;">
+            <a href="{{ url_for('auth.login') }}" style="color: var(--text-muted);">Back to Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

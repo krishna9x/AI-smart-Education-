@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Management | Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-user-graduate"></i> Enrolled Scholars Directory</h1>
+            <p class="welcome-subtitle">Manage student academic progression, attendance standing, and submissions</p>
+        </div>
+        <a href="{{ url_for('teacher.attendance') }}" class="btn-primary" style="font-size: 13px;">
+            <i class="fa-solid fa-clipboard-check"></i> Session Attendance
+        </a>
+    </div>
+
+    <div class="panel">
+        <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Student Scholar</th>
+                            <th>Roll / Reg No.</th>
+                            <th>Department</th>
+                            <th>Enrolled Courses</th>
+                            <th>Attendance %</th>
+                            <th>Submissions</th>
+                            <th>Tests Taken</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if students %}
+                            {% for item in students %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.student.name }}</strong>
+                                    <div style="font-size: 11px; color: var(--text-muted);">{{ item.student.email }}</div>
+                                </td>
+                                <td>{{ item.student.enrollment_number or '0101CS' }}</td>
+                                <td>{{ item.student.department }}</td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                                        {% for c in item.courses %}
+                                            <span style="font-size: 12px; color: var(--royal-blue);">&bull; {{ c }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge {% if item.attendance_pct >= 75 %}badge-success{% else %}badge-danger{% endif %}">
+                                        {{ item.attendance_pct }}%
+                                    </span>
+                                </td>
+                                <td>{{ item.submissions_count }} submitted</td>
+                                <td>{{ item.exam_results_count }} tests</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    No students enrolled in your courses yet.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

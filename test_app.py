@@ -43,11 +43,49 @@ def run_tests():
         assert res.status_code == 200, f"Register page failed with {res.status_code}"
         print("✓ Register Page '/register' loads with status 200")
 
-        # Test About, Contact, FAQ, Search
-        for route in ['/about', '/contact', '/faq', '/privacy', '/terms', '/search?q=algorithms']:
+        # Test About, Contact, FAQ, Search, Verify Email
+        for route in ['/about', '/contact', '/faq', '/privacy', '/terms', '/search?q=algorithms', '/verify-email', '/forgot-password']:
             res = client.get(route)
             assert res.status_code == 200, f"Route {route} failed with {res.status_code}"
             print(f"✓ Route '{route}' loads with status 200")
+
+        # Test Student Login & Session Protected Routes
+        login_res = client.post('/login', data={'email': 'student@smarteducation.edu', 'password': 'Student@123', 'role': 'student'}, follow_redirects=True)
+        assert login_res.status_code == 200, "Student login failed"
+        print("✓ Student Login successfully authenticated session")
+
+        # Test Student Dashboard & Bookmarks
+        for student_route in ['/student/dashboard', '/student/attendance', '/student/bookmarks', '/student/certificates', '/student/leaderboard', '/ai/chat', '/ai/doc-chat']:
+            s_res = client.get(student_route)
+            assert s_res.status_code == 200, f"Student route {student_route} failed with {s_res.status_code}"
+            print(f"✓ Student Route '{student_route}' loads with status 200")
+
+        # Logout student
+        client.get('/logout')
+
+        # Test Faculty Login & Protected Routes
+        t_login = client.post('/login', data={'email': 'teacher@smarteducation.edu', 'password': 'Teacher@123', 'role': 'teacher'}, follow_redirects=True)
+        assert t_login.status_code == 200, "Faculty login failed"
+        print("✓ Faculty Login successfully authenticated session")
+
+        for teacher_route in ['/teacher/dashboard', '/teacher/courses', '/teacher/students', '/teacher/attendance', '/teacher/assignments', '/teacher/exams']:
+            t_res = client.get(teacher_route)
+            assert t_res.status_code == 200, f"Faculty route {teacher_route} failed with {t_res.status_code}"
+            print(f"✓ Faculty Route '{teacher_route}' loads with status 200")
+
+        client.get('/logout')
+
+        # Test Admin Login & Protected Routes
+        a_login = client.post('/login', data={'email': 'admin@smarteducation.edu', 'password': 'Admin@123', 'role': 'admin'}, follow_redirects=True)
+        assert a_login.status_code == 200, "Admin login failed"
+        print("✓ Admin Login successfully authenticated session")
+
+        for admin_route in ['/admin/dashboard', '/admin/users', '/admin/courses', '/admin/subjects', '/admin/reports', '/admin/settings']:
+            a_res = client.get(admin_route)
+            assert a_res.status_code == 200, f"Admin route {admin_route} failed with {a_res.status_code}"
+            print(f"✓ Admin Route '{admin_route}' loads with status 200")
+
+        client.get('/logout')
 
         # Test AI Service
         print("\nTesting AI Study Assistant engine...")

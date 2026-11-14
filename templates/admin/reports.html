@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Academic Analytics & Reports | Admin Console{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1 class="welcome-title"><i class="fa-solid fa-chart-line"></i> Institutional Analytics & Academic Reports</h1>
+            <p class="welcome-subtitle">Platform pass rates, course completion metrics, and institutional performance audits</p>
+        </div>
+        <button onclick="window.print()" class="btn-primary" style="font-size: 13px;">
+            <i class="fa-solid fa-print"></i> Print / Export Report
+        </button>
+    </div>
+
+    <!-- Analytics Cards -->
+    <div class="stat-cards-grid">
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fa-solid fa-percentage"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ pass_rate }}%</h3>
+                <p>Overall Exam Pass Rate</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_results }}</h3>
+                <p>Exam Attempts Evaluated</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_certs }}</h3>
+                <p>Accredited Certifications</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon yellow">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_students }}</h3>
+                <p>Active Student Body</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Progress Audit Table -->
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-book-open"></i> Course Enrollment & Completion Audit</span>
+        </div>
+        <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Course Title</th>
+                            <th>Category</th>
+                            <th>Total Lessons</th>
+                            <th>Total Enrolled</th>
+                            <th>Certificates Issued</th>
+                            <th>Completion Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in courses %}
+                        {% set enr_count = c.enrollments.count() %}
+                        {% set cert_count = c.certificates|length %}
+                        {% set rate = ((cert_count / enr_count) * 100)|round(1) if enr_count > 0 else 0.0 %}
+                        <tr>
+                            <td><strong>{{ c.title }}</strong></td>
+                            <td><span class="badge badge-info">{{ c.category }}</span></td>
+                            <td>{{ c.total_lessons() }} lessons</td>
+                            <td>{{ enr_count }} students</td>
+                            <td>{{ cert_count }} certificates</td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div class="progress-bar-container" style="width: 100px;">
+                                        <div class="progress-bar-fill" style="width: {{ rate }}%;"></div>
+                                    </div>
+                                    <span style="font-size: 12px; font-weight: 700;">{{ rate }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

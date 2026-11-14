@@ -1,10 +1,64 @@
 /**
  * SMART EDUCATION - AI STUDY ASSISTANT CONTROLLER
- * Real OpenAI integration, speech-to-text, text-to-speech, code formatting & copy
+ * Real OpenAI integration, speech-to-text, text-to-speech, code formatting,
+ * regenerate, stop generation, file attachments, and prompt tools.
  */
 
 let activeConversationId = null;
 let isGenerating = false;
+let currentAbortController = null;
+let lastUserMessage = "";
+
+// Global study prompt inserter
+function insertStudyPrompt(type) {
+    const chatInput = document.getElementById('chatInput');
+    if (!chatInput) return;
+
+    const templates = {
+        'notes': 'Generate comprehensive academic study notes on: [Topic Name]\nInclude: 1. Core Principles, 2. Key Terminology, 3. Real-world Engineering Applications, 4. Viva / Exam Questions.',
+        'mcq': 'Generate 5 high-yield multiple-choice questions (MCQs) on: [Topic Name]\nFor each question provide 4 options, the correct answer, and an in-depth conceptual explanation.',
+        'flashcards': 'Create 5 interactive revision flashcards on: [Topic Name]\nFormat: Front (Concept / Question) and Back (Key Definition / Formula).',
+        'timetable': 'Generate a personalized 7-day study timetable for: [Subject Name]\nAllocating 3 hours per day balancing theory concepts, practical coding exercises, and revision.',
+        'code': 'Please analyze and debug this code, explain any logic errors or syntax issues, and provide the corrected version with time/space complexity:\n\n```python\n# Paste your code here\n```',
+        'hindi': 'Please explain the concept of [Topic Name] in simple Hindi / Hinglish with intuitive real-life examples and practical computer science use cases.'
+    };
+
+    chatInput.value = templates[type] || '';
+    chatInput.style.height = 'auto';
+    chatInput.style.height = (chatInput.scrollHeight) + 'px';
+    chatInput.focus();
+}
+
+// Global rename conversation function
+async function renameCurrentConversation() {
+    if (!activeConversationId) return;
+    const newTitle = prompt('Enter a new title for this study session:');
+    if (newTitle && newTitle.trim()) {
+        try {
+            const res = await fetch(`/api/ai/conversations/${activeConversationId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: newTitle.trim() })
+            });
+            const data = await res.json();
+            if (data.success) {
+                const titleElem = document.querySelector(`.history-item[data-id="${activeConversationId}"] .history-title`);
+                if (titleElem) titleElem.textContent = data.title;
+                alert('Study session renamed successfully.');
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+}
+
+// Global remove attachment
+function removeAttachment() {
+    const pill = document.getElementById('attachedFilePill');
+    const input = document.getElementById('fileAttachInput');
+    if (pill) pill.style.display = 'none';
+    if (input) input.value = '';
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     const chatForm = document.getElementById('chatForm');
@@ -13,7 +67,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const typingIndicator = document.getElementById('typingIndicator');
     const voiceBtn = document.getElementById('voiceBtn');
     const newChatBtn = document.getElementById('newChatBtn');
-    const historyList = document.getElementById('historyList');
+    const stopGenContainer = document.getElementById('stopGenContainer');
+    const stopGenBtn = document.getElementById('stopGenBtn');
+    const fileAttachInput = document.getElementById('fileAttachInput');
+    const attachedFilePill = document.getElementById('attachedFilePill');
+    const attachedFileName = document.getElementById('attachedFileName');
 
     // Read initial active conversation id from data attribute if present
     const mainWrapper = document.querySelector('.ai-chat-main');
@@ -46,22 +104,66 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. Submit chat message
-    async function submitChat() {
-        const text = chatInput.value.trim();
+    // 2. File Attachment handling
+    if (fileAttachInput) {
+        fileAttachInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (attachedFilePill && attachedFileName) {
+                attachedFileName.textContent = file.name;
+                attachedFilePill.style.display = 'inline-flex';
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const content = event.target.result;
+                const ext = file.name.split('.').pop();
+                chatInput.value = `${chatInput.value}\n\n[Attached File: ${file.name}]\n\`\`\`${ext}\n${content}\n\`\`\`\n`.trim();
+                chatInput.style.height = 'auto';
+                chatInput.style.height = (chatInput.scrollHeight) + 'px';
+            };
+            reader.readAsText(file);
+        });
+    }
+
+    // 3. Stop Generation Handler
+    if (stopGenBtn) {
+        stopGenBtn.addEventListener('click', () => {
+            if (currentAbortController) {
+                currentAbortController.abort();
+                currentAbortController = null;
+            }
+            if (typingIndicator) typingIndicator.style.display = 'none';
+            if (stopGenContainer) stopGenContainer.style.display = 'none';
+            isGenerating = false;
+            appendMessage('assistant', '_*Generation stopped by user.*_');
+            scrollToBottom();
+        });
+    }
+
+    // 4. Submit chat message
+    async function submitChat(overrideText = null) {
+        const text = overrideText || chatInput.value.trim();
         if (!text || isGenerating) return;
 
-        // Clear input
-        chatInput.value = '';
-        chatInput.style.height = 'auto';
+        lastUserMessage = text;
 
-        // Append user message bubble
-        appendMessage('user', text);
-        scrollToBottom();
+        if (!overrideText) {
+            // Clear input & attachment
+            chatInput.value = '';
+            chatInput.style.height = 'auto';
+            removeAttachment();
+            appendMessage('user', text);
+            scrollToBottom();
+        }
 
-        // Show typing indicator
+        // Show typing indicator & stop generation button
         isGenerating = true;
         if (typingIndicator) typingIndicator.style.display = 'flex';
+        if (stopGenContainer) stopGenContainer.style.display = 'flex';
+
+        currentAbortController = new AbortController();
 
         try {
             const learningLevel = document.getElementById('learningLevelSelect')?.value || 'Undergraduate';
@@ -69,6 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch('/api/ai/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                signal: currentAbortController.signal,
                 body: JSON.stringify({
                     message: text,
                     conversation_id: activeConversationId,
@@ -79,28 +182,31 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
 
             if (typingIndicator) typingIndicator.style.display = 'none';
+            if (stopGenContainer) stopGenContainer.style.display = 'none';
             isGenerating = false;
+            currentAbortController = null;
 
             if (data.error) {
                 appendMessage('assistant', `⚠️ **Error:** ${data.error}`);
             } else {
                 activeConversationId = data.conversation_id;
-                appendMessage('assistant', data.reply, data.citations);
-
-                // Update active conversation in history if title changed
+                appendMessage('assistant', data.reply, data.citations, data.timestamp);
                 updateHistoryTitle(data.conversation_id, data.conversation_title);
             }
         } catch (err) {
+            if (err.name === 'AbortError') return;
             if (typingIndicator) typingIndicator.style.display = 'none';
+            if (stopGenContainer) stopGenContainer.style.display = 'none';
             isGenerating = false;
+            currentAbortController = null;
             appendMessage('assistant', `⚠️ **Connection Error:** Could not reach the AI service. Please ensure the Flask server is running.`);
         }
 
         scrollToBottom();
     }
 
-    // 3. Append message to chat interface
-    function appendMessage(role, content, citations = []) {
+    // 5. Append message to chat interface
+    function appendMessage(role, content, citations = [], timestamp = null) {
         const bubble = document.createElement('div');
         bubble.className = `message-bubble ${role}`;
 
@@ -134,6 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
             actionsBar.innerHTML = `
                 <button class="msg-btn copy-btn" title="Copy solution"><i class="fa-regular fa-copy"></i> Copy</button>
                 <button class="msg-btn tts-btn" title="Listen explanation"><i class="fa-solid fa-volume-high"></i> Listen</button>
+                <button class="msg-btn regen-btn" title="Regenerate explanation"><i class="fa-solid fa-arrows-rotate"></i> Regenerate</button>
             `;
 
             // Copy action
@@ -149,6 +256,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 speakText(content);
             });
 
+            // Regenerate action
+            actionsBar.querySelector('.regen-btn').addEventListener('click', () => {
+                if (lastUserMessage && !isGenerating) {
+                    submitChat(lastUserMessage);
+                }
+            });
+
             contentBox.appendChild(actionsBar);
         }
 
@@ -162,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 4. Client-side Markdown Rendering
+    // 6. Client-side Markdown Rendering
     function renderMarkdown(md) {
         if (!md) return '';
         let html = md
@@ -194,11 +308,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return html;
     }
 
-    // 5. Text-to-Speech (Web Speech API)
+    // 7. Text-to-Speech (Web Speech API)
     function speakText(text) {
         if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel(); // Stop any active speech
-            // Clean markdown tokens for voice
+            window.speechSynthesis.cancel();
             const plain = text.replace(/[*#`_>-]/g, '');
             const utterance = new SpeechSynthesisUtterance(plain);
             utterance.rate = 1.0;
@@ -209,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 6. Speech-to-Text (Voice Recognition)
+    // 8. Speech-to-Text (Voice Recognition)
     if (voiceBtn && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         const recognition = new SpeechRec();
@@ -249,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // 7. Suggested Prompt Click Handler
+    // 9. Suggested Prompt Click Handler
     const promptPills = document.querySelectorAll('.prompt-pill');
     promptPills.forEach(pill => {
         pill.addEventListener('click', () => {
@@ -260,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 8. New Chat Button
+    // 10. New Chat Button
     if (newChatBtn) {
         newChatBtn.addEventListener('click', async () => {
             try {

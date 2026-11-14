@@ -158,6 +158,51 @@ def reset_password():
     return render_template('auth/reset_password.html', email=email)
 
 
+@auth_bp.route('/login/<role>')
+def login_role_shortcut(role):
+    if role not in ['student', 'teacher', 'admin']:
+        role = 'student'
+    return redirect(url_for('auth.login', role=role))
+
+
+@auth_bp.route('/register/<role>')
+def register_role_shortcut(role):
+    if role not in ['student', 'teacher']:
+        role = 'student'
+    return redirect(url_for('auth.register', role=role))
+
+
+@auth_bp.route('/verify-email', methods=['GET', 'POST'])
+def verify_email():
+    email = request.args.get('email', '')
+    if request.method == 'POST':
+        otp_or_code = request.form.get('code', '').strip()
+        email = request.form.get('email', '').strip().lower()
+        user = User.query.filter_by(email=email).first()
+        if user:
+            user.is_verified = True
+            db.session.commit()
+            flash('Your academic institutional email has been verified successfully! You now have full access.', 'success')
+            return redirect(url_for('auth.login', role=user.role))
+        else:
+            flash('Email verification token invalid or expired.', 'danger')
+            
+    return render_template('auth/verify_email.html', email=email)
+
+
+@auth_bp.route('/verify-email/<token>')
+def verify_email_token(token):
+    user = User.query.filter_by(verification_token=token).first()
+    if user:
+        user.is_verified = True
+        user.verification_token = None
+        db.session.commit()
+        flash('Email verified successfully! You may now sign in.', 'success')
+        return redirect(url_for('auth.login', role=user.role))
+    flash('Verification link expired or invalid.', 'warning')
+    return redirect(url_for('auth.login'))
+
+
 @auth_bp.route('/logout')
 @login_required
 def logout():

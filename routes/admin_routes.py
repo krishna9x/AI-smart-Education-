@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_required, current_user
-from models import db, User, Course, Exam, StudyMaterial, Assignment, Submission, Announcement, Conversation
+from models import db, User, Course, Exam, StudyMaterial, Assignment, Submission, Announcement, Conversation, Subject, ExamResult, Certificate
 from services.ai_service import AIService
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -113,4 +113,62 @@ def settings():
         openai_key_set=openai_key_set,
         model_name=model_name,
         db_uri=db_uri
+    )
+
+
+@admin_bp.route('/subjects', methods=['GET', 'POST'])
+def subjects():
+    if request.method == 'POST':
+        code = request.form.get('code', '').strip().upper()
+        name = request.form.get('name', '').strip()
+        department = request.form.get('department', 'Computer Science & Engineering')
+        semester = int(request.form.get('semester', 5) or 5)
+        credits = int(request.form.get('credits', 4) or 4)
+        description = request.form.get('description', '').strip()
+        
+        if code and name:
+            if Subject.query.filter_by(code=code).first():
+                flash(f'Subject code {code} already registered.', 'warning')
+            else:
+                subj = Subject(code=code, name=name, department=department, semester=semester, credits=credits, description=description)
+                db.session.add(subj)
+                db.session.commit()
+                flash(f'Subject {code} - {name} added to curriculum!', 'success')
+        return redirect(url_for('admin.subjects'))
+        
+    all_subjects = Subject.query.order_by(Subject.semester.asc(), Subject.code.asc()).all()
+    return render_template('admin/subjects.html', subjects=all_subjects)
+
+
+@admin_bp.route('/subjects/delete/<int:id>', methods=['POST'])
+def delete_subject(id):
+    subj = Subject.query.get_or_404(id)
+    db.session.delete(subj)
+    db.session.commit()
+    flash(f'Subject {subj.code} removed.', 'info')
+    return redirect(url_for('admin.subjects'))
+
+
+@admin_bp.route('/reports')
+def reports():
+    total_students = User.query.filter_by(role='student').count()
+    total_teachers = User.query.filter_by(role='teacher').count()
+    total_courses = Course.query.count()
+    total_exams = Exam.query.count()
+    total_results = ExamResult.query.count()
+    total_passed = ExamResult.query.filter_by(is_passed=True).count()
+    pass_rate = round((total_passed / total_results * 100), 1) if total_results > 0 else 100.0
+    total_certs = Certificate.query.count()
+    
+    courses = Course.query.all()
+    return render_template(
+        'admin/reports.html',
+        total_students=total_students,
+        total_teachers=total_teachers,
+        total_courses=total_courses,
+        total_exams=total_exams,
+        total_results=total_results,
+        pass_rate=pass_rate,
+        total_certs=total_certs,
+        courses=courses
     )
