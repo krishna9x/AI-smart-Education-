@@ -28,6 +28,26 @@
 
     <!-- Marked.js for clean AI Markdown rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Mermaid.js for colourful educational diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script>
+        if (window.mermaid) {
+            mermaid.initialize({
+                startOnLoad: false,
+                theme: 'dark',
+                securityLevel: 'loose',
+                themeVariables: {
+                    primaryColor: '#1d4ed8',
+                    primaryTextColor: '#f8fafc',
+                    primaryBorderColor: '#38bdf8',
+                    lineColor: '#38bdf8',
+                    secondaryColor: '#0f766e',
+                    tertiaryColor: '#6d28d9',
+                    fontFamily: 'Inter, system-ui, sans-serif'
+                }
+            });
+        }
+    </script>
 
     {% block extra_css %}{% endblock %}
 </head>

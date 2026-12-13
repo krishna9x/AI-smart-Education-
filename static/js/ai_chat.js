@@ -331,27 +331,93 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 6. Client-side Markdown Rendering (uses marked.js from base.html if available)
+    // 6. Client-side Markdown, Code Copy & Colourful Mermaid Diagram Rendering
+    let mermaidCounter = 0;
+
+    function enhanceRenderedContent(container) {
+        if (!container) return;
+
+        // Upgrade ```mermaid code blocks into colourful SVG diagrams
+        const mermaidBlocks = container.querySelectorAll('pre > code.language-mermaid');
+        mermaidBlocks.forEach(codeEl => {
+            const pre = codeEl.parentElement;
+            const rawChart = (codeEl.textContent || '').trim();
+            if (!rawChart || !pre) return;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'mermaid-diagram-wrap';
+
+            const label = document.createElement('div');
+            label.className = 'mermaid-diagram-label';
+            label.innerHTML = '<i class="fa-solid fa-diagram-project"></i> Educational Diagram';
+            wrap.appendChild(label);
+
+            const target = document.createElement('div');
+            target.className = 'mermaid-svg-host';
+            wrap.appendChild(target);
+
+            pre.replaceWith(wrap);
+
+            if (window.mermaid && typeof mermaid.render === 'function') {
+                const renderId = 'se-mermaid-' + (++mermaidCounter);
+                mermaid.render(renderId, rawChart).then(res => {
+                    target.innerHTML = res.svg;
+                }).catch(() => {
+                    // Fallback gracefully to formatted source if syntax is invalid
+                    const fallbackPre = document.createElement('pre');
+                    const fallbackCode = document.createElement('code');
+                    fallbackCode.textContent = rawChart;
+                    fallbackPre.appendChild(fallbackCode);
+                    target.innerHTML = '';
+                    target.appendChild(fallbackPre);
+                });
+            } else {
+                const fallbackPre = document.createElement('pre');
+                const fallbackCode = document.createElement('code');
+                fallbackCode.textContent = rawChart;
+                fallbackPre.appendChild(fallbackCode);
+                target.appendChild(fallbackPre);
+            }
+        });
+
+        // Add Copy Code button to every standard code block
+        container.querySelectorAll('pre').forEach(pre => {
+            if (pre.closest('.mermaid-diagram-wrap') || pre.querySelector('.code-copy-btn')) return;
+            const codeEl = pre.querySelector('code');
+            if (!codeEl) return;
+            pre.style.position = 'relative';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'code-copy-btn';
+            btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+            btn.addEventListener('click', () => {
+                navigator.clipboard.writeText(codeEl.textContent || '');
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+                setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy'; }, 1800);
+            });
+            pre.appendChild(btn);
+            if (typeof hljs !== 'undefined' && !codeEl.classList.contains('hljs')) {
+                hljs.highlightElement(codeEl);
+            }
+        });
+    }
+
     function renderMarkdown(md) {
         if (!md) return '';
         // Use marked.js if loaded (from base.html CDN)
         if (typeof marked !== 'undefined') {
+            marked.setOptions({ breaks: true, gfm: true });
             const rendered = marked.parse(md);
-            // Apply hljs to code blocks after inserting
             setTimeout(() => {
-                if (typeof hljs !== 'undefined') {
-                    document.querySelectorAll('.message-content pre code').forEach(b => {
-                        if (!b.classList.contains('hljs')) hljs.highlightElement(b);
-                    });
-                }
-            }, 50);
+                document.querySelectorAll('.message-content .markdown-body').forEach(enhanceRenderedContent);
+            }, 30);
             return rendered;
         }
         // Fallback: basic regex renderer
         let html = md
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
             .replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (m, lang, code) =>
-                `<pre><div class="code-header"><span class="lang-tag">${lang||'code'}</span></div><code>${code.trim()}</code></pre>`)
+                `<pre><code class="language-${lang||'code'}">${code.trim()}</code></pre>`)
             .replace(/`([^`]+)`/g, '<code>$1</code>')
             .replace(/^### (.*$)/gim, '<h3>$1</h3>')
             .replace(/^## (.*$)/gim, '<h2>$1</h2>')
@@ -361,6 +427,9 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>')
             .replace(/^[\-\*] (.*$)/gim, '<li>$1</li>')
             .replace(/\n\n/g, '<br><br>');
+        setTimeout(() => {
+            document.querySelectorAll('.message-content .markdown-body').forEach(enhanceRenderedContent);
+        }, 30);
         return html;
     }
 

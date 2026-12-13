@@ -573,3 +573,85 @@
         flex-shrink: 0;
     }
 }
+
+/* ============================================================
+   COLOURFUL MERMAID DIAGRAMS, TABLES & CODE COPY BUTTON
+   ============================================================ */
+.mermaid-diagram-wrap {
+    margin: 14px 0;
+    padding: 14px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    overflow-x: auto;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.mermaid-diagram-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #38bdf8;
+    margin-bottom: 10px;
+}
+
+.mermaid-svg-host svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.code-copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.code-copy-btn:hover {
+    background: rgba(56, 189, 248, 0.35);
+    color: #ffffff;
+}
+
+.markdown-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13.5px;
+    display: block;
+    overflow-x: auto;
+}
+
+.markdown-body th,
+.markdown-body td {
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.markdown-body th {
+    background: rgba(37, 99, 235, 0.16);
+    font-weight: 700;
+}
+
+.markdown-body blockquote {
+    border-left: 3px solid #38bdf8;
+    margin: 10px 0;
+    padding: 6px 12px;
+    background: rgba(56, 189, 248, 0.08);
+    border-radius: 0 8px 8px 0;
+}
