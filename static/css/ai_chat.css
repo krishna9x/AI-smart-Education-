@@ -655,3 +655,68 @@
     background: rgba(56, 189, 248, 0.08);
     border-radius: 0 8px 8px 0;
 }
+
+/* ============================================================
+   GUARANTEED HIGH-CONTRAST READABILITY (NO WHITE-ON-WHITE)
+   ============================================================ */
+.message-bubble.assistant .message-content {
+    background: #0d152a !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(56, 189, 248, 0.25) !important;
+}
+
+.message-bubble.assistant .message-content p,
+.message-bubble.assistant .message-content li,
+.message-bubble.assistant .message-content span,
+.message-bubble.assistant .message-content td,
+.message-bubble.assistant .message-content div.raw-content,
+.message-bubble.assistant .message-content div.markdown-body {
+    color: #e2e8f0 !important;
+}
+
+.message-bubble.assistant .message-content h1,
+.message-bubble.assistant .message-content h2,
+.message-bubble.assistant .message-content h3,
+.message-bubble.assistant .message-content h4,
+.message-bubble.assistant .message-content strong,
+.message-bubble.assistant .message-content th {
+    color: #ffffff !important;
+}
+
+.message-bubble.assistant .message-content a {
+    color: #38bdf8 !important;
+}
+
+.message-bubble.assistant .message-content code:not(pre code) {
+    background: rgba(56, 189, 248, 0.16) !important;
+    color: #7dd3fc !important;
+}
+
+.message-bubble.assistant .message-content pre {
+    background: #060b18 !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.message-bubble.assistant .message-content pre code {
+    color: #e2e8f0 !important;
+    background: transparent !important;
+}
+
+.message-bubble.user .message-content {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb) !important;
+    color: #ffffff !important;
+}
+
+.message-bubble.user .message-content p,
+.message-bubble.user .message-content div {
+    color: #ffffff !important;
+}
+
+.message-bubble.assistant .msg-btn {
+    color: #cbd5e1 !important;
+}
+
+.message-bubble.assistant .msg-btn:hover {
+    color: #38bdf8 !important;
+}
