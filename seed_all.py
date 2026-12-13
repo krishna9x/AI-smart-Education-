@@ -129,6 +129,11 @@ def seed_live_classes():
         print(f"[seed_all] Live classes ready (added {added}).")
 
 
+def _run_in_app_context(fn):
+    with app.app_context():
+        return fn()
+
+
 def run_all():
     with app.app_context():
         db.create_all()
@@ -136,7 +141,7 @@ def run_all():
     steps = [
         ("seed_data", lambda: __import__("seed_data").seed()),
         ("seed_200_courses", lambda: __import__("seed_200_courses").run()),
-        ("seed_bpt_curriculum", lambda: __import__("seed_bpt_curriculum").seed_bpt_system()),
+        ("seed_bpt_curriculum", lambda: _run_in_app_context(lambda: __import__("seed_bpt_curriculum").seed_bpt_system())),
         ("seed_school_11_12", lambda: __import__("seed_school_11_12").seed_school()),
         ("seed_academic_resources", lambda: __import__("seed_academic_resources").seed_resources()),
         ("seed_coding_library", lambda: __import__("seed_coding_library").seed_coding()),
