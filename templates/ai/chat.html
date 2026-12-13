@@ -60,8 +60,9 @@
 <canvas id="chatBgCanvas"></canvas>
 
 <div class="ai-chat-wrapper">
+    <div class="ai-sidebar-backdrop" id="aiSidebarBackdrop"></div>
     <!-- AI Conversation History Sidebar -->
-    <aside class="ai-sidebar">
+    <aside class="ai-sidebar" id="aiSidebar">
         <div class="ai-sidebar-header">
             <button type="button" class="new-chat-btn" id="newChatBtn">
                 <i class="fa-solid fa-plus"></i> New Study Session
@@ -96,6 +97,9 @@
     <main class="ai-chat-main" data-conv-id="{{ active_conversation.id if active_conversation else '' }}">
         <div class="chat-header-bar">
             <div style="display: flex; align-items: center; gap: 12px;">
+                <button type="button" class="ai-mobile-history-btn" id="aiMobileHistoryBtn" title="Chat History">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Chats
+                </button>
                 <h3 style="font-size: 16px; color: var(--text-primary); font-weight: 700; margin: 0;">
                     <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--royal-blue); margin-right: 6px;"></i> SmartEdu AI Study Assistant
                 </h3>
@@ -342,6 +346,29 @@
     resize();
     draw();
     window.addEventListener('resize', () => { cancelAnimationFrame(animId); resize(); draw(); });
+})();
+
+// Mobile slide-over AI history drawer toggle
+(function () {
+    const sidebar = document.getElementById('aiSidebar');
+    const backdrop = document.getElementById('aiSidebarBackdrop');
+    const openBtn = document.getElementById('aiMobileHistoryBtn');
+    if (!sidebar || !backdrop || !openBtn) return;
+
+    function closeDrawer() {
+        sidebar.classList.remove('mobile-open');
+        backdrop.classList.remove('open');
+    }
+    openBtn.addEventListener('click', function () {
+        sidebar.classList.toggle('mobile-open');
+        backdrop.classList.toggle('open');
+    });
+    backdrop.addEventListener('click', closeDrawer);
+    sidebar.addEventListener('click', function (e) {
+        if (e.target.closest('.history-item') || e.target.closest('#newChatBtn')) {
+            closeDrawer();
+        }
+    });
 })();
 </script>
 {% endblock %}
