@@ -42,7 +42,7 @@
             <span>Home</span>
         </a>
 
-        <a href="{{ url_for('courses.index') }}" class="side-link {% if 'courses' in request.endpoint %}active{% endif %}" title="Courses">
+        <a href="{{ url_for('courses.index') }}" class="side-link {% if 'courses' in (request.endpoint or '') %}active{% endif %}" title="Courses">
             <i class="fa-solid fa-book-open"></i>
             <span>Courses</span>
         </a>
@@ -53,29 +53,29 @@
         </a>
 
         <!-- BPT Physiotherapy Program -->
-        <a href="{{ url_for('bpt.index') }}" class="side-link {% if 'bpt' in request.endpoint %}active{% endif %}" title="BPT Physiotherapy Learning System" style="color: #00ffa3;">
+        <a href="{{ url_for('bpt.index') }}" class="side-link {% if 'bpt' in (request.endpoint or '') %}active{% endif %}" title="BPT Physiotherapy Learning System" style="color: #00ffa3;">
             <i class="fa-solid fa-heart-pulse"></i>
             <span>BPT</span>
         </a>
 
         <!-- AI Assistant (Highlight) -->
-        <a href="{{ url_for('ai.chat_view') }}" class="side-link {% if 'ai' in request.endpoint %}active{% endif %}" title="AI Assistant" style="color: #2995ff;">
+        <a href="{{ url_for('ai.chat_view') }}" class="side-link {% if 'ai' in (request.endpoint or '') %}active{% endif %}" title="AI Assistant" style="color: #2995ff;">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
             <span>AI Tutor</span>
         </a>
 
-        <a href="{{ url_for('library.index') }}" class="side-link {% if 'library' in request.endpoint %}active{% endif %}" title="Digital Library">
+        <a href="{{ url_for('library.index') }}" class="side-link {% if 'library' in (request.endpoint or '') %}active{% endif %}" title="Digital Library">
             <i class="fa-solid fa-file-lines"></i>
             <span>Library</span>
         </a>
 
         <!-- Vision & Video Lab -->
-        <a href="{{ url_for('vision.index') }}" class="side-link {% if 'vision' in request.endpoint %}active{% endif %}" title="Image & Video Processing Lab" style="color: #00d4ff;">
+        <a href="{{ url_for('vision.index') }}" class="side-link {% if 'vision' in (request.endpoint or '') %}active{% endif %}" title="Image & Video Processing Lab" style="color: #00d4ff;">
             <i class="fa-solid fa-eye"></i>
             <span>Vision Lab</span>
         </a>
 
-        <a href="{{ url_for('exams.index') }}" class="side-link {% if 'exams' in request.endpoint %}active{% endif %}" title="Online Exams">
+        <a href="{{ url_for('exams.index') }}" class="side-link {% if 'exams' in (request.endpoint or '') %}active{% endif %}" title="Online Exams">
             <i class="fa-solid fa-circle-play"></i>
             <span>Exams</span>
         </a>
@@ -86,7 +86,7 @@
                     <i class="fa-solid fa-chart-line"></i>
                     <span>Portal</span>
                 </a>
-                <a href="{{ url_for('assignments.index') }}" class="side-link {% if 'assignments' in request.endpoint %}active{% endif %}" title="Assignments">
+                <a href="{{ url_for('assignments.index') }}" class="side-link {% if 'assignments' in (request.endpoint or '') %}active{% endif %}" title="Assignments">
                     <i class="fa-solid fa-list-check"></i>
                     <span>Tasks</span>
                 </a>
@@ -177,17 +177,17 @@
                 <a href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">Home</a>
                 <a href="{{ url_for('courses.index') }}" class="{% if 'courses' in (request.endpoint or '') %}active{% endif %}">Courses</a>
                 <a href="{{ url_for('school.index') }}" class="{% if 'school' in (request.endpoint or '') %}active{% endif %}">Class 11–12</a>
-                <a href="{{ url_for('bpt.index') }}" class="{% if 'bpt' in request.endpoint %}active{% endif %}" style="color: #00ffa3;">
+                <a href="{{ url_for('bpt.index') }}" class="{% if 'bpt' in (request.endpoint or '') %}active{% endif %}" style="color: #00ffa3;">
                     <i class="fa-solid fa-heart-pulse"></i> BPT Portal
                 </a>
-                <a href="{{ url_for('ai.chat_view') }}" class="{% if 'ai' in request.endpoint %}active{% endif %}">
+                <a href="{{ url_for('ai.chat_view') }}" class="{% if 'ai' in (request.endpoint or '') %}active{% endif %}">
                     <i class="fa-solid fa-sparkles" style="color: var(--accent-blue);"></i> AI Assistant
                 </a>
-                <a href="{{ url_for('vision.index') }}" class="{% if 'vision' in request.endpoint %}active{% endif %}" style="color: #00d4ff;">
+                <a href="{{ url_for('vision.index') }}" class="{% if 'vision' in (request.endpoint or '') %}active{% endif %}" style="color: #00d4ff;">
                     <i class="fa-solid fa-eye"></i> Vision Lab
                 </a>
-                <a href="{{ url_for('library.index') }}" class="{% if 'library' in request.endpoint %}active{% endif %}">Digital Library</a>
-                <a href="{{ url_for('exams.index') }}" class="{% if 'exams' in request.endpoint %}active{% endif %}">Exams</a>
+                <a href="{{ url_for('library.index') }}" class="{% if 'library' in (request.endpoint or '') %}active{% endif %}">Digital Library</a>
+                <a href="{{ url_for('exams.index') }}" class="{% if 'exams' in (request.endpoint or '') %}active{% endif %}">Exams</a>
                 <a href="{{ url_for('main.about') }}">About</a>
                 <a href="{{ url_for('main.contact') }}">Contact</a>
             </div>
