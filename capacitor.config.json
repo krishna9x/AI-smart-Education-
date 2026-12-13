@@ -3,6 +3,10 @@
   "appName": "Smart Education",
   "webDir": "mobile_www",
   "bundledWebRuntime": false,
+  "server": {
+    "url": "https://smart-education-x49q.onrender.com",
+    "cleartext": false
+  },
   "android": {
     "allowMixedContent": false,
     "captureInput": true,

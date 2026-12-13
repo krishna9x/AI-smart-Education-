@@ -1,6 +1,6 @@
 {
   "appName": "Smart Education",
   "appId": "com.smarteducation.app",
-  "productionApiBaseUrl": "",
+  "productionApiBaseUrl": "https://smart-education-x49q.onrender.com",
   "notes": "Set productionApiBaseUrl to your deployed HTTPS Flask backend URL (e.g. https://smarteducation.yourdomain.com) before building a release APK. Never use localhost in production."
 }

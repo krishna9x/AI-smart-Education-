@@ -96,7 +96,7 @@
         try {
           statusEl.textContent = 'Connecting to ' + targetUrl + ' ...';
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 5000);
+          const timer = setTimeout(() => controller.abort(), 45000);
           await fetch(targetUrl + '/', { mode: 'no-cors', signal: controller.signal });
           clearTimeout(timer);
           window.location.replace(targetUrl + '/');
