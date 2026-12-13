@@ -1,11 +1,20 @@
 import uuid
 import json
 from datetime import datetime, timezone
-from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify, Response
 from flask_login import login_required, current_user
-from models import db, Course, Chapter, Lesson, Enrollment, LessonProgress, Certificate, Notification, LessonVideo, LessonQuiz
+from werkzeug.utils import secure_filename
+from models import (
+    db, Course, Chapter, Lesson, Enrollment, LessonProgress, Certificate,
+    Notification, LessonVideo, LessonQuiz, CourseQuestionBank, CourseQuizAttempt, CourseExamAttempt
+)
 from services.video_service import VideoService
 from services.course_generator_service import CourseGeneratorService
+from services.assessment_service import (
+    get_course_workflow_status, start_course_quiz, submit_course_quiz,
+    start_course_exam, submit_course_exam
+)
+from services.pdf_service import generate_text_document_pdf
 
 course_bp = Blueprint('courses', __name__, url_prefix='/courses')
 
@@ -19,7 +28,14 @@ def index():
     page = request.args.get('page', 1, type=int)
     per_page = 24
 
+    # Exclude BPT/Medical/Physiotherapy courses from CS-focused catalog
+    _bpt_exclusions = ['physiotherapy', 'bpt', 'medical', 'anatomy', 'healthcare', 'rehabilitation']
     query = Course.query.filter_by(is_published=True)
+    for _excl in _bpt_exclusions:
+        query = query.filter(
+            ~Course.category.ilike(f'%{_excl}%'),
+            ~Course.discipline.ilike(f'%{_excl}%')
+        )
 
     if category != 'all':
         query = query.filter(Course.category.ilike(f"%{category}%"))
@@ -56,11 +72,12 @@ def index():
 
     categories = sorted(list(set(
         c[0] for c in db.session.query(Course.category).filter_by(is_published=True).distinct().all()
+        if c[0] and not any(excl in c[0].lower() for excl in _bpt_exclusions)
     )))
 
     disciplines = sorted(list(set(
         c[0] for c in db.session.query(Course.discipline).filter_by(is_published=True).distinct().all()
-        if c[0]
+        if c[0] and not any(excl in c[0].lower() for excl in _bpt_exclusions)
     )))
 
     return render_template(
@@ -113,11 +130,13 @@ def detail(slug):
     progress = 0
     enrollment = None
     
+    workflow = None
     if current_user.is_authenticated:
         enrollment = Enrollment.query.filter_by(user_id=current_user.id, course_id=course.id).first()
         if enrollment:
             is_enrolled = True
             progress = enrollment.progress_percent
+        workflow = get_course_workflow_status(current_user.id, course)
             
     # Find first lesson for "Start Learning" button
     first_lesson = None
@@ -131,7 +150,8 @@ def detail(slug):
         is_enrolled=is_enrolled,
         enrollment=enrollment,
         progress=progress,
-        first_lesson=first_lesson
+        first_lesson=first_lesson,
+        workflow=workflow
     )
 
 
@@ -193,28 +213,20 @@ def learn(slug, lesson_id):
         pct = round((completed_lessons / total_lessons * 100), 1) if total_lessons > 0 else 100.0
         enrollment.progress_percent = pct
         
-        if pct >= 100.0 and not enrollment.is_completed:
-            enrollment.is_completed = True
-            enrollment.completed_at = datetime.now(timezone.utc)
-            
-            cert_code = f"SE-{course.id:03d}-{uuid.uuid4().hex[:6].upper()}"
-            if not Certificate.query.filter_by(user_id=current_user.id, course_id=course.id).first():
-                cert = Certificate(
-                    certificate_code=cert_code,
-                    user_id=current_user.id,
-                    course_id=course.id,
-                    grade='A+'
-                )
-                db.session.add(cert)
-                
+        if pct >= 100.0:
+            note_exists = Notification.query.filter_by(
+                user_id=current_user.id,
+                title=f'Lessons Completed: {course.title}'
+            ).first()
+            if not note_exists:
                 note = Notification(
                     user_id=current_user.id,
-                    title='Course Completed! Certificate Earned 🎓',
-                    message=f'Congratulations! You completed {course.title}. View your official certificate now.',
-                    link=url_for('student.certificates')
+                    title=f'Lessons Completed: {course.title}',
+                    message=f'You completed 100% of lessons in "{course.title}"! Take the 20-Question Course Quiz to unlock your Final Exam.',
+                    link=url_for('courses.detail', slug=course.slug)
                 )
                 db.session.add(note)
-                flash('Congratulations! You completed the course and earned an official Certificate of Completion!', 'success')
+                flash('All lessons completed! Your 20-Question Course Quiz is now unlocked.', 'success')
                 
         db.session.commit()
         
@@ -292,3 +304,202 @@ def switch_video():
             'embed_url': target.embed_url
         })
     return jsonify({'success': False, 'error': 'Target video not found'}), 404
+
+
+# ==============================================================================
+# COURSE STUDY BOOK (ONLINE READER & PDF DOWNLOAD)
+# ==============================================================================
+
+def _compile_course_book_sections(course):
+    sections = [
+        (
+            "Course Syllabus & Overview",
+            f"Course: {course.title}\nCategory: {course.category} | Level: {course.level} | Duration: {course.duration_hours} Hours\n\n"
+            f"{course.description or ''}\n\n"
+            "Assessment Structure:\n"
+            "1. Complete 100% of all modules and lessons.\n"
+            "2. Pass the 20-Question Course Quiz (minimum 50%).\n"
+            "3. Pass the 35-Question Final Examination (minimum 60%).\n"
+            "4. Earn your Official Verified Certificate signed by Founder Krishna Tiwari."
+        )
+    ]
+    for ch in course.chapters:
+        chapter_parts = []
+        for l_idx, les in enumerate(ch.lessons, start=1):
+            body = les.content or f"Detailed study material for {les.title}."
+            chapter_parts.append(f"Lesson {l_idx}: {les.title} ({les.duration_mins} mins)\n\n{body}")
+        chapter_parts.append(
+            f"Module Practice Exercises ({ch.title}):\n"
+            "1. Summarize the core theoretical principles covered in this module.\n"
+            "2. Implement a working example demonstrating the key algorithm or workflow.\n"
+            "3. Test your knowledge with the end-of-course 20-question Quiz."
+        )
+        sections.append((ch.title, "\n\n---\n\n".join(chapter_parts)))
+    return sections
+
+
+@course_bp.route('/<slug>/book')
+def course_book(slug):
+    course = Course.query.filter_by(slug=slug).first_or_404()
+    sections = _compile_course_book_sections(course)
+    return render_template('courses/book.html', course=course, sections=sections)
+
+
+@course_bp.route('/<slug>/book/pdf')
+def course_book_pdf(slug):
+    course = Course.query.filter_by(slug=slug).first_or_404()
+    sections = _compile_course_book_sections(course)
+    pdf_bytes = generate_text_document_pdf(
+        title=f"{course.title} -- Complete Study Book",
+        subtitle=f"{course.category} | {course.level} | {course.duration_hours} Hours",
+        sections=sections
+    )
+    safe_name = f"{secure_filename(course.slug) or 'course_book'}_study_book.pdf"
+    return Response(
+        pdf_bytes,
+        mimetype='application/pdf',
+        headers={'Content-Disposition': f'attachment; filename="{safe_name}"'}
+    )
+
+
+# ==============================================================================
+# 20-QUESTION COURSE QUIZ WORKFLOW
+# ==============================================================================
+
+@course_bp.route('/<slug>/quiz')
+@login_required
+def take_quiz(slug):
+    course = Course.query.filter_by(slug=slug).first_or_404()
+    result_pair, err = start_course_quiz(current_user.id, course)
+    if err:
+        flash(err, 'warning')
+        return redirect(url_for('courses.detail', slug=course.slug))
+
+    attempt, questions = result_pair
+    return render_template('courses/quiz_take.html', course=course, attempt=attempt, questions=questions)
+
+
+@course_bp.route('/<slug>/quiz/<int:attempt_id>/submit', methods=['POST'])
+@login_required
+def submit_quiz(slug, attempt_id):
+    course = Course.query.filter_by(slug=slug).first_or_404()
+    attempt = CourseQuizAttempt.query.filter_by(id=attempt_id, user_id=current_user.id, course_id=course.id).first_or_404()
+    time_taken = request.form.get('time_taken_seconds', 0, type=int)
+    attempt, newly_submitted = submit_course_quiz(attempt, request.form, time_taken_seconds=time_taken)
+    if newly_submitted:
+        flash(
+            f"Course Quiz submitted! Score: {attempt.score}/{attempt.total_questions} ({attempt.percentage}%).",
+            'success' if attempt.is_passed else 'warning'
+        )
+    return redirect(url_for('courses.quiz_result', slug=course.slug, attempt_id=attempt.id))
+
+
+@course_bp.route('/<slug>/quiz/result/<int:attempt_id>')
+@login_required
+def quiz_result(slug, attempt_id):
+    course = Course.query.filter_by(slug=slug).first_or_404()
+    attempt = CourseQuizAttempt.query.filter_by(id=attempt_id, user_id=current_user.id, course_id=course.id).first_or_404()
+    if attempt.status != 'submitted':
+        return redirect(url_for('courses.take_quiz', slug=course.slug))
+
+    q_ids = attempt.get_question_ids()
+    q_by_id = {q.id: q for q in CourseQuestionBank.query.filter(CourseQuestionBank.id.in_(q_ids)).all()}
+    opt_map = json.loads(attempt.option_map_json) if attempt.option_map_json else {}
+    user_answers = attempt.get_answers()
+
+    review = []
+    for qid in q_ids:
+        q = q_by_id.get(qid)
+        if not q:
+            continue
+        mapping = opt_map.get(str(qid), {'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D'})
+        orig_texts = {'A': q.option_a, 'B': q.option_b, 'C': q.option_c, 'D': q.option_d}
+        disp_options = {k: orig_texts[mapping[k]] for k in ['A', 'B', 'C', 'D']}
+        correct_disp = next((k for k, v in mapping.items() if v == q.correct_option.strip().upper()), 'A')
+        selected = user_answers.get(str(qid), '')
+        review.append({
+            'question_text': q.question_text,
+            'options': disp_options,
+            'selected': selected,
+            'correct_option': correct_disp,
+            'is_correct': selected == correct_disp,
+            'explanation': q.explanation
+        })
+
+    return render_template('courses/quiz_result.html', course=course, attempt=attempt, review=review)
+
+
+# ==============================================================================
+# 35-QUESTION FINAL EXAMINATION WORKFLOW
+# ==============================================================================
+
+@course_bp.route('/<slug>/exam')
+@login_required
+def take_exam(slug):
+    course = Course.query.filter_by(slug=slug).first_or_404()
+    result_pair, err = start_course_exam(current_user.id, course)
+    if err:
+        flash(err, 'warning')
+        return redirect(url_for('courses.detail', slug=course.slug))
+
+    attempt, questions = result_pair
+    return render_template('courses/exam_take.html', course=course, attempt=attempt, questions=questions)
+
+
+@course_bp.route('/<slug>/exam/<int:attempt_id>/submit', methods=['POST'])
+@login_required
+def submit_exam(slug, attempt_id):
+    course = Course.query.filter_by(slug=slug).first_or_404()
+    attempt = CourseExamAttempt.query.filter_by(id=attempt_id, user_id=current_user.id, course_id=course.id).first_or_404()
+    time_taken = request.form.get('time_taken_seconds', 0, type=int)
+    attempt, newly_submitted = submit_course_exam(attempt, request.form, time_taken_seconds=time_taken)
+    if newly_submitted:
+        flash(
+            f"Final Examination evaluated! Score: {attempt.correct_count}/{attempt.total_questions} ({attempt.percentage}%).",
+            'success' if attempt.is_passed else 'warning'
+        )
+    return redirect(url_for('courses.exam_result', slug=course.slug, attempt_id=attempt.id))
+
+
+@course_bp.route('/<slug>/exam/result/<int:attempt_id>')
+@login_required
+def exam_result(slug, attempt_id):
+    course = Course.query.filter_by(slug=slug).first_or_404()
+    attempt = CourseExamAttempt.query.filter_by(id=attempt_id, user_id=current_user.id, course_id=course.id).first_or_404()
+    if attempt.status != 'submitted':
+        return redirect(url_for('courses.take_exam', slug=course.slug))
+
+    q_ids = attempt.get_question_ids()
+    q_by_id = {q.id: q for q in CourseQuestionBank.query.filter(CourseQuestionBank.id.in_(q_ids)).all()}
+    opt_map = json.loads(attempt.option_map_json) if attempt.option_map_json else {}
+    user_answers = attempt.get_answers()
+
+    review = []
+    for qid in q_ids:
+        q = q_by_id.get(qid)
+        if not q:
+            continue
+        mapping = opt_map.get(str(qid), {'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D'})
+        orig_texts = {'A': q.option_a, 'B': q.option_b, 'C': q.option_c, 'D': q.option_d}
+        disp_options = {k: orig_texts[mapping[k]] for k in ['A', 'B', 'C', 'D']}
+        correct_disp = next((k for k, v in mapping.items() if v == q.correct_option.strip().upper()), 'A')
+        selected = user_answers.get(str(qid), '')
+        review.append({
+            'question_text': q.question_text,
+            'difficulty': q.difficulty,
+            'options': disp_options,
+            'selected': selected,
+            'correct_option': correct_disp,
+            'is_correct': selected == correct_disp,
+            'is_unattempted': selected == '',
+            'explanation': q.explanation
+        })
+
+    cert = Certificate.query.filter_by(user_id=current_user.id, course_id=course.id).first()
+    return render_template('courses/exam_result.html', course=course, attempt=attempt, review=review, certificate=cert)
+
+
+@course_bp.route('/spoken-english-lab')
+def spoken_english_lab():
+    course = Course.query.filter_by(slug='professional-communication-skills-spoken-english-masterclass').first()
+    return render_template('courses/spoken_english.html', course=course)

@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Final Examination (35 Questions): {{ course.title }} | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1120px;">
+    <!-- Top Exam Header -->
+    <div class="panel" style="padding: 20px 26px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-top: 4px solid var(--royal-blue);">
+        <div>
+            <span class="badge badge-warning" style="margin-bottom: 6px;">FINAL EXAMINATION &bull; ATTEMPT #{{ attempt.attempt_number }} &bull; {{ questions|length }} NEW QUESTIONS</span>
+            <h1 style="font-size: 21px; font-weight: 800; color: var(--text-primary); margin: 0;">{{ course.title }}</h1>
+            <p style="font-size: 12.5px; color: var(--text-secondary); margin: 4px 0 0;">
+                Candidate: <strong>{{ current_user.name }}</strong> &bull; Passing Criteria: 60% (21/{{ questions|length }})
+            </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <div style="padding: 9px 18px; border-radius: 10px; background: rgba(231,76,60,0.12); border: 1px solid rgba(231,76,60,0.35); font-weight: 800; color: #ff7675; font-family: monospace; font-size: 17px;">
+                <i class="fa-regular fa-clock"></i> <span id="examTimer">{{ attempt.duration_minutes }}:00</span>
+            </div>
+            <button type="button" onclick="confirmFinalSubmit()" class="btn-primary" style="background: #00b894;">
+                <i class="fa-solid fa-check-double"></i> Final Submit
+            </button>
+        </div>
+    </div>
+
+    <form id="courseExamForm" method="POST" action="{{ url_for('courses.submit_exam', slug=course.slug, attempt_id=attempt.id) }}">
+        <input type="hidden" name="time_taken_seconds" id="examTimeTaken" value="0">
+
+        <div style="display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start;">
+            <!-- Left: Question Display -->
+            <div>
+                {% for q in questions %}
+                {% set q_idx = loop.index0 %}
+                <div class="panel exam-q-card" id="examCard_{{ q_idx }}" style="padding: 28px; display: {% if loop.first %}block{% else %}none{% endif %};">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                        <span class="badge badge-info">Question {{ loop.index }} of {{ questions|length }}</span>
+                        <div style="display: flex; gap: 8px;">
+                            <span class="badge" style="background: rgba(0,212,255,0.12); color: var(--fu-blue);">{{ q.module_name or course.category }}</span>
+                            <span class="badge" style="background: rgba(124,58,237,0.15); color: #c084fc;">{{ q.difficulty|title }}</span>
+                        </div>
+                    </div>
+
+                    <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); line-height: 1.55; margin-bottom: 22px;">
+                        {{ q.question_text }}
+                    </h3>
+
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+                        {% for opt_key, opt_val in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+                        <label style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-primary); cursor: pointer;">
+                            <input type="radio" name="q_{{ q.id }}" value="{{ opt_key }}" onchange="onAnswerChange({{ q_idx }})">
+                            <span style="font-size: 14.5px; color: var(--text-primary);"><strong>{{ opt_key }})</strong> {{ opt_val }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="btn-outline" style="font-size: 12.5px;" onclick="clearResponse({{ loop.index0 }})">Clear</button>
+                            <button type="button" class="btn-outline" style="font-size: 12.5px; color: #f39c12; border-color: #f39c12;" onclick="toggleReview({{ loop.index0 }})">
+                                <i class="fa-regular fa-bookmark"></i> Mark for Review
+                            </button>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn-outline" onclick="showExamQuestion({{ loop.index0 - 1 }})" {% if loop.first %}disabled{% endif %}>
+                                <i class="fa-solid fa-arrow-left"></i> Prev
+                            </button>
+                            {% if not loop.last %}
+                            <button type="button" class="btn-primary" onclick="showExamQuestion({{ loop.index0 + 1 }})">
+                                Next <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            {% else %}
+                            <button type="button" class="btn-primary" style="background: #00b894;" onclick="confirmFinalSubmit()">
+                                Submit Exam <i class="fa-solid fa-check"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Right: Palette & Unanswered Summary -->
+            <div class="panel" style="padding: 20px;">
+                <h4 style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px;">
+                    Question Palette ({{ questions|length }})
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px;">
+                    {% for q in questions %}
+                    <button type="button" id="exPal_{{ loop.index0 }}" onclick="showExamQuestion({{ loop.index0 }})" style="height: 34px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; font-weight: 700; cursor: pointer;">
+                        {{ loop.index }}
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <div style="font-size: 12px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border-color); padding-top: 12px; margin-bottom: 16px;">
+                    <div>Answered: <strong id="exAnsweredCount" style="color: #00b894;">0</strong> / {{ questions|length }}</div>
+                    <div>Unanswered: <strong id="exUnansweredCount" style="color: #e74c3c;">{{ questions|length }}</strong></div>
+                    <div>Marked for Review: <strong id="exReviewCount" style="color: #f39c12;">0</strong></div>
+                </div>
+
+                <button type="button" onclick="confirmFinalSubmit()" class="btn-primary" style="width: 100%; justify-content: center; background: #00b894;">
+                    <i class="fa-solid fa-paper-plane"></i> Submit Final Exam
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const totalExamQ = {{ questions|length }};
+const reviewSet = new Set();
+let examElapsed = 0;
+let examRemaining = {{ attempt.duration_minutes }} * 60;
+
+function showExamQuestion(idx) {
+    if (idx < 0 || idx >= totalExamQ) return;
+    document.querySelectorAll('.exam-q-card').forEach(c => c.style.display = 'none');
+    document.getElementById('examCard_' + idx).style.display = 'block';
+}
+
+function refreshPalette() {
+    let answered = 0;
+    for (let i = 0; i < totalExamQ; i++) {
+        const card = document.getElementById('examCard_' + i);
+        const pal = document.getElementById('exPal_' + i);
+        const isAns = !!card.querySelector('input[type="radio"]:checked');
+        if (isAns) answered++;
+
+        if (reviewSet.has(i)) {
+            pal.style.background = '#f39c12';
+            pal.style.color = '#000';
+            pal.style.borderColor = '#f39c12';
+        } else if (isAns) {
+            pal.style.background = '#00b894';
+            pal.style.color = '#fff';
+            pal.style.borderColor = '#00b894';
+        } else {
+            pal.style.background = 'var(--bg-primary)';
+            pal.style.color = 'var(--text-primary)';
+            pal.style.borderColor = 'var(--border-color)';
+        }
+    }
+    document.getElementById('exAnsweredCount').innerText = answered;
+    document.getElementById('exUnansweredCount').innerText = totalExamQ - answered;
+    document.getElementById('exReviewCount').innerText = reviewSet.size;
+}
+
+function onAnswerChange(idx) {
+    refreshPalette();
+}
+
+function clearResponse(idx) {
+    const card = document.getElementById('examCard_' + idx);
+    card.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    refreshPalette();
+}
+
+function toggleReview(idx) {
+    if (reviewSet.has(idx)) reviewSet.delete(idx); else reviewSet.add(idx);
+    refreshPalette();
+}
+
+function confirmFinalSubmit() {
+    const unans = [];
+    for (let i = 0; i < totalExamQ; i++) {
+        const card = document.getElementById('examCard_' + i);
+        if (!card.querySelector('input[type="radio"]:checked')) unans.push(i + 1);
+    }
+    if (unans.length > 0) {
+        const ok = confirm(`You still have ${unans.length} unanswered question(s): [${unans.slice(0, 10).join(', ')}${unans.length > 10 ? '...' : ''}]. Are you sure you want to submit?`);
+        if (!ok) return;
+    }
+    document.getElementById('courseExamForm').submit();
+}
+
+const examTimerInt = setInterval(() => {
+    examElapsed++;
+    examRemaining--;
+    document.getElementById('examTimeTaken').value = examElapsed;
+    const m = Math.floor(Math.max(0, examRemaining) / 60);
+    const s = Math.max(0, examRemaining) % 60;
+    document.getElementById('examTimer').innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (examRemaining <= 0) {
+        clearInterval(examTimerInt);
+        document.getElementById('courseExamForm').submit();
+    }
+}, 1000);
+</script>
+{% endblock %}

@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+
+{% block title %}Class {{ subject.class_level }} {{ subject.name }} | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1240px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+        <a href="{{ url_for('school.index', class_level=subject.class_level, stream=subject.stream) }}" class="btn-outline" style="font-size: 13px; padding: 8px 16px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Class {{ subject.class_level }} {{ subject.stream }}
+        </a>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            {% if subject.official_syllabus_url %}
+            <a href="{{ subject.official_syllabus_url }}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="font-size: 12px; padding: 7px 14px;">
+                <i class="fa-solid fa-file-lines"></i> Official CBSE Syllabus
+            </a>
+            {% endif %}
+            {% if subject.textbook_url %}
+            <a href="{{ subject.textbook_url }}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="font-size: 12px; padding: 7px 14px;">
+                <i class="fa-solid fa-book"></i> Official NCERT Textbook
+            </a>
+            {% endif %}
+            {% if subject.pyq_url %}
+            <a href="{{ subject.pyq_url }}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="font-size: 12px; padding: 7px 14px;">
+                <i class="fa-solid fa-file-pdf"></i> Official Previous Year Papers
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Subject Header -->
+    <div class="panel" style="padding: 24px 28px; margin-bottom: 24px;">
+        <div style="display: flex; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+            <span class="badge badge-info">Class {{ subject.class_level }}</span>
+            <span class="badge badge-success">{{ subject.stream }}</span>
+            <span class="badge badge-warning">{{ subject.medium_support }}</span>
+        </div>
+        <h1 style="font-size: 26px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">{{ subject.name }}</h1>
+        <p style="color: var(--text-secondary); font-size: 14px; margin: 0;">{{ subject.syllabus_overview }}</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start;">
+        <!-- Left: Chapter Playlist -->
+        <div class="panel" style="padding: 18px;">
+            <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px;">
+                <i class="fa-solid fa-list-ol" style="color: var(--royal-blue);"></i> Chapters ({{ chapters|length }})
+            </h3>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                {% for ch in chapters %}
+                <a href="{{ url_for('school.subject_detail', slug=subject.slug, chapter_id=ch.id, lang=lang) }}"
+                   style="text-decoration: none; padding: 10px 12px; border-radius: 8px; border: 1px solid {% if active_chapter and active_chapter.id == ch.id %}var(--royal-blue){% else %}var(--border-color){% endif %}; background: {% if active_chapter and active_chapter.id == ch.id %}rgba(33,140,255,0.14){% else %}var(--bg-primary){% endif %}; color: var(--text-primary); font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                    <span><strong>Ch {{ ch.chapter_number }}:</strong> {{ ch.title }}</span>
+                    {% if ch.id in completed_ch_ids %}
+                    <i class="fa-solid fa-circle-check" style="color: #00b894;"></i>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Right: Active Chapter Video + Notes + Exercises + Quiz -->
+        <div>
+            {% if active_chapter %}
+            {% set active_vid = active_chapter.video_hi_id if lang == 'hi' and active_chapter.video_hi_id else active_chapter.video_en_id %}
+            {% set active_vid_title = active_chapter.video_hi_title if lang == 'hi' and active_chapter.video_hi_id else active_chapter.video_en_title %}
+            {% set active_vid_ch = active_chapter.video_hi_channel if lang == 'hi' and active_chapter.video_hi_id else active_chapter.video_en_channel %}
+
+            <!-- Video Lecture Card -->
+            <div class="panel" style="padding: 22px; margin-bottom: 22px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <span class="badge badge-info">CHAPTER {{ active_chapter.chapter_number }} LECTURE</span>
+                        <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin: 6px 0 2px;">{{ active_chapter.title }}</h2>
+                        {% if active_chapter.title_hi %}
+                        <div style="font-size: 13px; color: var(--text-secondary);">{{ active_chapter.title_hi }}</div>
+                        {% endif %}
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ url_for('school.subject_detail', slug=subject.slug, chapter_id=active_chapter.id, lang='en') }}" class="{{ 'btn-primary' if lang == 'en' else 'btn-outline' }}" style="padding: 6px 12px; font-size: 12px;">English</a>
+                        <a href="{{ url_for('school.subject_detail', slug=subject.slug, chapter_id=active_chapter.id, lang='hi') }}" class="{{ 'btn-primary' if lang == 'hi' else 'btn-outline' }}" style="padding: 6px 12px; font-size: 12px;">Hindi</a>
+                    </div>
+                </div>
+
+                {% if active_vid %}
+                <div id="videoContainer" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #050816; margin-bottom: 12px;">
+                    <iframe id="schoolVideoIframe"
+                            src="https://www.youtube.com/embed/{{ active_vid }}?enablejsapi=1&rel=0&modestbranding=1&start={{ (video_progress.last_position_sec|int) if video_progress else 0 }}"
+                            title="{{ active_vid_title }}"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;">
+                    </iframe>
+                </div>
+                <div id="videoErrorBox" style="display: none; padding: 28px; text-align: center; background: var(--bg-primary); border-radius: 12px; border: 1px dashed #e74c3c; margin-bottom: 12px;">
+                    <i class="fa-solid fa-triangle-exclamation" style="font-size: 28px; color: #e74c3c; margin-bottom: 8px;"></i>
+                    <p style="color: var(--text-primary); font-weight: 600; margin-bottom: 6px;">This video could not be loaded in the embedded player.</p>
+                    <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">You can watch it directly on YouTube or study from the official NCERT/DIKSHA resources.</p>
+                    <a href="https://www.youtube.com/watch?v={{ active_vid }}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size: 12.5px; padding: 7px 14px;">
+                        <i class="fa-brands fa-youtube"></i> Watch on YouTube
+                    </a>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--text-secondary); flex-wrap: wrap; gap: 10px;">
+                    <span><i class="fa-brands fa-youtube" style="color: #ef4444;"></i> {{ active_vid_title }} ({{ active_vid_ch }})</span>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" class="btn-outline" style="padding: 4px 10px; font-size: 11.5px;" onclick="togglePlayPause()"><i class="fa-solid fa-play"></i> / <i class="fa-solid fa-pause"></i></button>
+                        <button type="button" class="btn-outline" style="padding: 4px 10px; font-size: 11.5px;" onclick="openFullscreen()"><i class="fa-solid fa-expand"></i> Fullscreen</button>
+                        <span id="vidProgressLabel">Watched: {{ video_progress.progress_pct|round(0)|int if video_progress else 0 }}%</span>
+                        {% if current_user.is_authenticated %}
+                        <button type="button" class="btn-primary" style="padding: 6px 14px; font-size: 12px; background: #00b894;" onclick="markChapterDone({{ active_chapter.id }})">
+                            <i class="fa-solid fa-check"></i> Mark Chapter Complete
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div style="padding: 36px; text-align: center; background: var(--bg-primary); border-radius: 12px; border: 1px dashed var(--border-color);">
+                    <i class="fa-solid fa-video-slash" style="font-size: 32px; color: var(--text-muted); margin-bottom: 10px;"></i>
+                    <p style="color: var(--text-secondary); margin: 0;">Video lecture currently unavailable for this selection. Refer to the official NCERT/DIKSHA resources and chapter notes below.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Chapter Explanation, Notes, Solved Examples, Important Q&A, Exercises, Revision -->
+            {% for sec_title, sec_body in [
+                ('Chapter Explanation', active_chapter.explanation),
+                ('Detailed Study Notes', active_chapter.notes),
+                ('Solved Examples', active_chapter.solved_examples),
+                ('Important Questions & Answers', active_chapter.important_qa),
+                ('Practice Exercises', active_chapter.practice_exercises),
+                ('Quick Revision Notes', active_chapter.revision_notes)
+            ] %}
+            <div class="panel" style="padding: 22px; margin-bottom: 16px;">
+                <h3 style="font-size: 16.5px; font-weight: 700; color: var(--royal-blue); margin-bottom: 10px;">{{ sec_title }}</h3>
+                <div style="color: var(--text-primary); font-size: 14px; line-height: 1.75; white-space: pre-wrap;">{{ sec_body }}</div>
+            </div>
+            {% endfor %}
+
+            <!-- Chapter-Wise MCQ Test -->
+            {% if mcqs %}
+            <div class="panel" style="padding: 24px;">
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px;">
+                    <i class="fa-solid fa-circle-question" style="color: #00b894;"></i> Chapter {{ active_chapter.chapter_number }} Practice Test ({{ mcqs|length }} MCQs)
+                </h3>
+                <div id="chapterMcqList" style="display: flex; flex-direction: column; gap: 16px;">
+                    {% for q in mcqs %}
+                    {% set q_idx = loop.index0 %}
+                    <div style="padding: 14px; border-radius: 10px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                        <div style="font-weight: 600; margin-bottom: 10px;">Q{{ loop.index }}. {{ q.question }}</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13.5px;">
+                            {% for k, txt in [('A', q.a), ('B', q.b), ('C', q.c), ('D', q.d)] %}
+                            <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
+                                <input type="radio" name="ch_q_{{ q_idx }}" value="{{ k }}">
+                                <span><strong>{{ k }})</strong> {{ txt }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div id="ch_exp_{{ q_idx }}" style="display: none; margin-top: 8px; font-size: 12.5px; color: #00b894;"></div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div style="margin-top: 16px; display: flex; align-items: center; gap: 14px;">
+                    {% if current_user.is_authenticated %}
+                    <button type="button" class="btn-primary" onclick="submitChapterQuiz({{ active_chapter.id }}, {{ mcqs|length }})">
+                        Submit Chapter Test
+                    </button>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn-primary">Sign In to Save Test Score</a>
+                    {% endif %}
+                    <span id="chapterQuizScore" style="font-weight: 700; font-size: 14px;"></span>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const activeVideoId = "{{ active_vid or '' }}";
+const activeChapterId = {{ active_chapter.id if active_chapter else 'null' }};
+const resumeSeconds = {{ video_progress.last_position_sec if video_progress else 0 }};
+const activeLang = "{{ lang }}";
+let ytPlayer = null;
+let progressTimer = null;
+
+if (activeVideoId) {
+    const tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+}
+
+function onYouTubeIframeAPIReady() {
+    if (!activeVideoId) return;
+    ytPlayer = new YT.Player('schoolVideoIframe', {
+        events: {
+            'onStateChange': function(e) {
+                if (e.data === YT.PlayerState.PLAYING) {
+                    if (!progressTimer) {
+                        progressTimer = setInterval(syncVideoProgress, 5000);
+                    }
+                } else {
+                    syncVideoProgress();
+                }
+            },
+            'onError': function() {
+                const vc = document.getElementById('videoContainer');
+                const eb = document.getElementById('videoErrorBox');
+                if (vc) vc.style.display = 'none';
+                if (eb) eb.style.display = 'block';
+            }
+        }
+    });
+}
+
+function togglePlayPause() {
+    if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
+    if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+        ytPlayer.pauseVideo();
+    } else {
+        ytPlayer.playVideo();
+    }
+}
+
+function openFullscreen() {
+    const iframe = document.getElementById('schoolVideoIframe');
+    if (iframe && iframe.requestFullscreen) {
+        iframe.requestFullscreen();
+    }
+}
+
+function syncVideoProgress() {
+    if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function' || !activeChapterId) return;
+    const pos = ytPlayer.getCurrentTime() || 0;
+    const dur = ytPlayer.getDuration() || 0;
+    fetch('/school/api/video-progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapter_id: activeChapterId, position: pos, duration: dur, lang: activeLang })
+    })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+        if (d && d.success) {
+            const lbl = document.getElementById('vidProgressLabel');
+            if (lbl) lbl.innerText = `Watched: ${Math.round(d.progress_pct)}%`;
+        }
+    }).catch(() => {});
+}
+
+function markChapterDone(chId) {
+    fetch('/school/api/chapter-complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapter_id: chId })
+    }).then(r => r.json()).then(d => {
+        if (d.success) window.location.reload();
+    });
+}
+
+function submitChapterQuiz(chId, total) {
+    const answers = {};
+    for (let i = 0; i < total; i++) {
+        const sel = document.querySelector(`input[name="ch_q_${i}"]:checked`);
+        if (sel) answers[String(i)] = sel.value;
+    }
+    fetch('/school/api/chapter-quiz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapter_id: chId, answers: answers })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) {
+            document.getElementById('chapterQuizScore').innerText = `Score: ${d.score}/${d.total} (${d.percentage}%)`;
+            d.results.forEach(item => {
+                const el = document.getElementById(`ch_exp_${item.index}`);
+                if (el) {
+                    el.style.display = 'block';
+                    el.style.color = item.is_correct ? '#00b894' : '#e74c3c';
+                    el.innerText = `${item.is_correct ? '✓ Correct' : '✗ Incorrect (Answer: ' + item.correct + ')'} — ${item.explanation}`;
+                }
+            });
+        }
+    });
+}
+</script>
+{% endblock %}

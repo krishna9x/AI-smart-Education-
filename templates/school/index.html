@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Class 11 & 12 School Education | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <p class="section-tag" style="justify-content: center;"><i class="fa-solid fa-school"></i> NCERT &bull; CBSE &bull; STATE BOARDS</p>
+        <h1 class="welcome-title" style="font-size: 32px; margin-bottom: 8px;">Class 11th &amp; 12th Complete School Portal</h1>
+        <p class="welcome-subtitle" style="max-width: 680px; margin: 0 auto;">
+            Select your Class, Board, Stream (Science, Commerce, Arts/Humanities), and Medium of Instruction to access full syllabi, chapter-wise notes, solved examples, chapter tests, and bilingual video lectures.
+        </p>
+    </div>
+
+    <!-- Interactive Selector Form -->
+    <div class="panel" style="padding: 22px 26px; margin-bottom: 28px;">
+        <form method="GET" action="{{ url_for('school.index') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; align-items: end;">
+            <div>
+                <label class="form-label" style="font-size: 12.5px;">Class</label>
+                <select name="class_level" class="form-control" onchange="this.form.submit()">
+                    <option value="11" {% if class_level == '11' %}selected{% endif %}>Class 11th</option>
+                    <option value="12" {% if class_level == '12' %}selected{% endif %}>Class 12th</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label" style="font-size: 12.5px;">Education Board</label>
+                <select name="board" class="form-control" onchange="this.form.submit()">
+                    {% for b in boards %}
+                    <option value="{{ b }}" {% if board == b %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label" style="font-size: 12.5px;">Stream</label>
+                <select name="stream" class="form-control" onchange="this.form.submit()">
+                    <option value="Science" {% if stream == 'Science' %}selected{% endif %}>Science</option>
+                    <option value="Commerce" {% if stream == 'Commerce' %}selected{% endif %}>Commerce</option>
+                    <option value="Arts" {% if stream == 'Arts' %}selected{% endif %}>Arts / Humanities</option>
+                    <option value="all" {% if stream == 'all' %}selected{% endif %}>All Streams</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label" style="font-size: 12.5px;">Medium</label>
+                <select name="medium" class="form-control" onchange="this.form.submit()">
+                    <option value="English" {% if medium == 'English' %}selected{% endif %}>English Medium</option>
+                    <option value="Hindi" {% if medium == 'Hindi' %}selected{% endif %}>Hindi Medium</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-primary" style="justify-content: center; height: 42px;">
+                <i class="fa-solid fa-filter"></i> Apply
+            </button>
+        </form>
+    </div>
+
+    <!-- Subjects Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+        {% for s in subjects %}
+        <div class="panel" style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span class="badge badge-info">Class {{ s.class_level }} &bull; {{ s.stream }}</span>
+                    <span style="font-size: 12px; color: var(--text-muted);">{{ s.chapters.count() }} Chapters</span>
+                </div>
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">{{ s.name }}</h3>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 14px;">{{ s.syllabus_overview[:130] }}...</p>
+            </div>
+            <div style="display: flex; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                <a href="{{ url_for('school.subject_detail', slug=s.slug, lang='hi' if medium == 'Hindi' else 'en') }}" class="btn-primary" style="flex: 1; justify-content: center; font-size: 13px;">
+                    Open Chapters &amp; Videos <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

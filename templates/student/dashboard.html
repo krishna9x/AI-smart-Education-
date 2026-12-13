@@ -2,24 +2,137 @@
 
 {% block title %}Student Dashboard | Smart Education LMS{% endblock %}
 
+{% block extra_css %}
+<style>
+/* ── Futuristic Dashboard Background ── */
+.dashboard-container { position: relative; z-index: 1; }
+
+/* Grid background for dashboard */
+.main-content > main::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+    background-size: 56px 56px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Welcome banner futuristic upgrade */
+.fu-welcome-banner {
+    background: linear-gradient(135deg,
+        rgba(0,212,255,0.08) 0%,
+        rgba(124,58,237,0.1) 50%,
+        rgba(0,130,200,0.06) 100%);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+}
+.fu-welcome-banner::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Quick action chips */
+.quick-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+.qa-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 20px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--fu-blue, #00d4ff);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s;
+    cursor: pointer;
+}
+.qa-chip:hover {
+    background: rgba(0,212,255,0.16);
+    box-shadow: 0 0 14px rgba(0,212,255,0.2);
+    transform: translateY(-2px);
+}
+
+/* Stat card glow on hover */
+.stat-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, transparent 60%, rgba(0,212,255,0.04));
+    pointer-events: none;
+}
+.stat-card { position: relative; }
+
+/* Panel futuristic */
+.panel {
+    border-radius: 14px !important;
+    padding: 22px 20px !important;
+}
+
+/* Progress bar glow */
+progress, [class*="progress"] {
+    border-radius: 20px;
+    overflow: hidden;
+}
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="dashboard-container">
-    <!-- Header with Personalized Greeting & Streak -->
-    <div class="dashboard-header">
+    <!-- Futuristic Welcome Banner -->
+    <div class="fu-welcome-banner">
         <div>
-            <h1 class="welcome-title">{{ greeting }}, {{ current_user.name }}! 🎓</h1>
+            <h1 class="welcome-title" style="margin-bottom: 4px;">{{ greeting }}, {{ current_user.name }}! 🎓</h1>
             <p class="welcome-subtitle">
                 Department of {{ current_user.department }} &bull; Roll No: <strong>{{ current_user.enrollment_number or 'CS-2026' }}</strong>
             </p>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
             <div class="streak-badge">
-                <i class="fa-solid fa-fire"></i> {{ current_user.streak_days or 1 }} Days Learning Streak!
+                <i class="fa-solid fa-fire"></i> {{ current_user.streak_days or 1 }} Days Streak!
             </div>
             <a href="{{ url_for('ai.chat_view') }}" class="btn-primary" style="padding: 9px 18px; font-size: 13px;">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> Ask AI Assistant
             </a>
+            <a href="{{ url_for('auth.logout') }}" onclick="return confirmLogout(event, this.href);" class="btn-outline" style="padding: 9px 14px; font-size: 13px; color: #ff7675; border-color: rgba(255,118,117,0.4);">
+                <i class="fa-solid fa-power-off"></i> Logout
+            </a>
         </div>
+    </div>
+
+    <!-- Quick Action Chips -->
+    <div class="quick-actions">
+        <a href="{{ url_for('courses.index') }}" class="qa-chip"><i class="fa-solid fa-book-open"></i> Browse Courses</a>
+        <a href="{{ url_for('bpt.index') }}" class="qa-chip" style="border-color: rgba(0,255,163,0.35); color: #00ffa3;"><i class="fa-solid fa-heart-pulse"></i> BPT Portal</a>
+        <a href="{{ url_for('bpt.dashboard') }}" class="qa-chip" style="border-color: rgba(0,255,163,0.35); color: #00ffa3;"><i class="fa-solid fa-user-doctor"></i> BPT Dashboard</a>
+        <a href="{{ url_for('ai.chat_view') }}" class="qa-chip"><i class="fa-solid fa-robot"></i> AI Tutor</a>
+        <a href="{{ url_for('ai.doc_chat_view') }}" class="qa-chip"><i class="fa-solid fa-file-pdf"></i> PDF Assistant</a>
+        <a href="{{ url_for('exams.index') }}" class="qa-chip"><i class="fa-solid fa-circle-play"></i> Take Exam</a>
+        <a href="{{ url_for('library.index') }}" class="qa-chip"><i class="fa-solid fa-file-lines"></i> Library</a>
+        <a href="{{ url_for('student.certificates') }}" class="qa-chip"><i class="fa-solid fa-certificate"></i> Certificates</a>
     </div>
 
     <!-- Attendance Warning Banner if under 75% -->
@@ -40,7 +153,7 @@
                 <i class="fa-solid fa-book-open"></i>
             </div>
             <div class="stat-details">
-                <h3>{{ enrollments|length }}</h3>
+                <h3>{{ enrollments|length }} <span style="font-size: 13px; color: #00b894;">({{ completed_courses_count }} Done)</span></h3>
                 <p>Enrolled Courses</p>
             </div>
         </div>
@@ -50,8 +163,8 @@
                 <i class="fa-solid fa-circle-check"></i>
             </div>
             <div class="stat-details">
-                <h3>{{ completed_lessons_count }}</h3>
-                <p>Completed Lessons</p>
+                <h3>{{ completed_lessons_count }} <span style="font-size: 13px; color: #f39c12;">({{ pending_lessons_count }} Pending)</span></h3>
+                <p>Lessons Progress</p>
             </div>
         </div>
 
@@ -80,7 +193,7 @@
                 <i class="fa-solid fa-award"></i>
             </div>
             <div class="stat-details">
-                <h3>{{ certificates_count }}</h3>
+                <h3>{{ certificates_count }} <span style="font-size: 13px; color: var(--fu-blue);">({{ downloaded_certificates_count }} PDF)</span></h3>
                 <p>Certificates Earned</p>
             </div>
         </div>
@@ -144,6 +257,117 @@
                 </div>
                 <div class="panel-body">
                     <canvas id="performanceChart" height="110"></canvas>
+                </div>
+            </div>
+
+            <!-- Class 11-12 School Progress & Email Notification History -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">
+                        <i class="fa-solid fa-school" style="color: var(--fu-blue);"></i> Class 11–12 &amp; Account Activity
+                    </span>
+                    <a href="{{ url_for('school.index') }}" style="font-size: 12.5px; color: var(--royal-blue); font-weight: 600;">Open School Portal</a>
+                </div>
+                <div class="panel-body">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; font-size: 13px;">
+                        <div style="padding: 10px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                            <div style="color: var(--text-muted); font-size: 11px;">Class / Stream</div>
+                            <strong>{{ current_user.selected_class or 'Not Set' }} &bull; {{ current_user.selected_stream or 'General' }} ({{ current_user.selected_board or 'CBSE' }})</strong>
+                        </div>
+                        <div style="padding: 10px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                            <div style="color: var(--text-muted); font-size: 11px;">School Chapters / Videos</div>
+                            <strong>{{ school_chapters_done }} Done &bull; {{ school_videos_watched }} Videos</strong>
+                        </div>
+                        <div style="padding: 10px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                            <div style="color: var(--text-muted); font-size: 11px;">AI Chats</div>
+                            <strong>{{ ai_conversations_count }} Conversations</strong>
+                        </div>
+                    </div>
+
+                    {% if email_logs %}
+                    <h4 style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">Recent Email Notification Logs</h4>
+                    <div style="display: flex; flex-direction: column; gap: 6px;">
+                        {% for el in email_logs %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 7px 10px; border-radius: 6px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                            <span>{{ el.subject }}</span>
+                            <span class="badge {% if el.status == 'sent' %}badge-success{% elif el.status == 'not_configured' %}badge-warning{% else %}badge-danger{% endif %}">{{ el.status }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Course Quiz Attempts & 35-Q Final Exam Results -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">
+                        <i class="fa-solid fa-square-poll-vertical" style="color: #00b894;"></i> Course Quizzes (20Q) &amp; Final Exams (35Q)
+                    </span>
+                </div>
+                <div class="panel-body">
+                    <h4 style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 10px;">Recent Course Quiz Attempts</h4>
+                    {% if quiz_attempts %}
+                        <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px;">
+                        {% for qa in quiz_attempts %}
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); font-size: 13px;">
+                                <div>
+                                    <strong>{{ qa.course.title[:38] }}</strong>
+                                    <div style="font-size: 11.5px; color: var(--text-muted);">{{ qa.submitted_at.strftime('%d %b %Y') if qa.submitted_at else '' }}</div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span class="badge {% if qa.is_passed %}badge-success{% else %}badge-danger{% endif %}">{{ qa.score }}/{{ qa.total_questions }} ({{ qa.percentage }}%)</span>
+                                    <a href="{{ url_for('courses.quiz_result', slug=qa.course.slug, attempt_id=qa.id) }}" style="font-size: 12px; color: var(--royal-blue);">Review</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Complete 100% of a course's lessons to unlock its 20-question Quiz.</p>
+                    {% endif %}
+
+                    <h4 style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 10px;">Recent 35-Question Final Exam Results</h4>
+                    {% if course_exam_attempts %}
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                        {% for ea in course_exam_attempts %}
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); font-size: 13px;">
+                                <div>
+                                    <strong>{{ ea.course.title[:38] }} (Attempt #{{ ea.attempt_number }})</strong>
+                                    <div style="font-size: 11.5px; color: var(--text-muted);">{{ ea.submitted_at.strftime('%d %b %Y') if ea.submitted_at else '' }}</div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span class="badge {% if ea.is_passed %}badge-success{% else %}badge-danger{% endif %}">{{ ea.correct_count }}/35 ({{ ea.percentage }}%)</span>
+                                    <a href="{{ url_for('courses.exam_result', slug=ea.course.slug, attempt_id=ea.id) }}" style="font-size: 12px; color: var(--royal-blue);">Scorecard</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="font-size: 13px; color: var(--text-muted);">Pass a Course Quiz to unlock the 35-question Final Examination.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Learning Activity -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">
+                        <i class="fa-solid fa-clock-rotate-left" style="color: var(--royal-blue);"></i> Recent Learning Activity
+                    </span>
+                </div>
+                <div class="panel-body">
+                    {% if recent_activity %}
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                        {% for act in recent_activity %}
+                            <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border-color);">
+                                <span><i class="fa-solid fa-circle-check" style="color: #00b894; margin-right: 6px;"></i> Completed Lesson #{{ act.lesson_id }}</span>
+                                <span style="font-size: 11.5px; color: var(--text-muted);">{{ act.completed_at.strftime('%d %b, %H:%M') if act.completed_at else '' }}</span>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="font-size: 13px; color: var(--text-muted);">Start watching course lessons to track your learning timeline.</p>
+                    {% endif %}
                 </div>
             </div>
 
@@ -292,13 +516,17 @@
                         {
                             label: 'Attendance %',
                             data: [85, 92, 72, 88, 95],
-                            backgroundColor: 'rgba(33, 140, 255, 0.7)',
+                            backgroundColor: 'rgba(0, 212, 255, 0.75)',
+                            borderColor: '#00d4ff',
+                            borderWidth: 1,
                             borderRadius: 6
                         },
                         {
                             label: 'Course Progress %',
                             data: [50, 100, 25, 60, 40],
-                            backgroundColor: 'rgba(0, 184, 148, 0.7)',
+                            backgroundColor: 'rgba(124, 58, 237, 0.75)',
+                            borderColor: '#7c3aed',
+                            borderWidth: 1,
                             borderRadius: 6
                         }
                     ]
@@ -306,10 +534,22 @@
                 options: {
                     responsive: true,
                     plugins: {
-                        legend: { position: 'top' }
+                        legend: {
+                            position: 'top',
+                            labels: { color: '#94a3b8', font: { family: 'Inter', size: 12 } }
+                        }
                     },
                     scales: {
-                        y: { beginAtZero: true, max: 100 }
+                        x: {
+                            ticks: { color: '#64748b', font: { family: 'Inter' } },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { color: '#64748b', font: { family: 'Inter' } },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        }
                     }
                 }
             });

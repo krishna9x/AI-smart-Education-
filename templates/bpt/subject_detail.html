@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% block title %}{{ subject.code }}: {{ subject.title }} | BPT LMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1420px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+        <div style="display: flex; gap: 12px; align-items: center; font-size: 13.5px;">
+            <a href="{{ url_for('bpt.index') }}" style="color: #00d4ff;"><i class="fa-solid fa-arrow-left"></i> BPT Portal</a>
+            <span style="color: #64748b;">/</span>
+            <a href="{{ url_for('bpt.semester_view', sem_num=subject.semester.semester_number) }}" style="color: #00ffa3;">{{ subject.semester.title }}</a>
+        </div>
+        <a href="{{ url_for('bpt.dashboard') }}" class="btn-outline" style="font-size: 12.5px; padding: 7px 14px;">
+            <i class="fa-solid fa-gauge-high"></i> My BPT Dashboard
+        </a>
+    </div>
+
+    <!-- Subject Hero -->
+    <div class="panel" style="padding: 26px 28px; margin-bottom: 24px; border: 1px solid rgba(0,212,255,0.22);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px;">
+            <div style="flex: 1; min-width: 280px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                    <span class="badge badge-info">{{ subject.code }}</span>
+                    <span class="badge" style="background: rgba(0,255,163,0.14); color: #00ffa3;">{{ subject.semester.title }}</span>
+                    <span class="badge" style="background: rgba(124,58,237,0.18); color: #c4b5fd;">{{ subject.category }}</span>
+                </div>
+                <h1 class="welcome-title" style="margin: 0 0 10px;">{{ subject.title }}</h1>
+                <p style="color: #cbd5e1; font-size: 14.5px; line-height: 1.7; margin-bottom: 12px;">{{ subject.introduction }}</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 12.5px; color: #94a3b8;">
+                    <span><i class="fa-solid fa-clock" style="color: #00d4ff;"></i> Theory: {{ subject.theory_hours }}h &bull; Practical: {{ subject.practical_hours }}h</span>
+                    <span><i class="fa-solid fa-graduation-cap" style="color: #00ffa3;"></i> Credits: {{ subject.credits }}</span>
+                    <span><i class="fa-solid fa-book-open" style="color: #a78bfa;"></i> {{ units|length }} Units &bull; {{ subject.total_lessons() }} Lessons</span>
+                </div>
+                <p style="font-size: 11.5px; color: #fcd34d; margin: 10px 0 0;">
+                    <i class="fa-solid fa-building-columns"></i> Curriculum alignment tags: {{ subject.university_curriculum_tags }} (exact paper distribution varies by university ordinance).
+                </p>
+            </div>
+
+            <div style="min-width: 240px; display: flex; flex-direction: column; gap: 10px;">
+                {% if first_lesson %}
+                <a href="{{ url_for('bpt.learn_lesson', slug=subject.slug, lesson_id=first_lesson.id) }}" class="btn-primary" style="text-align: center; padding: 12px 20px; font-size: 14px;">
+                    <i class="fa-solid fa-circle-play"></i> {% if enrollment %}Continue Learning{% else %}Start Subject & Watch Lectures{% endif %}
+                </a>
+                {% endif %}
+                {% if enrollment %}
+                <div style="background: rgba(0,255,163,0.08); border: 1px solid rgba(0,255,163,0.25); padding: 12px; border-radius: 10px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px;">
+                        <span>Your Progress</span>
+                        <strong style="color: #00ffa3;">{{ enrollment.progress_percent }}%</strong>
+                    </div>
+                    <div class="progress-bar-container" style="height: 7px;">
+                        <div class="progress-bar-fill" style="width: {{ enrollment.progress_percent }}%;"></div>
+                    </div>
+                </div>
+                {% elif current_user.is_authenticated %}
+                <button type="button" onclick="enrollBptSubject({{ subject.id }})" id="enrollBtn" class="btn-outline" style="padding: 10px 16px; font-size: 13px;">
+                    <i class="fa-solid fa-plus"></i> Enroll in Subject
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid" style="grid-template-columns: 1.5fr 1fr; gap: 22px; align-items: start;">
+        <!-- Left: Detailed Syllabus & Units/Lessons -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-list-ol" style="color: #00d4ff;"></i> Detailed Units & Topic-Wise Lessons</span>
+                </div>
+                <div class="panel-body">
+                    {% for unit in units %}
+                    <div style="margin-bottom: 20px; padding: 16px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <h3 style="font-size: 15.5px; font-weight: 700; color: #00d4ff; margin: 0;">
+                                Unit {{ unit.unit_number }}: {{ unit.title }}
+                            </h3>
+                            <span class="badge badge-info" style="font-size: 10.5px;">{{ unit.lessons.count() }} Lessons</span>
+                        </div>
+                        <p style="font-size: 12.5px; color: #94a3b8; margin: 0 0 12px;">{{ unit.overview }}</p>
+
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            {% for les in unit.lessons %}
+                            <a href="{{ url_for('bpt.learn_lesson', slug=subject.slug, lesson_id=les.id) }}"
+                               style="display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-radius: 10px; background: rgba(10,18,45,0.7); border: 1px solid rgba(0,212,255,0.16); text-decoration: none; color: inherit; transition: 0.2s;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <i class="fa-solid {% if les.id in completed_ids %}fa-circle-check{% else %}fa-circle-play{% endif %}"
+                                       style="color: {% if les.id in completed_ids %}#00ffa3{% else %}#00d4ff{% endif %}; font-size: 15px;"></i>
+                                    <div>
+                                        <div style="font-size: 13.5px; font-weight: 600;">{{ les.title }}</div>
+                                        <div style="font-size: 11px; color: #94a3b8;">
+                                            {{ les.duration_mins }} mins &bull; {{ les.videos.filter_by(is_available=True).count() }} EN/HI Videos &bull; {{ les.quizzes.count() }} MCQs
+                                            {% if les.is_practical %} &bull; <span style="color: #00ffa3;">Practical Focus</span>{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <span style="font-size: 12px; color: #00d4ff; font-weight: 600;">Study &rarr;</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Subject Video Playlist (English & Hindi) -->
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div class="panel">
+                <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <span class="panel-title"><i class="fa-solid fa-film" style="color: #00ffa3;"></i> Subject Video Playlist</span>
+                    <div style="display: flex; gap: 5px;">
+                        <a href="{{ url_for('bpt.subject_detail', slug=subject.slug, lang='all') }}" class="badge {% if lang_filter == 'all' %}badge-success{% else %}badge-info{% endif %}" style="text-decoration: none;">All</a>
+                        <a href="{{ url_for('bpt.subject_detail', slug=subject.slug, lang='en') }}" class="badge {% if lang_filter == 'en' %}badge-success{% else %}badge-info{% endif %}" style="text-decoration: none;">English</a>
+                        <a href="{{ url_for('bpt.subject_detail', slug=subject.slug, lang='hi') }}" class="badge {% if lang_filter == 'hi' %}badge-success{% else %}badge-info{% endif %}" style="text-decoration: none;">हिन्दी</a>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <!-- Inline Embed Theater -->
+                    {% if playlist_videos %}
+                    <div style="position: relative; padding-top: 56.25%; border-radius: 10px; overflow: hidden; margin-bottom: 14px; background: #040817; border: 1px solid rgba(0,212,255,0.2);">
+                        <iframe id="subjectPlaylistPlayer"
+                                src="{{ playlist_videos[0].embed_url }}"
+                                title="{{ playlist_videos[0].title }}"
+                                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"></iframe>
+                    </div>
+                    <div id="subjectPlayerCaption" style="font-size: 13px; font-weight: 700; margin-bottom: 12px; color: #e2e8f0;">
+                        {{ playlist_videos[0].title }}
+                        <span style="display: block; font-size: 11px; color: #94a3b8; font-weight: 400;">{{ playlist_videos[0].channel_name }}</span>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto;">
+                        {% for pv in playlist_videos %}
+                        <div onclick="playSubjectVid('{{ pv.embed_url|safe }}', '{{ pv.title|replace('\'', '\\\'') }}', '{{ pv.channel_name|replace('\'', '\\\'') }}')"
+                             style="cursor: pointer; display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                            <img src="{{ pv.thumbnail_url }}" alt="{{ pv.title }}" style="width: 78px; height: 48px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
+                            <div style="min-width: 0; flex: 1;">
+                                <span class="badge" style="font-size: 9.5px; padding: 1px 6px; background: rgba(0,212,255,0.16); color: #00d4ff;">
+                                    {{ 'हिन्दी' if pv.language == 'hi' else 'English' }}
+                                </span>
+                                <div style="font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ pv.title }}</div>
+                                <div style="font-size: 11px; color: #94a3b8;">{{ pv.channel_name }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p style="color: #94a3b8; font-size: 13px;">No verified videos matched this language filter.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function playSubjectVid(embedUrl, title, channel) {
+    const iframe = document.getElementById('subjectPlaylistPlayer');
+    const cap = document.getElementById('subjectPlayerCaption');
+    if (iframe) iframe.src = embedUrl;
+    if (cap) cap.innerHTML = `${title}<span style="display:block;font-size:11px;color:#94a3b8;font-weight:400;">${channel}</span>`;
+}
+
+async function enrollBptSubject(subjectId) {
+    const btn = document.getElementById('enrollBtn');
+    if (btn) btn.disabled = true;
+    const res = await fetch('/bpt/api/enroll', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({subject_id: subjectId})
+    });
+    const data = await res.json();
+    if (data.success) {
+        location.reload();
+    } else if (btn) {
+        btn.disabled = false;
+        alert(data.error || 'Could not enroll');
+    }
+}
+</script>
+{% endblock %}

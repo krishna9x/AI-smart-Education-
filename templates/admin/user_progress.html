@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}User Progress: {{ target_user.name }} | Admin Console{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 980px;">
+    <div style="margin-bottom: 18px;">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn-outline" style="font-size: 13px;"><i class="fa-solid fa-arrow-left"></i> Back to Admin Dashboard</a>
+    </div>
+    <div class="panel" style="padding: 26px; margin-bottom: 20px;">
+        <h2 style="margin-bottom: 6px;">{{ target_user.name }} ({{ target_user.role|title }})</h2>
+        <p style="font-size: 13.5px; color: var(--text-secondary);">
+            Email: {{ target_user.email }} &bull; Auth: {{ target_user.auth_provider or 'local' }} &bull;
+            Verified: {{ 'Yes' if target_user.is_verified else 'No' }} &bull;
+            Status: {{ 'Active' if target_user.is_active else 'Suspended' }}
+        </p>
+        <p style="font-size: 13px; color: var(--text-muted);">
+            Class: {{ target_user.selected_class or '-' }} &bull; Stream: {{ target_user.selected_stream or '-' }} &bull; Board: {{ target_user.selected_board or '-' }}
+        </p>
+    </div>
+
+    <div class="panel" style="padding: 22px; margin-bottom: 20px;">
+        <h3 style="margin-bottom: 12px;">Course Enrollments ({{ enrollments|length }})</h3>
+        {% for e in enrollments %}
+        <div style="padding: 8px 0; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between;">
+            <span>{{ e.course.title }}</span>
+            <span>{{ e.progress_percent }}% {{ '(Completed)' if e.is_completed else '' }}</span>
+        </div>
+        {% else %}<p style="color: var(--text-muted);">No enrollments yet.</p>{% endfor %}
+    </div>
+
+    <div class="panel" style="padding: 22px;">
+        <h3 style="margin-bottom: 12px;">Certificates Issued ({{ certs|length }})</h3>
+        {% for c in certs %}
+        <div style="padding: 8px 0; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between;">
+            <span>{{ c.course.title }}</span>
+            <code>{{ c.certificate_code }}</code>
+        </div>
+        {% else %}<p style="color: var(--text-muted);">No certificates issued.</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}

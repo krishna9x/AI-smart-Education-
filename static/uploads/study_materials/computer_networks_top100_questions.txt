@@ -1,0 +1,7 @@
+Smart Education - Digital Library Resource
+
+Title: Computer Networks Gate & University Important Questions
+Subject: Computer Networks
+Category: questions
+
+Top 100 most frequent examination questions covering OSI Model, TCP/IP, Subnetting, Routing algorithms, and DNS.

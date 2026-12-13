@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Certificate | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 780px;">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <p class="section-tag" style="justify-content: center;"><i class="fa-solid fa-shield-check"></i> OFFICIAL VERIFICATION</p>
+        <h1 style="font-size: 32px; font-weight: 800; color: var(--text-primary); margin-bottom: 10px;">Certificate Verification</h1>
+        <p style="color: var(--text-secondary); font-size: 14.5px;">Enter a Smart Education Certificate ID to verify its authenticity against our academic registry.</p>
+    </div>
+
+    <div class="panel" style="padding: 28px; margin-bottom: 24px;">
+        <form method="GET" action="{{ url_for('main.verify_certificate') }}" style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <input type="text" name="code" class="form-control" value="{{ cert_code }}" placeholder="Enter Certificate ID (e.g. SE-182-XXXXXXXX)" style="flex: 1; min-width: 240px;" required>
+            <button type="submit" class="btn-primary" style="padding: 10px 24px;">
+                <i class="fa-solid fa-magnifying-glass"></i> Verify
+            </button>
+        </form>
+    </div>
+
+    {% if searched %}
+        {% if cert %}
+        <div class="panel" style="padding: 32px; border-left: 6px solid #00b894;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                <span class="badge badge-success" style="font-size: 13px;"><i class="fa-solid fa-circle-check"></i> AUTHENTIC CERTIFICATE VERIFIED</span>
+            </div>
+            <h2 style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px;">{{ cert.course.title }}</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px; color: var(--text-secondary);">
+                <div><strong>Candidate Name:</strong> {{ cert.recipient_name or (cert.student.name if cert.student else 'Student') }}</div>
+                <div><strong>Certificate ID:</strong> {{ cert.certificate_code }}</div>
+                <div><strong>Issue Date:</strong> {{ cert.issue_date.strftime('%B %d, %Y') }}</div>
+                <div><strong>Grade:</strong> {{ cert.grade }}</div>
+                <div><strong>Signed By:</strong> {{ cert.founder_name or 'KRISHNA TIWARI' }} (Founder &amp; Developer)</div>
+            </div>
+        </div>
+        {% else %}
+        <div class="panel" style="padding: 32px; border-left: 6px solid #e74c3c;">
+            <h3 style="color: #e74c3c; margin-bottom: 8px;"><i class="fa-solid fa-triangle-exclamation"></i> Certificate Not Found</h3>
+            <p style="color: var(--text-secondary); font-size: 14px;">No verified certificate matches ID <strong>{{ cert_code }}</strong>. Please check the code and try again.</p>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

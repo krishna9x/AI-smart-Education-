@@ -24,9 +24,19 @@
                     <span class="badge badge-success"><i class="fa-solid fa-check"></i> Verified</span>
                     <span class="badge badge-info">Grade: {{ cert.grade }}</span>
                 </div>
-                <button type="button" class="btn-primary" onclick="openCertModal('{{ cert.course.title }}', '{{ cert.certificate_code }}', '{{ cert.issue_date.strftime('%B %d, %Y') }}', '{{ cert.grade }}')" style="width: 100%; justify-content: center;">
-                    <i class="fa-solid fa-eye"></i> View & Print Certificate
-                </button>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn-outline" onclick="openCertModal('{{ cert.course.title }}', '{{ cert.certificate_code }}', '{{ cert.issue_date.strftime('%B %d, %Y') }}', '{{ cert.grade }}')" style="flex: 1; justify-content: center; font-size: 12.5px;">
+                        <i class="fa-solid fa-eye"></i> Preview
+                    </button>
+                    <a href="{{ url_for('student.download_certificate_pdf', cert_code=cert.certificate_code) }}" class="btn-primary" style="flex: 1; justify-content: center; font-size: 12.5px;">
+                        <i class="fa-solid fa-file-pdf"></i> Download PDF
+                    </a>
+                </div>
+                <div style="margin-top: 10px; font-size: 11.5px; color: var(--text-muted);">
+                    <a href="{{ url_for('main.verify_certificate', code=cert.certificate_code) }}" style="color: var(--royal-blue);">
+                        <i class="fa-solid fa-shield-check"></i> Verify Authenticity
+                    </a> &bull; Downloads: {{ cert.download_count or 0 }}
+                </div>
             </div>
             {% endfor %}
         </div>
@@ -72,15 +82,21 @@
 
                 <div class="cert-signatures">
                     <div>
-                        <div style="border-bottom: 1.5px solid #333; width: 180px; margin-bottom: 6px; font-family: cursive; font-size: 18px; color: #0b203b;">Prof. R. K. Sharma</div>
-                        <div style="font-size: 12px; color: #555;">Dean of Academic Affairs</div>
+                        <div style="border-bottom: 1.5px solid #333; width: 190px; margin-bottom: 6px; font-size: 15px; font-weight: 700; color: #0b203b;" id="modalIssueDateSig">Verified Digital Record</div>
+                        <div style="font-size: 12px; color: #555;">Smart Education Academic Registry</div>
                     </div>
-                    <div style="width: 80px; height: 80px; border-radius: 50%; border: 3px dashed #f39c12; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #f39c12; text-transform: uppercase;">
+                    <div style="width: 84px; height: 84px; border-radius: 50%; border: 3px dashed #d4a838; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #b8860b; text-transform: uppercase;">
                         SE SEAL
                     </div>
-                    <div>
-                        <div style="border-bottom: 1.5px solid #333; width: 180px; margin-bottom: 6px; font-family: cursive; font-size: 18px; color: #0b203b;">Dr. Ananya Verma</div>
-                        <div style="font-size: 12px; color: #555;">Lead Course Instructor</div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 15px; font-weight: 800; letter-spacing: 1px; color: #0b203b;">KRISHNA TIWARI</div>
+                        <svg width="160" height="34" viewBox="0 0 160 34" style="display: block; margin: 2px auto 4px;">
+                            <path d="M 10 24 C 25 6, 38 28, 52 14 C 62 4, 74 26, 92 16 C 108 8, 126 24, 150 14" fill="none" stroke="#144099" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M 18 28 Q 85 24 146 27" fill="none" stroke="#144099" stroke-width="1.2" stroke-linecap="round"/>
+                        </svg>
+                        <div style="border-top: 1.5px solid #333; width: 200px; padding-top: 5px; font-size: 12px; color: #444;">
+                            Founder &amp; Developer, Smart Education
+                        </div>
                     </div>
                 </div>
             </div>

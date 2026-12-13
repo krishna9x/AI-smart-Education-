@@ -37,6 +37,17 @@
                 <p style="font-size: 13.5px; color: var(--text-secondary);">Real-time online MCQ examinations with countdown timers and automatic result generation.</p>
             </div>
         </div>
+
+        <div style="margin-top: 32px; padding: 24px; border-radius: var(--radius-md); background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(124,58,237,0.1)); border: 1px solid rgba(0,212,255,0.22); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <span class="badge badge-info" style="margin-bottom: 8px;">LEADERSHIP &amp; ENGINEERING</span>
+                <h3 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">Founder &amp; Developer: Krishna Tiwari</h3>
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin: 0;">Architected and developed the Smart Education AI LMS, Vision &amp; Video Processing Studio, Assessment Engine, and Automated Certification System.</p>
+            </div>
+            <a href="{{ url_for('main.verify_certificate') }}" class="btn-primary" style="font-size: 13px;">
+                <i class="fa-solid fa-shield-check"></i> Verify a Certificate
+            </a>
+        </div>
     </div>
 </div>
 {% endblock %}

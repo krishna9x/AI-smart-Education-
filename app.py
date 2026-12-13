@@ -1,6 +1,8 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, render_template, request, jsonify
 from flask_login import LoginManager, current_user
+from sqlalchemy import text
+from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
 from models import db, User, Notification
 
@@ -16,6 +18,7 @@ def load_user(user_id):
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
     # Initialize extensions
     db.init_app(app)
@@ -32,6 +35,9 @@ def create_app(config_class=Config):
     from routes.assignment_routes import assignment_bp
     from routes.exam_routes import exam_bp
     from routes.ai_routes import ai_bp
+    from routes.vision_routes import vision_bp
+    from routes.bpt_routes import bpt_bp
+    from routes.school_routes import school_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -43,9 +49,12 @@ def create_app(config_class=Config):
     app.register_blueprint(assignment_bp)
     app.register_blueprint(exam_bp)
     app.register_blueprint(ai_bp)
+    app.register_blueprint(vision_bp)
+    app.register_blueprint(bpt_bp)
+    app.register_blueprint(school_bp)
 
     # Ensure upload directories exist
-    upload_folders = ['documents', 'study_materials', 'assignments', 'avatars']
+    upload_folders = ['documents', 'study_materials', 'assignments', 'avatars', 'ai_images']
     for folder in upload_folders:
         os.makedirs(os.path.join(app.config['UPLOAD_FOLDER'], folder), exist_ok=True)
 
@@ -60,6 +69,34 @@ def create_app(config_class=Config):
             'unread_notifications': unread_notifications,
             'current_year': 2026
         }
+
+    # Health check endpoint for Render.com
+    @app.route('/health', methods=['GET'])
+    def health_check():
+        try:
+            db.session.execute(text('SELECT 1'))
+            return jsonify({'status': 'ok', 'service': 'smart-education', 'database': 'connected'}), 200
+        except Exception as exc:
+            return jsonify({'status': 'error', 'service': 'smart-education', 'database': str(exc)}), 503
+
+    # Prevent browser back-button caching of authenticated/protected pages
+    @app.after_request
+    def add_security_cache_headers(response):
+        if not request.path.startswith('/static/'):
+            response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0, private'
+            response.headers['Pragma'] = 'no-cache'
+            response.headers['Expires'] = '0'
+        origin = request.headers.get('Origin', '').rstrip('/')
+        allowed_origins = {'https://localhost', 'capacitor://localhost', 'http://localhost'}
+        if app.config.get('RENDER_EXTERNAL_URL'):
+            allowed_origins.add(app.config['RENDER_EXTERNAL_URL'])
+        allowed_origins.update(app.config.get('ALLOWED_ORIGINS', []))
+        if origin and origin in allowed_origins:
+            response.headers['Access-Control-Allow-Origin'] = origin
+            response.headers['Access-Control-Allow-Credentials'] = 'true'
+            response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+            response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+        return response
 
     # Custom error handlers
     @app.errorhandler(404)
@@ -79,4 +116,6 @@ def create_app(config_class=Config):
 app = create_app()
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_DEBUG', '1' if not Config.IS_PRODUCTION else '0') == '1'
+    app.run(host='0.0.0.0', port=port, debug=debug)

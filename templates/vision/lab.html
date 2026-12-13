@@ -1,0 +1,1870 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Vision & Video Processing Studio | Smart Education{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Futuristic Vision Studio Theme */
+.vision-studio-wrapper {
+    padding: 32px 5% 60px;
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.vision-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+.vision-header h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+}
+.vision-header .subtitle {
+    font-size: 15px;
+    color: #7a90b5;
+    max-width: 720px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* Mode Switcher Tabs */
+.mode-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+.mode-tab-btn {
+    padding: 12px 28px;
+    border-radius: 30px;
+    background: rgba(10, 20, 50, 0.7);
+    border: 1px solid rgba(0, 212, 255, 0.2);
+    color: #9cb3d5;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.25s ease;
+}
+.mode-tab-btn:hover {
+    border-color: rgba(0, 212, 255, 0.5);
+    color: #fff;
+    transform: translateY(-2px);
+}
+.mode-tab-btn.active {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(124, 58, 237, 0.3));
+    border-color: var(--fu-blue);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+}
+
+/* Studio Layout Grid */
+.studio-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+@media (max-width: 1024px) {
+    .studio-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Control Panel Card */
+.control-panel {
+    background: rgba(7, 12, 35, 0.85);
+    border: 1px solid rgba(0, 212, 255, 0.18);
+    border-radius: 18px;
+    padding: 22px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+.panel-section-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--fu-blue);
+    font-weight: 800;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+    padding-bottom: 8px;
+}
+
+/* Preset Chips */
+.preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+}
+.preset-btn {
+    padding: 8px 6px;
+    border-radius: 10px;
+    background: rgba(0, 212, 255, 0.05);
+    border: 1px solid rgba(0, 212, 255, 0.15);
+    color: #a0b6d8;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.preset-btn:hover, .preset-btn.active {
+    background: rgba(0, 212, 255, 0.2);
+    border-color: var(--fu-blue);
+    color: #fff;
+}
+
+/* Filter Groups */
+.filter-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 18px;
+}
+.filter-chip {
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: rgba(15, 25, 60, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #b5c7e0;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.filter-chip:hover {
+    background: rgba(0, 212, 255, 0.15);
+    border-color: rgba(0, 212, 255, 0.4);
+    color: #fff;
+}
+.filter-chip.active {
+    background: linear-gradient(135deg, #0082c8, var(--fu-purple));
+    border-color: var(--fu-blue);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+}
+
+/* Sliders */
+.slider-container {
+    margin-bottom: 14px;
+}
+.slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #8fa5c7;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+.slider-input {
+    width: 100%;
+    accent-color: var(--fu-blue);
+    cursor: pointer;
+}
+
+/* Viewport Card */
+.viewport-card {
+    background: rgba(7, 12, 35, 0.85);
+    border: 1px solid rgba(0, 212, 255, 0.18);
+    border-radius: 18px;
+    padding: 22px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+.viewport-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.viewport-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Dual Canvas Container */
+.canvas-compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+@media (max-width: 768px) {
+    .canvas-compare-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.canvas-box {
+    background: #020512;
+    border: 1px solid rgba(0, 212, 255, 0.15);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.canvas-box-title {
+    width: 100%;
+    padding: 8px 14px;
+    background: rgba(10, 20, 45, 0.9);
+    font-size: 12px;
+    font-weight: 700;
+    color: #8da4c4;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+}
+.canvas-wrapper {
+    position: relative;
+    width: 100%;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+/* Dynamic Histogram Container */
+.hist-card {
+    background: rgba(10, 16, 42, 0.7);
+    border: 1px solid rgba(0, 212, 255, 0.12);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+.hist-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #8da4c4;
+    margin-bottom: 10px;
+}
+
+/* Code Generator Box */
+.code-generator-card {
+    background: #040817;
+    border: 1px solid rgba(0, 212, 255, 0.15);
+    border-radius: 14px;
+    padding: 16px;
+    position: relative;
+}
+.code-box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+    padding-bottom: 8px;
+}
+.code-box-header span {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--fu-blue);
+    font-family: monospace;
+}
+.code-snippet {
+    margin: 0;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 12.5px;
+    color: #c8daf0;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre;
+    max-height: 240px;
+}
+
+/* Video Analytics HUD */
+.video-hud-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+@media (max-width: 768px) {
+    .video-hud-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.hud-item {
+    background: rgba(10, 20, 50, 0.6);
+    border: 1px solid rgba(0, 212, 255, 0.15);
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: center;
+}
+.hud-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--fu-blue);
+    font-family: monospace;
+}
+.hud-lbl {
+    font-size: 11px;
+    color: #7a90b5;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="vision-studio-wrapper">
+    <!-- Header -->
+    <div class="vision-header">
+        <p class="section-tag" style="justify-content: center;"><i class="fa-solid fa-eye"></i> INTERACTIVE COMPUTER VISION LAB</p>
+        <h1>
+            AI Image &amp; Video <span style="background: linear-gradient(135deg, var(--fu-blue), var(--fu-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Processing Studio</span>
+        </h1>
+        <p class="subtitle">
+            Experiment interactively with Digital Image Processing (DIP) algorithms, 2D Convolution kernels,
+            Canny edge detection, Morphological operators, live webcam analytics, and generate production-ready Python OpenCV code.
+        </p>
+    </div>
+
+    <!-- Mode Switcher Tabs -->
+    <div class="mode-tabs">
+        <button type="button" class="mode-tab-btn active" id="tabImageMode" onclick="switchLabMode('image')">
+            <i class="fa-solid fa-image"></i> Digital Image Processing Lab
+        </button>
+        <button type="button" class="mode-tab-btn" id="tabVideoMode" onclick="switchLabMode('video')">
+            <i class="fa-solid fa-video"></i> Real-Time Video &amp; Surveillance Analytics
+        </button>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODE 1: DIGITAL IMAGE PROCESSING LAB -->
+    <!-- ========================================================================= -->
+    <div id="imageLabSection" class="studio-grid">
+        <!-- Left: Control Deck -->
+        <div class="control-panel">
+            <!-- Benchmarks Presets -->
+            <div class="panel-section-title"><i class="fa-solid fa-database"></i> 1. Benchmark Test Images</div>
+            <div class="preset-grid">
+                <button type="button" class="preset-btn active" onclick="loadBenchmark('lena')">Lena Benchmark</button>
+                <button type="button" class="preset-btn" onclick="loadBenchmark('mri')">Brain MRI Scan</button>
+                <button type="button" class="preset-btn" onclick="loadBenchmark('road')">Autonomous Road</button>
+                <button type="button" class="preset-btn" onclick="loadBenchmark('satellite')">Satellite Map</button>
+                <button type="button" class="preset-btn" onclick="loadBenchmark('pcb')">PCB Circuit</button>
+                <button type="button" class="preset-btn" onclick="loadBenchmark('space')">Deep Space</button>
+            </div>
+
+            <!-- Upload Custom File -->
+            <div style="margin-bottom: 20px;">
+                <label for="imgUploadInput" class="btn-outline" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; font-size: 12px; padding: 8px 12px; cursor: pointer; border-style: dashed;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload Custom Image
+                </label>
+                <input type="file" id="imgUploadInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+            </div>
+
+            <!-- Point Operations & Transformations -->
+            <div class="panel-section-title"><i class="fa-solid fa-sliders"></i> 2. Point Operations &amp; Color</div>
+            <div class="filter-btn-group">
+                <button type="button" class="filter-chip active" data-filter="normal" onclick="applyFilter('normal')">Original RGB</button>
+                <button type="button" class="filter-chip" data-filter="grayscale" onclick="applyFilter('grayscale')">Grayscale (Luminance)</button>
+                <button type="button" class="filter-chip" data-filter="invert" onclick="applyFilter('invert')">Negative / Invert</button>
+                <button type="button" class="filter-chip" data-filter="sepia" onclick="applyFilter('sepia')">Sepia Tone</button>
+                <button type="button" class="filter-chip" data-filter="hist_eq" onclick="applyFilter('hist_eq')">Histogram Equalize</button>
+                <button type="button" class="filter-chip" data-filter="red_ch" onclick="applyFilter('red_ch')">Red Channel</button>
+                <button type="button" class="filter-chip" data-filter="green_ch" onclick="applyFilter('green_ch')">Green Channel</button>
+                <button type="button" class="filter-chip" data-filter="blue_ch" onclick="applyFilter('blue_ch')">Blue Channel</button>
+            </div>
+
+            <!-- Binarization & Thresholding -->
+            <div class="panel-section-title"><i class="fa-solid fa-circle-half-stroke"></i> 3. Thresholding &amp; Binarization</div>
+            <div class="filter-btn-group">
+                <button type="button" class="filter-chip" data-filter="binary_thresh" onclick="applyFilter('binary_thresh')">Binary Threshold</button>
+                <button type="button" class="filter-chip" data-filter="otsu_thresh" onclick="applyFilter('otsu_thresh')">Otsu's Adaptive</button>
+            </div>
+            <div class="slider-container" id="thresholdSliderContainer" style="display: none;">
+                <div class="slider-label"><span>Threshold Cutoff (T)</span><span id="threshValLabel">128</span></div>
+                <input type="range" class="slider-input" id="threshSlider" min="0" max="255" value="128" oninput="updateThreshValue(this.value)">
+            </div>
+
+            <!-- Spatial Convolution & Filters -->
+            <div class="panel-section-title"><i class="fa-solid fa-wand-magic"></i> 4. Spatial Convolution &amp; Blur</div>
+            <div class="filter-btn-group">
+                <button type="button" class="filter-chip" data-filter="box_blur" onclick="applyFilter('box_blur')">Box Blur</button>
+                <button type="button" class="filter-chip" data-filter="gaussian_blur" onclick="applyFilter('gaussian_blur')">Gaussian Blur</button>
+                <button type="button" class="filter-chip" data-filter="median_blur" onclick="applyFilter('median_blur')">Median Filter (Denoise)</button>
+                <button type="button" class="filter-chip" data-filter="sharpen" onclick="applyFilter('sharpen')">Sharpen (Laplacian)</button>
+                <button type="button" class="filter-chip" data-filter="emboss" onclick="applyFilter('emboss')">Emboss 3D</button>
+            </div>
+
+            <!-- Edge Detection & Gradients -->
+            <div class="panel-section-title"><i class="fa-solid fa-draw-polygon"></i> 5. Edge Detection Operators</div>
+            <div class="filter-btn-group">
+                <button type="button" class="filter-chip" data-filter="sobel_mag" onclick="applyFilter('sobel_mag')">Sobel Magnitude</button>
+                <button type="button" class="filter-chip" data-filter="sobel_x" onclick="applyFilter('sobel_x')">Sobel X (dx)</button>
+                <button type="button" class="filter-chip" data-filter="sobel_y" onclick="applyFilter('sobel_y')">Sobel Y (dy)</button>
+                <button type="button" class="filter-chip" data-filter="prewitt" onclick="applyFilter('prewitt')">Prewitt Filter</button>
+                <button type="button" class="filter-chip" data-filter="laplacian" onclick="applyFilter('laplacian')">Laplacian (2nd Dev)</button>
+                <button type="button" class="filter-chip" data-filter="canny" onclick="applyFilter('canny')">Canny Edge Detector</button>
+            </div>
+
+            <!-- Morphological Processing -->
+            <div class="panel-section-title"><i class="fa-solid fa-shapes"></i> 6. Morphological Operations</div>
+            <div class="filter-btn-group">
+                <button type="button" class="filter-chip" data-filter="dilation" onclick="applyFilter('dilation')">Dilation (A &oplus; B)</button>
+                <button type="button" class="filter-chip" data-filter="erosion" onclick="applyFilter('erosion')">Erosion (A &ominus; B)</button>
+                <button type="button" class="filter-chip" data-filter="morph_grad" onclick="applyFilter('morph_grad')">Morphological Gradient</button>
+            </div>
+
+            <!-- Real-time Adjustments -->
+            <div class="panel-section-title"><i class="fa-solid fa-gear"></i> 7. Image Adjustment Sliders</div>
+            <div class="slider-container">
+                <div class="slider-label"><span>Brightness</span><span id="brightnessVal">0</span></div>
+                <input type="range" class="slider-input" id="brightnessSlider" min="-100" max="100" value="0" oninput="adjustBrightness(this.value)">
+            </div>
+            <div class="slider-container">
+                <div class="slider-label"><span>Contrast</span><span id="contrastVal">1.0x</span></div>
+                <input type="range" class="slider-input" id="contrastSlider" min="0.2" max="3.0" step="0.1" value="1.0" oninput="adjustContrast(this.value)">
+            </div>
+        </div>
+
+        <!-- Right: Viewport & Outputs -->
+        <div class="viewport-card">
+            <div class="viewport-header">
+                <div class="viewport-title">
+                    <i class="fa-solid fa-microchip" style="color: var(--fu-blue);"></i>
+                    <span id="activeFilterHeading">Live Visual Inspection — Original vs Processed</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-primary" style="padding: 7px 16px; font-size: 12.5px;" onclick="downloadProcessedImage()">
+                        <i class="fa-solid fa-download"></i> Export Image
+                    </button>
+                    <button type="button" class="btn-outline" style="padding: 7px 14px; font-size: 12.5px;" onclick="resetImageAdjustments()">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dual Viewport Comparison -->
+            <div class="canvas-compare-grid">
+                <!-- Original Canvas -->
+                <div class="canvas-box">
+                    <div class="canvas-box-title">
+                        <span><i class="fa-solid fa-image"></i> Original Benchmark Image</span>
+                        <span id="origDimsLabel">512 x 512</span>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="origCanvas" width="512" height="512"></canvas>
+                    </div>
+                </div>
+
+                <!-- Processed Canvas -->
+                <div class="canvas-box">
+                    <div class="canvas-box-title">
+                        <span id="processedBadge" style="color: var(--fu-blue);"><i class="fa-solid fa-wand-magic-sparkles"></i> Processed Output</span>
+                        <span id="procInfoBadge">2D Convolution Active</span>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="procCanvas" width="512" height="512"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-Time Pixel Intensity Histogram -->
+            <div class="hist-card">
+                <div class="hist-header">
+                    <span><i class="fa-solid fa-chart-area" style="color: var(--fu-blue); margin-right: 6px;"></i> Dynamic Pixel Intensity Histogram (CDF / Distribution)</span>
+                    <span style="font-size: 11px; color: #64748b;">Bins: 256 (0-255)</span>
+                </div>
+                <canvas id="histCanvas" width="700" height="120" style="width: 100%; height: 120px; background: #020617; border-radius: 8px;"></canvas>
+            </div>
+
+            <!-- Python OpenCV Code Generator -->
+            <div class="code-generator-card">
+                <div class="code-box-header">
+                    <span><i class="fa-brands fa-python" style="color: #38bdf8; margin-right: 6px;"></i> Generated Python OpenCV Code (cv2 &amp; NumPy)</span>
+                    <button type="button" class="btn-outline" style="padding: 4px 10px; font-size: 11px;" onclick="copyPythonCode()">
+                        <i class="fa-regular fa-copy"></i> Copy Code
+                    </button>
+                </div>
+                <pre class="code-snippet" id="pythonCodeSnippet"><code># OpenCV Image Processing Snippet
+import cv2
+import numpy as np
+
+img = cv2.imread('input.jpg')
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+cv2.imwrite('output.jpg', gray)</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODE 2: REAL-TIME VIDEO & SURVEILLANCE ANALYTICS LAB -->
+    <!-- ========================================================================= -->
+    <div id="videoLabSection" class="studio-grid" style="display: none;">
+        <!-- Left: Video Controls -->
+        <div class="control-panel">
+            <div class="panel-section-title"><i class="fa-solid fa-video"></i> 1. Video Source Stream</div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                <button type="button" class="btn-primary" id="btnWebcam" style="font-size: 13px; justify-content: center;" onclick="startWebcamStream()">
+                    <i class="fa-solid fa-camera"></i> Start Live Webcam Feed
+                </button>
+                <button type="button" class="btn-outline" style="font-size: 13px; justify-content: center;" onclick="startSimulatedVideoStream()">
+                    <i class="fa-solid fa-play"></i> Play Autonomous Driving Simulation
+                </button>
+                <label for="videoUploadInput" class="btn-outline" style="font-size: 13px; justify-content: center; cursor: pointer; border-style: dashed; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-upload"></i> Upload MP4 / WebM File
+                </label>
+                <input type="file" id="videoUploadInput" accept="video/*" style="display: none;" onchange="handleVideoUpload(event)">
+            </div>
+
+            <!-- Real-time Video Stream Filters -->
+            <div class="panel-section-title"><i class="fa-solid fa-microchip"></i> 2. Real-Time Video Filters</div>
+            <div class="filter-btn-group">
+                <button type="button" class="filter-chip active" data-vfilter="normal" onclick="applyVideoFilter('normal')">RGB Stream</button>
+                <button type="button" class="filter-chip" data-vfilter="sobel_edges" onclick="applyVideoFilter('sobel_edges')">Real-Time Sobel Edges</button>
+                <button type="button" class="filter-chip" data-vfilter="motion_diff" onclick="applyVideoFilter('motion_diff')">Motion Differencing</button>
+                <button type="button" class="filter-chip" data-vfilter="thermal" onclick="applyVideoFilter('thermal')">Thermal Heatmap Vision</button>
+                <button type="button" class="filter-chip" data-vfilter="matrix" onclick="applyVideoFilter('matrix')">Cyberpunk Matrix Mode</button>
+                <button type="button" class="filter-chip" data-vfilter="ascii" onclick="applyVideoFilter('ascii')">Live ASCII Art Matrix</button>
+                <button type="button" class="filter-chip" data-vfilter="face_detect" onclick="applyVideoFilter('face_detect')">Face Bounding Box Tracker</button>
+            </div>
+
+            <!-- Motion Detection Sensitivity -->
+            <div class="panel-section-title"><i class="fa-solid fa-gauge-high"></i> 3. Analytics Sensitivity</div>
+            <div class="slider-container">
+                <div class="slider-label"><span>Motion Detection Threshold</span><span id="motionSensLabel">30</span></div>
+                <input type="range" class="slider-input" id="motionSensSlider" min="5" max="80" value="30" oninput="document.getElementById('motionSensLabel').innerText = this.value">
+            </div>
+
+            <!-- Action Controls -->
+            <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" class="btn-secondary" style="font-size: 13px; justify-content: center;" onclick="captureVideoKeyframe()">
+                    <i class="fa-solid fa-camera-retro"></i> Capture &amp; Download Keyframe
+                </button>
+                <button type="button" class="btn-outline" style="font-size: 13px; justify-content: center; color: #ff7675; border-color: rgba(255,118,117,0.4);" onclick="stopVideoStream()">
+                    <i class="fa-solid fa-stop"></i> Stop Video Feed
+                </button>
+            </div>
+        </div>
+
+        <!-- Right: Video Viewport & Telemetry -->
+        <div class="viewport-card">
+            <!-- Telemetry HUD -->
+            <div class="video-hud-grid">
+                <div class="hud-item">
+                    <div class="hud-val" id="hudFps">60 FPS</div>
+                    <div class="hud-lbl">Frame Rate</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-val" id="hudResolution">640x480</div>
+                    <div class="hud-lbl">Resolution</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-val" id="hudMotionPct" style="color: #22c55e;">0%</div>
+                    <div class="hud-lbl">Motion Activity</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-val" id="hudFrameCount">0</div>
+                    <div class="hud-lbl">Frames Processed</div>
+                </div>
+            </div>
+
+            <!-- Main Processed Video Canvas -->
+            <div class="canvas-box" style="margin-bottom: 20px;">
+                <div class="canvas-box-title">
+                    <span><i class="fa-solid fa-tv"></i> Real-Time Video Stream Pipeline</span>
+                    <span id="videoStatusTag" style="color: #22c55e;">● Stream Active</span>
+                </div>
+                <div class="canvas-wrapper" style="min-height: 420px; background: #01040d;">
+                    <!-- Hidden source video element -->
+                    <video id="hiddenSourceVideo" playsinline autoplay muted style="display: none;"></video>
+                    <!-- Displayed output canvas -->
+                    <canvas id="videoCanvas" width="640" height="480"></canvas>
+                </div>
+            </div>
+
+            <!-- Python Video Analytics Code Box -->
+            <div class="code-generator-card">
+                <div class="code-box-header">
+                    <span><i class="fa-brands fa-python" style="color: #38bdf8; margin-right: 6px;"></i> OpenCV Real-Time Video Processing Implementation</span>
+                    <button type="button" class="btn-outline" style="padding: 4px 10px; font-size: 11px;" onclick="copyPythonCode('video')">
+                        <i class="fa-regular fa-copy"></i> Copy Code
+                    </button>
+                </div>
+                <pre class="code-snippet" id="pythonVideoCodeSnippet"><code>import cv2
+
+# Real-time Video Stream Motion Detection & Frame Differencing
+cap = cv2.VideoCapture(0) # 0 for default webcam
+ret, prev_frame = cap.read()
+prev_gray = cv2.cvtColor(prev_frame, cv2.COLOR_BGR2GRAY)
+prev_gray = cv2.GaussianBlur(prev_gray, (21, 21), 0)
+
+while cap.isOpened():
+    ret, frame = cap.read()
+    if not ret: break
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    gray = cv2.GaussianBlur(gray, (21, 21), 0)
+    
+    # Absolute difference between frames
+    diff = cv2.absdiff(prev_gray, gray)
+    thresh = cv2.threshold(diff, 25, 255, cv2.THRESH_BINARY)[1]
+    thresh = cv2.dilate(thresh, None, iterations=2)
+    
+    contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    for c in contours:
+        if cv2.contourArea(c) > 500:
+            x, y, w, h = cv2.boundingRect(c)
+            cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
+            
+    cv2.imshow('Motion Tracking', frame)
+    prev_gray = gray.copy()
+    if cv2.waitKey(1) & 0xFF == ord('q'): break
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Academic Curriculum & Handbooks -->
+    <div style="margin-top: 50px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <p class="section-tag"><i class="fa-solid fa-graduation-cap"></i> DEEPEN YOUR KNOWLEDGE</p>
+                <h3 style="font-size: 24px; font-weight: 800; color: #fff; margin: 0;">Featured Image &amp; Video Processing Courses</h3>
+            </div>
+            <a href="{{ url_for('courses.index') }}?q=image" class="btn-outline" style="font-size: 13px; padding: 8px 18px;">
+                View All Vision Courses <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px;">
+            {% for c in vision_courses %}
+            <a href="{{ url_for('courses.detail', slug=c.slug) }}" style="text-decoration: none;">
+                <div style="background: rgba(10, 16, 42, 0.7); border: 1px solid rgba(0, 212, 255, 0.16); border-radius: 14px; padding: 18px; transition: all 0.25s;" onmouseover="this.style.borderColor='rgba(0,212,255,0.45)';this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='rgba(0,212,255,0.16)';this.style.transform=''">
+                    <span style="font-size: 11px; padding: 3px 10px; border-radius: 20px; background: rgba(0, 212, 255, 0.1); color: var(--fu-blue); border: 1px solid rgba(0, 212, 255, 0.2);">{{ c.category }}</span>
+                    <h4 style="font-size: 15px; font-weight: 700; color: #fff; margin: 12px 0 6px;">{{ c.title }}</h4>
+                    <p style="font-size: 12.5px; color: #7a90b5; line-height: 1.5; margin-bottom: 12px;">{{ c.description[:110] }}...</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px; font-size: 12px; color: #94a3b8;">
+                        <span><i class="fa-regular fa-clock"></i> {{ c.duration_hours }} Hours</span>
+                        <span style="color: var(--fu-blue); font-weight: 600;">Open Course <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if vision_materials %}
+        <div style="margin-top: 36px;">
+            <h3 style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 16px;">
+                <i class="fa-solid fa-book-open" style="color: var(--fu-blue); margin-right: 8px;"></i> Vision &amp; DIP Study Books &amp; PDF Notes
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+                {% for m in vision_materials %}
+                <div style="background: rgba(10, 16, 42, 0.7); border: 1px solid rgba(0, 212, 255, 0.16); border-radius: 14px; padding: 18px;">
+                    <span style="font-size: 11px; padding: 3px 10px; border-radius: 20px; background: rgba(124, 58, 237, 0.15); color: #c084fc;">{{ m.subject }}</span>
+                    <h4 style="font-size: 14.5px; font-weight: 700; color: #fff; margin: 10px 0 6px;">{{ m.title }}</h4>
+                    <p style="font-size: 12px; color: #7a90b5; line-height: 1.5; margin-bottom: 14px;">{{ (m.description or '')[:100] }}...</p>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ url_for('library.read', id=m.id) }}" class="btn-outline" style="font-size: 12px; padding: 6px 12px; flex: 1; justify-content: center;">
+                            <i class="fa-solid fa-book-open"></i> Read Online
+                        </a>
+                        <a href="{{ url_for('library.download', id=m.id) }}" class="btn-primary" style="font-size: 12px; padding: 6px 12px; flex: 1; justify-content: center;">
+                            <i class="fa-solid fa-file-pdf"></i> PDF
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ========================================================================= -->
+        <!-- COMPLETE AUTHENTIC COURSE BOOKS, TEXTBOOKS & ACADEMIC JOURNALS LIBRARY   -->
+        <!-- ========================================================================= -->
+        <div id="academicLibrarySection" style="margin-top: 48px; padding-top: 32px; border-top: 1px solid rgba(0,212,255,0.16);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
+                <div>
+                    <p class="section-tag"><i class="fa-solid fa-building-columns"></i> 1. THEORY LIBRARY &bull; VERIFIED OPEN-ACCESS &amp; INSTITUTIONAL SOURCES</p>
+                    <h3 style="font-size: 24px; font-weight: 800; color: #fff; margin: 0;">Theory Library: Textbooks, Reference Books &amp; Academic Journals ({{ total_resources }})</h3>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <a href="#codingLibrarySection" class="btn-outline" style="font-size: 12.5px; padding: 8px 14px;">
+                        <i class="fa-solid fa-code"></i> Jump to Technical Coding Library ({{ total_coding_books }})
+                    </a>
+                    <a href="{{ url_for('vision.coding_practice') }}" class="btn-primary" style="font-size: 12.5px; padding: 8px 14px;">
+                        <i class="fa-solid fa-terminal"></i> Coding Sandbox
+                    </a>
+                </div>
+            </div>
+
+            <!-- Search, Category & Type Filters -->
+            <form method="GET" action="{{ url_for('vision.index') }}#academicLibrarySection" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; background: rgba(7, 12, 35, 0.85); border: 1px solid rgba(0, 212, 255, 0.18); border-radius: 14px; padding: 16px;">
+                <input type="text" name="rq" value="{{ res_q }}" placeholder="Search books, authors, journals, subjects..." style="flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(0,212,255,0.2); background: rgba(2,6,23,0.9); color: #fff; font-size: 13.5px;">
+
+                <select name="rcat" onchange="this.form.submit()" style="padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(0,212,255,0.2); background: rgba(2,6,23,0.9); color: #fff; font-size: 13px; max-width: 260px;">
+                    <option value="all" {% if res_cat == 'all' %}selected{% endif %}>All 15 Categories</option>
+                    {% for cat in resource_categories %}
+                    <option value="{{ cat }}" {% if res_cat == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="rtype" onchange="this.form.submit()" style="padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(0,212,255,0.2); background: rgba(2,6,23,0.9); color: #fff; font-size: 13px;">
+                    <option value="all" {% if res_type == 'all' %}selected{% endif %}>All Resource Types</option>
+                    {% for rt in ['Textbook', 'Reference Book', 'Research Paper', 'Academic Journal'] %}
+                    <option value="{{ rt }}" {% if res_type == rt %}selected{% endif %}>{{ rt }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="btn-primary" style="padding: 10px 20px; font-size: 13px;">
+                    <i class="fa-solid fa-magnifying-glass"></i> Search
+                </button>
+            </form>
+
+            <!-- Resource Grid -->
+            {% if academic_resources %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px;">
+                {% for r in academic_resources %}
+                <div style="background: rgba(10, 16, 42, 0.78); border: 1px solid rgba(0, 212, 255, 0.16); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+                            <span style="font-size: 11px; padding: 3px 10px; border-radius: 20px; background: rgba(0, 212, 255, 0.12); color: var(--fu-blue); font-weight: 700;">{{ r.resource_type }}</span>
+                            <span style="font-size: 11px; color: #94a3b8;">{{ r.publication_year }}{% if r.edition %} &bull; {{ r.edition }}{% endif %}</span>
+                        </div>
+                        <h4 style="font-size: 15.5px; font-weight: 700; color: #fff; margin: 0 0 6px;">{{ r.title }}</h4>
+                        <div style="font-size: 12px; color: #38bdf8; font-weight: 600; margin-bottom: 6px;">{{ r.category }} &bull; {{ r.subject }}</div>
+                        <div style="font-size: 12px; color: #cbd5e1; margin-bottom: 8px;">
+                            <strong>Author(s):</strong> {{ r.authors }}<br>
+                            <strong>Publisher:</strong> {{ r.publisher }} &bull; <strong>Source:</strong> {{ r.source_website }}
+                        </div>
+                        <p style="font-size: 12.5px; color: #8da4c4; line-height: 1.55; margin-bottom: 14px;">{{ r.description }}</p>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px;">
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <a href="{{ url_for('vision.read_resource_book', resource_id=r.id) }}" class="btn-primary" style="flex: 1; justify-content: center; font-size: 12px; padding: 7px 10px;">
+                                <i class="fa-solid fa-book-open"></i> Open Reader &amp; Notes
+                            </a>
+                            <a href="{{ r.original_url }}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="flex: 1; justify-content: center; font-size: 12px; padding: 7px 10px;">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Official Source
+                            </a>
+                            {% if r.pdf_url %}
+                            <a href="{{ r.pdf_url }}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="flex: 1; justify-content: center; font-size: 12px; padding: 7px 10px;">
+                                <i class="fa-solid fa-file-pdf"></i> Open-Access PDF
+                            </a>
+                            {% else %}
+                            <span style="flex: 1; text-align: center; font-size: 11px; padding: 7px 8px; border-radius: 8px; background: rgba(148,163,184,0.1); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2);">
+                                PDF: Publisher/Web Only
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if total_rpages > 1 %}
+            <div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px; flex-wrap: wrap;">
+                {% for p in range(1, total_rpages + 1) %}
+                <a href="{{ url_for('vision.index', rq=res_q, rcat=res_cat, rtype=res_type, rpage=p) }}#academicLibrarySection"
+                   class="{{ 'btn-primary' if p == rpage else 'btn-outline' }}"
+                   style="padding: 7px 14px; font-size: 12.5px;">{{ p }}</a>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% else %}
+            <div style="text-align: center; padding: 40px; background: rgba(10,16,42,0.6); border-radius: 14px; color: #94a3b8;">
+                No authentic resources matched your search filter. Try clearing the filters.
+            </div>
+            {% endif %}
+
+            <!-- ========================================================================= -->
+            <!-- 2. SEPARATE TECHNICAL CODING BOOK LIBRARY                                 -->
+            <!-- ========================================================================= -->
+            <div id="codingLibrarySection" style="margin-top: 48px; padding-top: 32px; border-top: 1px solid rgba(0,212,255,0.2);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
+                    <div>
+                        <p class="section-tag"><i class="fa-solid fa-laptop-code"></i> 2. TECHNICAL CODING LIBRARY &bull; LANGUAGES, DSA &amp; FULL STACK</p>
+                        <h3 style="font-size: 24px; font-weight: 800; color: #fff; margin: 0;">Technical Coding Books &amp; Official Developer Docs ({{ total_coding_books }})</h3>
+                    </div>
+                    <a href="{{ url_for('vision.coding_practice') }}" class="btn-primary" style="font-size: 13px; padding: 9px 18px;">
+                        <i class="fa-solid fa-terminal"></i> Open Interactive Coding Practice Sandbox
+                    </a>
+                </div>
+
+                <form method="GET" action="{{ url_for('vision.index') }}#codingLibrarySection" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; background: rgba(7, 12, 35, 0.85); border: 1px solid rgba(0, 212, 255, 0.18); border-radius: 14px; padding: 14px;">
+                    <input type="text" name="cq" value="{{ code_q }}" placeholder="Search Python, Java, C++, React, Node, MERN, SQL, Git..." style="flex: 1; min-width: 220px; padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(0,212,255,0.2); background: rgba(2,6,23,0.9); color: #fff; font-size: 13px;">
+                    <select name="ccat" onchange="this.form.submit()" style="padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(0,212,255,0.2); background: rgba(2,6,23,0.9); color: #fff; font-size: 13px;">
+                        <option value="all" {% if code_cat == 'all' %}selected{% endif %}>All Coding Stacks</option>
+                        {% for ccat in coding_categories %}
+                        <option value="{{ ccat }}" {% if code_cat == ccat %}selected{% endif %}>{{ ccat }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-primary" style="padding: 9px 18px; font-size: 13px;">Filter</button>
+                </form>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px;">
+                    {% for cr in coding_resources %}
+                    <div style="background: rgba(10, 16, 42, 0.78); border: 1px solid rgba(124, 58, 237, 0.25); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-size: 11px; padding: 3px 10px; border-radius: 20px; background: rgba(124,58,237,0.18); color: #c084fc; font-weight: 700;">{{ cr.category }}</span>
+                                <span style="font-size: 11px; color: #94a3b8;">{{ cr.publication_year }}</span>
+                            </div>
+                            <h4 style="font-size: 15px; font-weight: 700; color: #fff; margin: 0 0 6px;">{{ cr.title }}</h4>
+                            <div style="font-size: 12px; color: #cbd5e1; margin-bottom: 8px;"><strong>Source:</strong> {{ cr.source_website }} &bull; {{ cr.authors }}</div>
+                            <p style="font-size: 12.5px; color: #8da4c4; line-height: 1.5; margin-bottom: 12px;">{{ cr.description }}</p>
+                        </div>
+                        <div style="display: flex; gap: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px;">
+                            <a href="{{ url_for('vision.read_resource_book', resource_id=cr.id, lang='en') }}" class="btn-primary" style="flex: 1; justify-content: center; font-size: 11.5px; padding: 7px 10px;">EN Coding Book</a>
+                            <a href="{{ url_for('vision.read_resource_book', resource_id=cr.id, lang='hi') }}" class="btn-outline" style="flex: 1; justify-content: center; font-size: 11.5px; padding: 7px 10px;">HI Coding Book</a>
+                            <a href="{{ cr.original_url }}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="padding: 7px 10px; font-size: 11.5px;" title="Official Docs"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if total_cpages > 1 %}
+                <div style="display: flex; justify-content: center; gap: 8px; margin-top: 20px;">
+                    {% for p in range(1, total_cpages + 1) %}
+                    <a href="{{ url_for('vision.index', cq=code_q, ccat=code_cat, cpage=p) }}#codingLibrarySection" class="{{ 'btn-primary' if p == cpage else 'btn-outline' }}" style="padding: 6px 12px; font-size: 12px;">{{ p }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Course-Mapped Bilingual Digital Books (All Platform Courses) -->
+            {% if mapped_courses %}
+            <div style="margin-top: 38px;">
+                <h3 style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 14px;">
+                    <i class="fa-solid fa-layer-group" style="color: var(--fu-blue); margin-right: 8px;"></i>
+                    Course-Mapped Digital Books &amp; Bilingual Chapter Notes ({{ total_courses_count }} Courses)
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px;">
+                    {% for mc in mapped_courses %}
+                    <div style="background: rgba(10, 16, 42, 0.72); border: 1px solid rgba(0, 212, 255, 0.15); border-radius: 12px; padding: 16px;">
+                        <span style="font-size: 11px; color: var(--fu-blue); font-weight: 700;">{{ mc.category }}</span>
+                        <h4 style="font-size: 14.5px; font-weight: 700; color: #fff; margin: 6px 0 10px;">{{ mc.title }}</h4>
+                        <div style="display: flex; gap: 8px;">
+                            <a href="{{ url_for('vision.read_course_book', slug=mc.slug, lang='en') }}" class="btn-primary" style="flex: 1; justify-content: center; font-size: 11.5px; padding: 6px 10px;">English Notes</a>
+                            <a href="{{ url_for('vision.read_course_book', slug=mc.slug, lang='hi') }}" class="btn-outline" style="flex: 1; justify-content: center; font-size: 11.5px; padding: 6px 10px;">Hindi Notes</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* =========================================================================
+   INTERACTIVE VISION & VIDEO PROCESSING ENGINE
+   ========================================================================= */
+
+let currentLabMode = 'image';
+let currentFilter = 'normal';
+let activeBenchmark = 'lena';
+let originalImageData = null;
+let currentBrightness = 0;
+let currentContrast = 1.0;
+let currentThreshCutoff = 128;
+
+const origCanvas = document.getElementById('origCanvas');
+const origCtx = origCanvas.getContext('2d');
+const procCanvas = document.getElementById('procCanvas');
+const procCtx = procCanvas.getContext('2d');
+const histCanvas = document.getElementById('histCanvas');
+const histCtx = histCanvas.getContext('2d');
+
+/* Video stream globals */
+let videoStream = null;
+let isVideoRunning = false;
+let videoFilter = 'normal';
+let animFrameId = null;
+let lastFrameTime = performance.now();
+let frameCount = 0;
+let lastFpsUpdate = performance.now();
+let prevVideoFrameData = null;
+const videoCanvas = document.getElementById('videoCanvas');
+const videoCtx = videoCanvas.getContext('2d');
+const hiddenVideo = document.getElementById('hiddenSourceVideo');
+
+/* --- Mode Switcher --- */
+function switchLabMode(mode) {
+    currentLabMode = mode;
+    document.getElementById('tabImageMode').classList.toggle('active', mode === 'image');
+    document.getElementById('tabVideoMode').classList.toggle('active', mode === 'video');
+    document.getElementById('imageLabSection').style.display = (mode === 'image') ? 'grid' : 'none';
+    document.getElementById('videoLabSection').style.display = (mode === 'video') ? 'grid' : 'none';
+
+    if (mode === 'video' && !isVideoRunning) {
+        startSimulatedVideoStream();
+    }
+}
+
+/* --- Procedural Benchmark Generators --- */
+function drawBenchmark(name) {
+    const W = origCanvas.width, H = origCanvas.height;
+    origCtx.clearRect(0, 0, W, H);
+
+    if (name === 'lena') {
+        // High fidelity test portrait benchmark
+        const grad = origCtx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#f97316');
+        grad.addColorStop(0.3, '#ec4899');
+        grad.addColorStop(0.6, '#8b5cf6');
+        grad.addColorStop(1, '#3b82f6');
+        origCtx.fillStyle = grad;
+        origCtx.fillRect(0, 0, W, H);
+
+        // Subject features & contours
+        origCtx.fillStyle = '#fde047';
+        origCtx.beginPath();
+        origCtx.arc(W/2, H/2 - 20, 110, 0, Math.PI * 2);
+        origCtx.fill();
+
+        // Hat & plumage texture
+        origCtx.fillStyle = '#be185d';
+        origCtx.beginPath();
+        origCtx.ellipse(W/2, H/2 - 110, 150, 45, Math.PI/12, 0, Math.PI * 2);
+        origCtx.fill();
+
+        // Eyes and facial landmarks
+        origCtx.fillStyle = '#1e293b';
+        origCtx.beginPath();
+        origCtx.arc(W/2 - 40, H/2 - 30, 12, 0, Math.PI * 2);
+        origCtx.arc(W/2 + 40, H/2 - 30, 12, 0, Math.PI * 2);
+        origCtx.fill();
+
+        // High frequency feather patterns
+        origCtx.strokeStyle = 'rgba(255,255,255,0.7)';
+        origCtx.lineWidth = 2;
+        for (let i = 0; i < 28; i++) {
+            origCtx.beginPath();
+            origCtx.moveTo(W/2 - 120 + i * 9, H/2 - 130);
+            origCtx.bezierCurveTo(W/2 - 80 + i * 8, H/2 - 200, W/2 + i * 5, H/2 - 180, W/2 + 70 + i * 6, H/2 - 100);
+            origCtx.stroke();
+        }
+    } else if (name === 'mri') {
+        // Medical Brain MRI Scan Benchmark
+        origCtx.fillStyle = '#050711';
+        origCtx.fillRect(0, 0, W, H);
+
+        // Skull contour
+        origCtx.strokeStyle = '#e2e8f0';
+        origCtx.lineWidth = 14;
+        origCtx.beginPath();
+        origCtx.ellipse(W/2, H/2, 160, 200, 0, 0, Math.PI * 2);
+        origCtx.stroke();
+
+        // Brain parenchyma & gyri
+        const bGrad = origCtx.createRadialGradient(W/2, H/2, 10, W/2, H/2, 140);
+        bGrad.addColorStop(0, '#94a3b8');
+        bGrad.addColorStop(0.5, '#475569');
+        bGrad.addColorStop(0.85, '#1e293b');
+        bGrad.addColorStop(1, '#050711');
+        origCtx.fillStyle = bGrad;
+        origCtx.beginPath();
+        origCtx.ellipse(W/2, H/2, 145, 185, 0, 0, Math.PI * 2);
+        origCtx.fill();
+
+        // Ventricles (fluid - low intensity)
+        origCtx.fillStyle = '#050711';
+        origCtx.beginPath();
+        origCtx.ellipse(W/2 - 30, H/2 - 10, 22, 50, -0.3, 0, Math.PI * 2);
+        origCtx.ellipse(W/2 + 30, H/2 - 10, 22, 50, 0.3, 0, Math.PI * 2);
+        origCtx.fill();
+
+        // Hyperintense Tumor Lesion (for segmentation challenge)
+        origCtx.fillStyle = '#ffffff';
+        origCtx.beginPath();
+        origCtx.arc(W/2 + 65, H/2 + 40, 24, 0, Math.PI * 2);
+        origCtx.fill();
+    } else if (name === 'road') {
+        // Autonomous Driving Road Scene
+        // Sky
+        const sky = origCtx.createLinearGradient(0, 0, 0, H/2);
+        sky.addColorStop(0, '#0284c7');
+        sky.addColorStop(1, '#bae6fd');
+        origCtx.fillStyle = sky;
+        origCtx.fillRect(0, 0, W, H/2);
+
+        // Asphalt Road perspective
+        origCtx.fillStyle = '#334155';
+        origCtx.beginPath();
+        origCtx.moveTo(W/2 - 40, H/2);
+        origCtx.lineTo(W/2 + 40, H/2);
+        origCtx.lineTo(W, H);
+        origCtx.lineTo(0, H);
+        origCtx.closePath();
+        origCtx.fill();
+
+        // Lane markings
+        origCtx.strokeStyle = '#facc15';
+        origCtx.lineWidth = 8;
+        origCtx.setLineDash([30, 20]);
+        origCtx.beginPath();
+        origCtx.moveTo(W/2, H/2);
+        origCtx.lineTo(W/2, H);
+        origCtx.stroke();
+        origCtx.setLineDash([]);
+
+        // Ahead vehicle bounding box target
+        origCtx.fillStyle = '#dc2626';
+        origCtx.fillRect(W/2 - 35, H/2 + 60, 70, 50);
+        origCtx.fillStyle = '#1e293b';
+        origCtx.fillRect(W/2 - 30, H/2 + 90, 18, 18);
+        origCtx.fillRect(W/2 + 12, H/2 + 90, 18, 18);
+    } else if (name === 'pcb') {
+        // Electronic Circuit PCB
+        origCtx.fillStyle = '#064e3b';
+        origCtx.fillRect(0, 0, W, H);
+
+        // Copper traces
+        origCtx.strokeStyle = '#fbbf24';
+        origCtx.lineWidth = 4;
+        for (let y = 30; y < H; y += 40) {
+            origCtx.beginPath();
+            origCtx.moveTo(20, y);
+            origCtx.lineTo(W/3, y);
+            origCtx.lineTo(W/2, y + 20);
+            origCtx.lineTo(W - 40, y + 20);
+            origCtx.stroke();
+
+            // Solder pads
+            origCtx.fillStyle = '#f59e0b';
+            origCtx.beginPath();
+            origCtx.arc(W/3, y, 7, 0, Math.PI * 2);
+            origCtx.arc(W - 40, y + 20, 7, 0, Math.PI * 2);
+            origCtx.fill();
+        }
+
+        // IC Chip
+        origCtx.fillStyle = '#0f172a';
+        origCtx.fillRect(W/2 - 60, H/2 - 60, 120, 120);
+        origCtx.fillStyle = '#cbd5e1';
+        origCtx.font = 'bold 12px monospace';
+        origCtx.fillText('AI-DIP-X1', W/2 - 35, H/2 + 4);
+    } else if (name === 'satellite') {
+        // Satellite Aerial Map (Coastline & Roads)
+        origCtx.fillStyle = '#1e3a8a'; // Ocean
+        origCtx.fillRect(0, 0, W, H);
+
+        // Coastline landmass
+        origCtx.fillStyle = '#15803d';
+        origCtx.beginPath();
+        origCtx.moveTo(W/2, 0);
+        origCtx.bezierCurveTo(W/3, H/3, W/1.5, H/2, W/2, H);
+        origCtx.lineTo(W, H);
+        origCtx.lineTo(W, 0);
+        origCtx.closePath();
+        origCtx.fill();
+
+        // City roads grid
+        origCtx.strokeStyle = '#e2e8f0';
+        origCtx.lineWidth = 3;
+        for (let r = 50; r < W; r += 60) {
+            origCtx.beginPath();
+            origCtx.moveTo(W/2 + 20, r);
+            origCtx.lineTo(W - 20, r);
+            origCtx.stroke();
+        }
+    } else if (name === 'space') {
+        // Deep Space Hubble Nebula
+        origCtx.fillStyle = '#020617';
+        origCtx.fillRect(0, 0, W, H);
+
+        const neb = origCtx.createRadialGradient(W/2, H/2, 20, W/2, H/2, 220);
+        neb.addColorStop(0, '#a855f7');
+        neb.addColorStop(0.4, '#3b82f6');
+        neb.addColorStop(0.8, '#06b6d4');
+        neb.addColorStop(1, 'transparent');
+        origCtx.fillStyle = neb;
+        origCtx.fillRect(0, 0, W, H);
+
+        // Point stars
+        origCtx.fillStyle = '#ffffff';
+        for (let i = 0; i < 90; i++) {
+            const sx = (i * 123) % W, sy = (i * 321) % H;
+            origCtx.beginPath();
+            origCtx.arc(sx, sy, (i % 3) + 1, 0, Math.PI * 2);
+            origCtx.fill();
+        }
+    }
+
+    originalImageData = origCtx.getImageData(0, 0, W, H);
+    applyFilter(currentFilter);
+}
+
+function loadBenchmark(name) {
+    activeBenchmark = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    drawBenchmark(name);
+}
+
+function handleImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+            origCanvas.width = 512;
+            origCanvas.height = 512;
+            procCanvas.width = 512;
+            procCanvas.height = 512;
+            origCtx.drawImage(img, 0, 0, 512, 512);
+            originalImageData = origCtx.getImageData(0, 0, 512, 512);
+            document.getElementById('origDimsLabel').innerText = `${img.width} x ${img.height}`;
+            applyFilter(currentFilter);
+        };
+        img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+/* --- Core DIP 2D Convolution & Filter Algorithms --- */
+function applyFilter(filterName) {
+    currentFilter = filterName;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    const btn = document.querySelector(`[data-filter="${filterName}"]`);
+    if (btn) btn.classList.add('active');
+
+    // Toggle threshold slider visibility
+    const threshSlider = document.getElementById('thresholdSliderContainer');
+    threshSlider.style.display = (filterName === 'binary_thresh') ? 'block' : 'none';
+
+    if (!originalImageData) return;
+
+    const W = origCanvas.width, H = origCanvas.height;
+    const src = originalImageData.data;
+    const output = procCtx.createImageData(W, H);
+    const dst = output.data;
+
+    document.getElementById('activeFilterHeading').innerText = `Active Filter: ${filterName.toUpperCase()} — 2D Convolution & Pixel Transform`;
+
+    // Apply brightness and contrast factors
+    const contrastFactor = currentContrast;
+    const brightnessVal = currentBrightness;
+
+    function adjustPixel(val) {
+        return Math.min(255, Math.max(0, contrastFactor * (val - 128) + 128 + brightnessVal));
+    }
+
+    if (filterName === 'normal') {
+        for (let i = 0; i < src.length; i += 4) {
+            dst[i]   = adjustPixel(src[i]);
+            dst[i+1] = adjustPixel(src[i+1]);
+            dst[i+2] = adjustPixel(src[i+2]);
+            dst[i+3] = src[i+3];
+        }
+    } else if (filterName === 'grayscale') {
+        // Luminance weighting: 0.299R + 0.587G + 0.114B
+        for (let i = 0; i < src.length; i += 4) {
+            const gray = adjustPixel(0.299 * src[i] + 0.587 * src[i+1] + 0.114 * src[i+2]);
+            dst[i] = dst[i+1] = dst[i+2] = gray;
+            dst[i+3] = src[i+3];
+        }
+    } else if (filterName === 'invert') {
+        // Negative transformation: s = 255 - r
+        for (let i = 0; i < src.length; i += 4) {
+            dst[i]   = adjustPixel(255 - src[i]);
+            dst[i+1] = adjustPixel(255 - src[i+1]);
+            dst[i+2] = adjustPixel(255 - src[i+2]);
+            dst[i+3] = src[i+3];
+        }
+    } else if (filterName === 'sepia') {
+        for (let i = 0; i < src.length; i += 4) {
+            const r = src[i], g = src[i+1], b = src[i+2];
+            dst[i]   = adjustPixel(0.393 * r + 0.769 * g + 0.189 * b);
+            dst[i+1] = adjustPixel(0.349 * r + 0.686 * g + 0.168 * b);
+            dst[i+2] = adjustPixel(0.272 * r + 0.534 * g + 0.131 * b);
+            dst[i+3] = src[i+3];
+        }
+    } else if (filterName === 'red_ch') {
+        for (let i = 0; i < src.length; i += 4) {
+            dst[i] = adjustPixel(src[i]); dst[i+1] = 0; dst[i+2] = 0; dst[i+3] = src[i+3];
+        }
+    } else if (filterName === 'green_ch') {
+        for (let i = 0; i < src.length; i += 4) {
+            dst[i] = 0; dst[i+1] = adjustPixel(src[i+1]); dst[i+2] = 0; dst[i+3] = src[i+3];
+        }
+    } else if (filterName === 'blue_ch') {
+        for (let i = 0; i < src.length; i += 4) {
+            dst[i] = 0; dst[i+1] = 0; dst[i+2] = adjustPixel(src[i+2]); dst[i+3] = src[i+3];
+        }
+    } else if (filterName === 'binary_thresh') {
+        const T = currentThreshCutoff;
+        for (let i = 0; i < src.length; i += 4) {
+            const gray = 0.299 * src[i] + 0.587 * src[i+1] + 0.114 * src[i+2];
+            const val = gray >= T ? 255 : 0;
+            dst[i] = dst[i+1] = dst[i+2] = val;
+            dst[i+3] = src[i+3];
+        }
+    } else if (filterName === 'otsu_thresh') {
+        // Compute Otsu's optimal binarization threshold
+        const hist = new Array(256).fill(0);
+        const totalPixels = W * H;
+        for (let i = 0; i < src.length; i += 4) {
+            const g = Math.round(0.299 * src[i] + 0.587 * src[i+1] + 0.114 * src[i+2]);
+            hist[g]++;
+        }
+        let sum = 0;
+        for (let t = 0; t < 256; t++) sum += t * hist[t];
+        let sumB = 0, wB = 0, wF = 0, maxVar = 0, otsuT = 128;
+        for (let t = 0; t < 256; t++) {
+            wB += hist[t];
+            if (wB === 0) continue;
+            wF = totalPixels - wB;
+            if (wF === 0) break;
+            sumB += t * hist[t];
+            const mB = sumB / wB;
+            const mF = (sum - sumB) / wF;
+            const betweenVar = wB * wF * (mB - mF) * (mB - mF);
+            if (betweenVar > maxVar) { maxVar = betweenVar; otsuT = t; }
+        }
+        for (let i = 0; i < src.length; i += 4) {
+            const gray = 0.299 * src[i] + 0.587 * src[i+1] + 0.114 * src[i+2];
+            const val = gray >= otsuT ? 255 : 0;
+            dst[i] = dst[i+1] = dst[i+2] = val;
+            dst[i+3] = src[i+3];
+        }
+    } else if (filterName === 'hist_eq') {
+        // Global Histogram Equalization
+        const hist = new Array(256).fill(0);
+        for (let i = 0; i < src.length; i += 4) {
+            const g = Math.round(0.299 * src[i] + 0.587 * src[i+1] + 0.114 * src[i+2]);
+            hist[g]++;
+        }
+        // CDF
+        const cdf = new Array(256).fill(0);
+        cdf[0] = hist[0];
+        for (let i = 1; i < 256; i++) cdf[i] = cdf[i-1] + hist[i];
+        const cdfMin = cdf.find(v => v > 0) || 1;
+        const total = W * H;
+        const map = new Uint8Array(256);
+        for (let i = 0; i < 256; i++) {
+            map[i] = Math.round(((cdf[i] - cdfMin) / (total - cdfMin)) * 255);
+        }
+        for (let i = 0; i < src.length; i += 4) {
+            const g = Math.round(0.299 * src[i] + 0.587 * src[i+1] + 0.114 * src[i+2]);
+            const val = map[g];
+            dst[i] = dst[i+1] = dst[i+2] = val;
+            dst[i+3] = src[i+3];
+        }
+    } else if (['sobel_mag', 'sobel_x', 'sobel_y', 'prewitt', 'laplacian', 'canny', 'box_blur', 'gaussian_blur', 'sharpen', 'emboss', 'dilation', 'erosion', 'morph_grad', 'median_blur'].includes(filterName)) {
+        // 2D Spatial Convolution Kernels
+        applySpatialKernel(filterName, src, dst, W, H);
+    }
+
+    procCtx.putImageData(output, 0, 0);
+    renderHistogram(output);
+    fetchPythonSnippet(filterName);
+}
+
+/* Spatial Convolution Kernel Executor */
+function applySpatialKernel(filterName, src, dst, W, H) {
+    const grayBuf = new Uint8Array(W * H);
+    for (let i = 0, j = 0; i < src.length; i += 4, j++) {
+        grayBuf[j] = Math.round(0.299 * src[i] + 0.587 * src[i+1] + 0.114 * src[i+2]);
+    }
+
+    if (filterName === 'box_blur') {
+        const k = 1 / 9;
+        const kernel = [k, k, k, k, k, k, k, k, k];
+        runConvolution3x3(grayBuf, dst, kernel, W, H);
+    } else if (filterName === 'gaussian_blur') {
+        const kernel = [
+            1/16, 2/16, 1/16,
+            2/16, 4/16, 2/16,
+            1/16, 2/16, 1/16
+        ];
+        runConvolution3x3(grayBuf, dst, kernel, W, H);
+    } else if (filterName === 'sharpen') {
+        const kernel = [
+             0, -1,  0,
+            -1,  5, -1,
+             0, -1,  0
+        ];
+        runConvolution3x3(grayBuf, dst, kernel, W, H);
+    } else if (filterName === 'emboss') {
+        const kernel = [
+            -2, -1,  0,
+            -1,  1,  1,
+             0,  1,  2
+        ];
+        runConvolution3x3(grayBuf, dst, kernel, W, H, 128);
+    } else if (filterName === 'sobel_x') {
+        const kx = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
+        runConvolution3x3(grayBuf, dst, kx, W, H, 0, true);
+    } else if (filterName === 'sobel_y') {
+        const ky = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+        runConvolution3x3(grayBuf, dst, ky, W, H, 0, true);
+    } else if (filterName === 'sobel_mag') {
+        // Sobel Gradient Magnitude: sqrt(Gx^2 + Gy^2)
+        const kx = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
+        const ky = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+        for (let y = 1; y < H - 1; y++) {
+            for (let x = 1; x < W - 1; x++) {
+                let gx = 0, gy = 0;
+                for (let ky_idx = -1; ky_idx <= 1; ky_idx++) {
+                    for (let kx_idx = -1; kx_idx <= 1; kx_idx++) {
+                        const pixel = grayBuf[(y + ky_idx) * W + (x + kx_idx)];
+                        const kIndex = (ky_idx + 1) * 3 + (kx_idx + 1);
+                        gx += pixel * kx[kIndex];
+                        gy += pixel * ky[kIndex];
+                    }
+                }
+                const mag = Math.min(255, Math.round(Math.sqrt(gx * gx + gy * gy)));
+                const idx = (y * W + x) * 4;
+                dst[idx] = dst[idx+1] = dst[idx+2] = mag;
+                dst[idx+3] = 255;
+            }
+        }
+    } else if (filterName === 'prewitt') {
+        const kx = [-1, 0, 1, -1, 0, 1, -1, 0, 1];
+        const ky = [-1, -1, -1, 0, 0, 0, 1, 1, 1];
+        for (let y = 1; y < H - 1; y++) {
+            for (let x = 1; x < W - 1; x++) {
+                let gx = 0, gy = 0;
+                for (let ky_idx = -1; ky_idx <= 1; ky_idx++) {
+                    for (let kx_idx = -1; kx_idx <= 1; kx_idx++) {
+                        const pixel = grayBuf[(y + ky_idx) * W + (x + kx_idx)];
+                        const kIndex = (ky_idx + 1) * 3 + (kx_idx + 1);
+                        gx += pixel * kx[kIndex];
+                        gy += pixel * ky[kIndex];
+                    }
+                }
+                const mag = Math.min(255, Math.round(Math.sqrt(gx * gx + gy * gy)));
+                const idx = (y * W + x) * 4;
+                dst[idx] = dst[idx+1] = dst[idx+2] = mag;
+                dst[idx+3] = 255;
+            }
+        }
+    } else if (filterName === 'laplacian') {
+        const kernel = [
+             0,  1,  0,
+             1, -4,  1,
+             0,  1,  0
+        ];
+        runConvolution3x3(grayBuf, dst, kernel, W, H, 0, true);
+    } else if (filterName === 'canny') {
+        // Canny pipeline simulation: Sobel mag + Non-max suppression & Dual Hysteresis
+        const kx = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
+        const ky = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+        const magBuf = new Float32Array(W * H);
+        const lowT = 30, highT = 80;
+
+        for (let y = 1; y < H - 1; y++) {
+            for (let x = 1; x < W - 1; x++) {
+                let gx = 0, gy = 0;
+                for (let j = -1; j <= 1; j++) {
+                    for (let i = -1; i <= 1; i++) {
+                        const p = grayBuf[(y + j) * W + (x + i)];
+                        const kIdx = (j + 1) * 3 + (i + 1);
+                        gx += p * kx[kIdx];
+                        gy += p * ky[kIdx];
+                    }
+                }
+                magBuf[y * W + x] = Math.sqrt(gx * gx + gy * gy);
+            }
+        }
+        for (let y = 1; y < H - 1; y++) {
+            for (let x = 1; x < W - 1; x++) {
+                const m = magBuf[y * W + x];
+                let val = 0;
+                if (m >= highT) {
+                    val = 255; // Strong edge
+                } else if (m >= lowT) {
+                    // Check if adjacent to high threshold edge
+                    const isConnected = (
+                        magBuf[(y-1)*W + x] >= highT || magBuf[(y+1)*W + x] >= highT ||
+                        magBuf[y*W + (x-1)] >= highT || magBuf[y*W + (x+1)] >= highT
+                    );
+                    val = isConnected ? 255 : 0;
+                }
+                const idx = (y * W + x) * 4;
+                dst[idx] = dst[idx+1] = dst[idx+2] = val;
+                dst[idx+3] = 255;
+            }
+        }
+    } else if (filterName === 'dilation') {
+        // Morphological Dilation: Max neighbor in 3x3 structuring element
+        for (let y = 1; y < H - 1; y++) {
+            for (let x = 1; x < W - 1; x++) {
+                let maxVal = 0;
+                for (let j = -1; j <= 1; j++) {
+                    for (let i = -1; i <= 1; i++) {
+                        maxVal = Math.max(maxVal, grayBuf[(y + j) * W + (x + i)]);
+                    }
+                }
+                const idx = (y * W + x) * 4;
+                dst[idx] = dst[idx+1] = dst[idx+2] = maxVal;
+                dst[idx+3] = 255;
+            }
+        }
+    } else if (filterName === 'erosion') {
+        // Morphological Erosion: Min neighbor in 3x3 structuring element
+        for (let y = 1; y < H - 1; y++) {
+            for (let x = 1; x < W - 1; x++) {
+                let minVal = 255;
+                for (let j = -1; j <= 1; j++) {
+                    for (let i = -1; i <= 1; i++) {
+                        minVal = Math.min(minVal, grayBuf[(y + j) * W + (x + i)]);
+                    }
+                }
+                const idx = (y * W + x) * 4;
+                dst[idx] = dst[idx+1] = dst[idx+2] = minVal;
+                dst[idx+3] = 255;
+            }
+        }
+    } else if (filterName === 'morph_grad') {
+        // Morphological Gradient: Dilation - Erosion
+        for (let y = 1; y < H - 1; y++) {
+            for (let x = 1; x < W - 1; x++) {
+                let maxVal = 0, minVal = 255;
+                for (let j = -1; j <= 1; j++) {
+                    for (let i = -1; i <= 1; i++) {
+                        const val = grayBuf[(y + j) * W + (x + i)];
+                        if (val > maxVal) maxVal = val;
+                        if (val < minVal) minVal = val;
+                    }
+                }
+                const grad = Math.min(255, maxVal - minVal);
+                const idx = (y * W + x) * 4;
+                dst[idx] = dst[idx+1] = dst[idx+2] = grad;
+                dst[idx+3] = 255;
+            }
+        }
+    } else if (filterName === 'median_blur') {
+        // 3x3 Median Filter
+        const arr = new Uint8Array(9);
+        for (let y = 1; y < H - 1; y++) {
+            for (let x = 1; x < W - 1; x++) {
+                let count = 0;
+                for (let j = -1; j <= 1; j++) {
+                    for (let i = -1; i <= 1; i++) {
+                        arr[count++] = grayBuf[(y + j) * W + (x + i)];
+                    }
+                }
+                arr.sort();
+                const median = arr[4];
+                const idx = (y * W + x) * 4;
+                dst[idx] = dst[idx+1] = dst[idx+2] = median;
+                dst[idx+3] = 255;
+            }
+        }
+    }
+}
+
+function runConvolution3x3(src, dst, kernel, W, H, offset = 0, absVal = false) {
+    for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+            let sum = 0;
+            for (let ky = -1; ky <= 1; ky++) {
+                for (let kx = -1; kx <= 1; kx++) {
+                    const pixel = src[(y + ky) * W + (x + kx)];
+                    const kWeight = kernel[(ky + 1) * 3 + (kx + 1)];
+                    sum += pixel * kWeight;
+                }
+            }
+            if (absVal) sum = Math.abs(sum);
+            sum += offset;
+            const finalVal = Math.min(255, Math.max(0, Math.round(sum)));
+            const idx = (y * W + x) * 4;
+            dst[idx] = dst[idx+1] = dst[idx+2] = finalVal;
+            dst[idx+3] = 255;
+        }
+    }
+}
+
+/* --- Dynamic Histogram Renderer --- */
+function renderHistogram(imageData) {
+    const data = imageData.data;
+    const rHist = new Array(256).fill(0);
+    const gHist = new Array(256).fill(0);
+    const bHist = new Array(256).fill(0);
+
+    for (let i = 0; i < data.length; i += 4) {
+        rHist[data[i]]++;
+        gHist[data[i+1]]++;
+        bHist[data[i+2]]++;
+    }
+
+    const maxCount = Math.max(...rHist, ...gHist, ...bHist) || 1;
+    const HW = histCanvas.width, HH = histCanvas.height;
+    histCtx.clearRect(0, 0, HW, HH);
+
+    // Draw gridlines
+    histCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+    histCtx.lineWidth = 1;
+    for (let x = 0; x < HW; x += HW/4) {
+        histCtx.beginPath(); histCtx.moveTo(x, 0); histCtx.lineTo(x, HH); histCtx.stroke();
+    }
+
+    // Draw channels curves
+    function drawCurve(hist, color) {
+        histCtx.strokeStyle = color;
+        histCtx.lineWidth = 1.5;
+        histCtx.beginPath();
+        for (let i = 0; i < 256; i++) {
+            const x = (i / 255) * HW;
+            const y = HH - (hist[i] / maxCount) * (HH - 8);
+            if (i === 0) histCtx.moveTo(x, y); else histCtx.lineTo(x, y);
+        }
+        histCtx.stroke();
+    }
+
+    drawCurve(rHist, '#ef4444');
+    drawCurve(gHist, '#22c55e');
+    drawCurve(bHist, '#38bdf8');
+}
+
+/* --- Sliders Controls --- */
+function adjustBrightness(val) {
+    currentBrightness = parseInt(val, 10);
+    document.getElementById('brightnessVal').innerText = (val > 0 ? `+${val}` : val);
+    applyFilter(currentFilter);
+}
+function adjustContrast(val) {
+    currentContrast = parseFloat(val);
+    document.getElementById('contrastVal').innerText = `${val}x`;
+    applyFilter(currentFilter);
+}
+function updateThreshValue(val) {
+    currentThreshCutoff = parseInt(val, 10);
+    document.getElementById('threshValLabel').innerText = val;
+    applyFilter('binary_thresh');
+}
+function resetImageAdjustments() {
+    currentBrightness = 0;
+    currentContrast = 1.0;
+    currentThreshCutoff = 128;
+    document.getElementById('brightnessSlider').value = 0;
+    document.getElementById('contrastSlider').value = 1.0;
+    document.getElementById('threshSlider').value = 128;
+    document.getElementById('brightnessVal').innerText = '0';
+    document.getElementById('contrastVal').innerText = '1.0x';
+    document.getElementById('threshValLabel').innerText = '128';
+    applyFilter('normal');
+}
+function downloadProcessedImage() {
+    const link = document.createElement('a');
+    link.download = `smartedu_vision_${currentFilter}.png`;
+    link.href = procCanvas.toDataURL('image/png');
+    link.click();
+}
+
+/* Fetch Python code snippet */
+function fetchPythonSnippet(filterType) {
+    fetch('/vision-lab/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            filter: filterType,
+            width: origCanvas.width,
+            height: origCanvas.height
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.python_code) {
+            document.getElementById('pythonCodeSnippet').innerHTML = `<code>${escapeHtml(data.python_code)}</code>`;
+        }
+    })
+    .catch(() => {});
+}
+
+function copyPythonCode(type = 'image') {
+    const id = type === 'video' ? 'pythonVideoCodeSnippet' : 'pythonCodeSnippet';
+    const text = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Python OpenCV code copied to clipboard!');
+    });
+}
+
+function escapeHtml(string) {
+    return String(string).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* =========================================================================
+   REAL-TIME VIDEO STREAM ENGINE
+   ========================================================================= */
+
+function applyVideoFilter(vFilter) {
+    videoFilter = vFilter;
+    document.querySelectorAll('[data-vfilter]').forEach(b => b.classList.remove('active'));
+    const btn = document.querySelector(`[data-vfilter="${vFilter}"]`);
+    if (btn) btn.classList.add('active');
+}
+
+function startWebcamStream() {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } })
+            .then(stream => {
+                videoStream = stream;
+                hiddenVideo.srcObject = stream;
+                hiddenVideo.play();
+                isVideoRunning = true;
+                document.getElementById('videoStatusTag').innerText = '● Live Webcam Active';
+                document.getElementById('videoStatusTag').style.color = '#22c55e';
+                startVideoRenderLoop();
+            })
+            .catch(err => {
+                alert('Webcam permission not granted or camera not found. Starting autonomous driving simulation instead.');
+                startSimulatedVideoStream();
+            });
+    } else {
+        startSimulatedVideoStream();
+    }
+}
+
+function startSimulatedVideoStream() {
+    stopVideoStream();
+    isVideoRunning = true;
+    document.getElementById('videoStatusTag').innerText = '● Autonomous Driving Feed (Simulated)';
+    document.getElementById('videoStatusTag').style.color = '#38bdf8';
+
+    // Canvas simulation step
+    let carX = 200, carSpeed = 2;
+    function simFrame() {
+        if (!isVideoRunning) return;
+        const VW = videoCanvas.width, VH = videoCanvas.height;
+
+        // Draw dynamic simulation frame on hidden canvas
+        videoCtx.fillStyle = '#0f172a';
+        videoCtx.fillRect(0, 0, VW, VH);
+
+        // Road
+        videoCtx.fillStyle = '#1e293b';
+        videoCtx.beginPath();
+        videoCtx.moveTo(VW/2 - 40, VH/3);
+        videoCtx.lineTo(VW/2 + 40, VH/3);
+        videoCtx.lineTo(VW, VH);
+        videoCtx.lineTo(0, VH);
+        videoCtx.closePath();
+        videoCtx.fill();
+
+        // Moving lane markers
+        const offset = (Date.now() / 15) % 40;
+        videoCtx.strokeStyle = '#facc15';
+        videoCtx.lineWidth = 6;
+        videoCtx.setLineDash([25, 25]);
+        videoCtx.lineDashOffset = -offset;
+        videoCtx.beginPath();
+        videoCtx.moveTo(VW/2, VH/3);
+        videoCtx.lineTo(VW/2, VH);
+        videoCtx.stroke();
+        videoCtx.setLineDash([]);
+
+        // Moving obstacle vehicle
+        carX += carSpeed;
+        if (carX > 380 || carX < 140) carSpeed *= -1;
+        videoCtx.fillStyle = '#dc2626';
+        videoCtx.fillRect(carX, VH/2 + 20, 60, 40);
+        videoCtx.fillStyle = '#38bdf8';
+        videoCtx.fillRect(carX + 10, VH/2 + 25, 40, 15);
+
+        // Process frame with active video filter
+        processCurrentVideoFrame();
+        updateFpsTelemetry();
+        animFrameId = requestAnimationFrame(simFrame);
+    }
+    animFrameId = requestAnimationFrame(simFrame);
+}
+
+function handleVideoUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    stopVideoStream();
+    const url = URL.createObjectURL(file);
+    hiddenVideo.srcObject = null;
+    hiddenVideo.src = url;
+    hiddenVideo.loop = true;
+    hiddenVideo.play();
+    isVideoRunning = true;
+    document.getElementById('videoStatusTag').innerText = `● File Stream: ${file.name}`;
+    document.getElementById('videoStatusTag').style.color = '#a855f7';
+    startVideoRenderLoop();
+}
+
+function startVideoRenderLoop() {
+    function render() {
+        if (!isVideoRunning) return;
+        if (hiddenVideo.readyState === hiddenVideo.HAVE_ENOUGH_DATA) {
+            videoCtx.drawImage(hiddenVideo, 0, 0, videoCanvas.width, videoCanvas.height);
+            processCurrentVideoFrame();
+            updateFpsTelemetry();
+        }
+        animFrameId = requestAnimationFrame(render);
+    }
+    animFrameId = requestAnimationFrame(render);
+}
+
+function processCurrentVideoFrame() {
+    const VW = videoCanvas.width, VH = videoCanvas.height;
+    const frame = videoCtx.getImageData(0, 0, VW, VH);
+    const data = frame.data;
+
+    if (videoFilter === 'normal') {
+        // Leave as is
+    } else if (videoFilter === 'sobel_edges') {
+        // Real-time Sobel on Video
+        const gray = new Uint8Array(VW * VH);
+        for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+            gray[j] = (data[i] * 77 + data[i+1] * 150 + data[i+2] * 29) >> 8;
+        }
+        for (let y = 1; y < VH - 1; y += 2) {
+            for (let x = 1; x < VW - 1; x += 2) {
+                const gx = -gray[(y-1)*VW + (x-1)] + gray[(y-1)*VW + (x+1)]
+                           -2*gray[y*VW + (x-1)]     + 2*gray[y*VW + (x+1)]
+                           -gray[(y+1)*VW + (x-1)] + gray[(y+1)*VW + (x+1)];
+                const gy = -gray[(y-1)*VW + (x-1)] - 2*gray[(y-1)*VW + x] - gray[(y-1)*VW + (x+1)]
+                           +gray[(y+1)*VW + (x-1)] + 2*gray[(y+1)*VW + x] + gray[(y+1)*VW + (x+1)];
+                const mag = Math.min(255, Math.abs(gx) + Math.abs(gy));
+                const idx = (y * VW + x) * 4;
+                data[idx] = 0;
+                data[idx+1] = mag; // Green radar HUD style
+                data[idx+2] = mag > 120 ? 255 : 0;
+            }
+        }
+        videoCtx.putImageData(frame, 0, 0);
+    } else if (videoFilter === 'motion_diff') {
+        // Temporal Frame Differencing
+        if (prevVideoFrameData) {
+            let motionPixels = 0;
+            const sens = parseInt(document.getElementById('motionSensSlider').value, 10);
+            for (let i = 0; i < data.length; i += 4) {
+                const diff = Math.abs(data[i] - prevVideoFrameData[i]) +
+                             Math.abs(data[i+1] - prevVideoFrameData[i+1]) +
+                             Math.abs(data[i+2] - prevVideoFrameData[i+2]);
+                if (diff > sens * 3) {
+                    motionPixels++;
+                    data[i] = 239; data[i+1] = 68; data[i+2] = 68; // Highlight motion in red
+                } else {
+                    data[i] = data[i] >> 1; data[i+1] = data[i+1] >> 1; data[i+2] = data[i+2] >> 1;
+                }
+            }
+            const motionPct = Math.min(100, Math.round((motionPixels / (VW * VH)) * 100));
+            document.getElementById('hudMotionPct').innerText = `${motionPct}%`;
+            document.getElementById('hudMotionPct').style.color = motionPct > 15 ? '#ef4444' : '#22c55e';
+            videoCtx.putImageData(frame, 0, 0);
+        }
+        prevVideoFrameData = new Uint8ClampedArray(data);
+    } else if (videoFilter === 'thermal') {
+        // False-color thermal infrared mapping
+        for (let i = 0; i < data.length; i += 4) {
+            const gray = (data[i] * 77 + data[i+1] * 150 + data[i+2] * 29) >> 8;
+            // Map 0-255 to Blue -> Green -> Red -> White
+            if (gray < 85) {
+                data[i] = 0; data[i+1] = gray * 3; data[i+2] = 255;
+            } else if (gray < 170) {
+                data[i] = (gray - 85) * 3; data[i+1] = 255; data[i+2] = 255 - (gray - 85) * 3;
+            } else {
+                data[i] = 255; data[i+1] = 255 - (gray - 170) * 3; data[i+2] = (gray - 170) * 3;
+            }
+        }
+        videoCtx.putImageData(frame, 0, 0);
+    } else if (videoFilter === 'matrix') {
+        for (let i = 0; i < data.length; i += 4) {
+            const g = (data[i] * 77 + data[i+1] * 150 + data[i+2] * 29) >> 8;
+            data[i] = 0;
+            data[i+1] = g;
+            data[i+2] = g > 180 ? 255 : 0;
+        }
+        videoCtx.putImageData(frame, 0, 0);
+    } else if (videoFilter === 'ascii') {
+        // ASCII matrix renderer
+        const chars = " .:*+=#%@";
+        videoCtx.fillStyle = '#020617';
+        videoCtx.fillRect(0, 0, VW, VH);
+        videoCtx.fillStyle = '#22c55e';
+        videoCtx.font = '10px monospace';
+        const step = 10;
+        for (let y = 0; y < VH; y += step) {
+            for (let x = 0; x < VW; x += step) {
+                const idx = (y * VW + x) * 4;
+                const gray = (data[idx] * 77 + data[idx+1] * 150 + data[idx+2] * 29) >> 8;
+                const charIdx = Math.floor((gray / 256) * chars.length);
+                videoCtx.fillText(chars[charIdx], x, y);
+            }
+        }
+    } else if (videoFilter === 'face_detect') {
+        // Face detection tracker simulation box
+        videoCtx.putImageData(frame, 0, 0);
+        videoCtx.strokeStyle = '#22c55e';
+        videoCtx.lineWidth = 3;
+        const boxX = VW/2 - 70, boxY = VH/3 - 40, boxW = 140, boxH = 170;
+        videoCtx.strokeRect(boxX, boxY, boxW, boxH);
+        videoCtx.fillStyle = 'rgba(34, 197, 94, 0.8)';
+        videoCtx.fillRect(boxX, boxY - 22, 100, 22);
+        videoCtx.fillStyle = '#000';
+        videoCtx.font = 'bold 11px sans-serif';
+        videoCtx.fillText('TARGET: 98.4%', boxX + 6, boxY - 6);
+    }
+}
+
+function updateFpsTelemetry() {
+    frameCount++;
+    const now = performance.now();
+    document.getElementById('hudFrameCount').innerText = frameCount;
+
+    if (now - lastFpsUpdate >= 500) {
+        const fps = Math.round((frameCount / (now - lastFpsUpdate)) * 1000);
+        document.getElementById('hudFps').innerText = `${Math.min(60, fps)} FPS`;
+        frameCount = 0;
+        lastFpsUpdate = now;
+    }
+}
+
+function captureVideoKeyframe() {
+    const link = document.createElement('a');
+    link.download = `smartedu_video_keyframe_${Date.now()}.png`;
+    link.href = videoCanvas.toDataURL('image/png');
+    link.click();
+}
+
+function stopVideoStream() {
+    isVideoRunning = false;
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    if (videoStream) {
+        videoStream.getTracks().forEach(t => t.stop());
+        videoStream = null;
+    }
+    if (hiddenVideo) {
+        hiddenVideo.pause();
+        hiddenVideo.src = '';
+    }
+    document.getElementById('videoStatusTag').innerText = '○ Stream Paused';
+    document.getElementById('videoStatusTag').style.color = '#94a3b8';
+}
+
+/* Initialization */
+window.addEventListener('DOMContentLoaded', () => {
+    drawBenchmark('lena');
+});
+</script>
+{% endblock %}

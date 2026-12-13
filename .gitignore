@@ -45,3 +45,11 @@ smart_education.db
 *.swo
 Thumbs.db
 Desktop.ini
+
+# Node / Capacitor / Android build artifacts
+node_modules/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/

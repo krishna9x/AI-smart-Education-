@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% block title %}{{ module.title }} | BPT Practical Lab{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1460px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+        <a href="{{ url_for('bpt.practicals_index') }}" style="color: #00d4ff; font-size: 13.5px; font-weight: 600;">
+            <i class="fa-solid fa-arrow-left"></i> All BPT Practical Labs
+        </a>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <a href="{{ url_for('bpt.practical_detail', slug=module.slug, lang='all') }}" class="badge {% if current_lang == 'all' %}badge-success{% else %}badge-info{% endif %}" style="text-decoration:none; padding: 5px 10px;">All</a>
+            <a href="{{ url_for('bpt.practical_detail', slug=module.slug, lang='en') }}" class="badge {% if current_lang == 'en' %}badge-success{% else %}badge-info{% endif %}" style="text-decoration:none; padding: 5px 10px;">English</a>
+            <a href="{{ url_for('bpt.practical_detail', slug=module.slug, lang='hi') }}" class="badge {% if current_lang == 'hi' %}badge-success{% else %}badge-info{% endif %}" style="text-decoration:none; padding: 5px 10px;">हिन्दी</a>
+        </div>
+    </div>
+
+    <!-- Mandatory Clinical Safety Disclaimer -->
+    <div class="alert alert-warning" style="margin-bottom: 20px; border-left: 4px solid #f59e0b;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>{{ module.safety_disclaimer }}</span>
+    </div>
+
+    <div class="dashboard-grid" style="grid-template-columns: 1.7fr 1fr; gap: 22px; align-items: start;">
+        <!-- Left: Video + Protocol + SVG Diagram -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <!-- Demonstration Video Player -->
+            <div class="panel" style="padding: 0; overflow: hidden;">
+                {% if active_video %}
+                <div style="position: relative; padding-top: 56.25%; background: #040817;">
+                    <iframe id="pracVideoFrame"
+                            src="{{ active_video.embed_url }}"
+                            title="{{ active_video.title }}"
+                            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+                <div style="padding: 14px 20px;">
+                    <span class="badge badge-info">{{ 'हिन्दी Demonstration' if active_video.language == 'hi' else 'English Demonstration' }}</span>
+                    <span style="font-size: 12px; color: #94a3b8; margin-left: 8px;">{{ active_video.channel_name }}</span>
+                    <h3 id="pracVidTitle" style="margin: 6px 0 0; font-size: 15.5px;">{{ active_video.title }}</h3>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Protocol Details & Visual Clinical Diagram -->
+            <div class="panel" style="padding: 24px;">
+                <span class="badge badge-success" style="margin-bottom: 8px; display: inline-block;">{{ module.category }} &bull; {{ module.clinical_area }}</span>
+                <h1 style="font-size: 22px; font-weight: 800; margin: 0 0 16px;">{{ module.title }}</h1>
+
+                <!-- Clinical SVG Schematic Diagram -->
+                <div style="padding: 16px; border-radius: 12px; background: rgba(3,6,26,0.85); border: 1px solid rgba(0,212,255,0.25); margin-bottom: 20px; text-align: center;">
+                    <div style="font-size: 11.5px; color: #00d4ff; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                        Clinical Schematic Reference Diagram
+                    </div>
+                    {% if module.diagram_svg_key == 'rom' %}
+                    <svg viewBox="0 0 420 155" style="max-width: 420px; width: 100%; height: auto;">
+                        <line x1="60" y1="120" x2="360" y2="120" stroke="#475569" stroke-width="4" stroke-dasharray="6,4"/>
+                        <line x1="210" y1="120" x2="350" y2="120" stroke="#00d4ff" stroke-width="5"/>
+                        <line x1="210" y1="120" x2="115" y2="38" stroke="#00ffa3" stroke-width="5"/>
+                        <path d="M 275 120 A 65 65 0 0 0 160 78" fill="none" stroke="#a78bfa" stroke-width="3"/>
+                        <circle cx="210" cy="120" r="9" fill="#ffc400"/>
+                        <text x="168" y="144" fill="#ffc400" font-size="11">Fulcrum (Joint Axis)</text>
+                        <text x="275" y="108" fill="#00d4ff" font-size="11">Stationary Arm</text>
+                        <text x="38" y="30" fill="#00ffa3" font-size="11">Moving Arm (Distal)</text>
+                        <text x="216" y="46" fill="#a78bfa" font-size="12" font-weight="bold">ROM Arc (°)</text>
+                    </svg>
+                    {% elif module.diagram_svg_key == 'gait' %}
+                    <svg viewBox="0 0 480 130" style="max-width: 480px; width: 100%; height: auto;">
+                        <rect x="20" y="35" width="276" height="36" rx="6" fill="rgba(0,212,255,0.22)" stroke="#00d4ff" stroke-width="2"/>
+                        <rect x="296" y="35" width="164" height="36" rx="6" fill="rgba(0,255,163,0.18)" stroke="#00ffa3" stroke-width="2"/>
+                        <text x="115" y="57" fill="#00d4ff" font-size="12" font-weight="bold">STANCE PHASE (60%)</text>
+                        <text x="330" y="57" fill="#00ffa3" font-size="12" font-weight="bold">SWING (40%)</text>
+                        <text x="20" y="95" fill="#cbd5e1" font-size="10">0% Initial Contact</text>
+                        <text x="125" y="95" fill="#cbd5e1" font-size="10">30% Midstance</text>
+                        <text x="245" y="95" fill="#cbd5e1" font-size="10">60% Toe-Off</text>
+                        <text x="385" y="95" fill="#cbd5e1" font-size="10">100% Heel Strike</text>
+                    </svg>
+                    {% elif module.diagram_svg_key == 'mobilization' %}
+                    <svg viewBox="0 0 440 140" style="max-width: 440px; width: 100%; height: auto;">
+                        <line x1="40" y1="110" x2="400" y2="110" stroke="#64748b" stroke-width="2"/>
+                        <path d="M 60 105 Q 75 95 90 105 T 120 105" fill="none" stroke="#00ffa3" stroke-width="3"/>
+                        <path d="M 145 105 Q 165 45 185 105 T 225 105" fill="none" stroke="#00d4ff" stroke-width="3"/>
+                        <path d="M 245 75 Q 265 25 285 75 T 325 75" fill="none" stroke="#a78bfa" stroke-width="3"/>
+                        <path d="M 345 45 Q 360 22 375 45 T 400 45" fill="none" stroke="#ffc400" stroke-width="3"/>
+                        <text x="65" y="128" fill="#00ffa3" font-size="11">Grade I (Pain)</text>
+                        <text x="155" y="128" fill="#00d4ff" font-size="11">Grade II (Pain)</text>
+                        <text x="250" y="128" fill="#a78bfa" font-size="11">Grade III (Stiff)</text>
+                        <text x="345" y="128" fill="#ffc400" font-size="11">Grade IV (End)</text>
+                    </svg>
+                    {% elif module.diagram_svg_key == 'mmt' %}
+                    <svg viewBox="0 0 480 150" style="max-width: 480px; width: 100%; height: auto;">
+                        <rect x="20" y="102" width="60" height="22" rx="4" fill="#ef4444"/><text x="34" y="117" fill="#fff" font-size="10">0 Zero</text>
+                        <rect x="92" y="88" width="60" height="36" rx="4" fill="#f97316"/><text x="103" y="110" fill="#fff" font-size="10">1 Trace</text>
+                        <rect x="164" y="72" width="60" height="52" rx="4" fill="#eab308"/><text x="174" y="102" fill="#000" font-size="10" font-weight="bold">2 Poor</text>
+                        <rect x="236" y="54" width="60" height="70" rx="4" fill="#00d4ff"/><text x="247" y="92" fill="#000" font-size="10" font-weight="bold">3 Fair</text>
+                        <rect x="308" y="36" width="60" height="88" rx="4" fill="#a78bfa"/><text x="317" y="84" fill="#fff" font-size="10" font-weight="bold">4 Good</text>
+                        <rect x="380" y="18" width="76" height="106" rx="4" fill="#00ffa3"/><text x="392" y="74" fill="#000" font-size="10" font-weight="bold">5 Normal</text>
+                        <text x="164" y="142" fill="#94a3b8" font-size="10">Gravity Eliminated (0-2)  |  Against Gravity + Resistance (3-5)</text>
+                    </svg>
+                    {% elif module.diagram_svg_key == 'posture' %}
+                    <svg viewBox="0 0 460 155" style="max-width: 460px; width: 100%; height: auto;">
+                        <line x1="230" y1="10" x2="230" y2="145" stroke="#00ffa3" stroke-width="2" stroke-dasharray="5,3"/>
+                        <circle cx="230" cy="24" r="10" fill="none" stroke="#00d4ff" stroke-width="2.5"/>
+                        <path d="M 230 34 Q 238 62 224 85 Q 232 108 228 138" fill="none" stroke="#a78bfa" stroke-width="3"/>
+                        <circle cx="230" cy="24" r="3" fill="#ffc400"/><text x="246" y="27" fill="#cbd5e1" font-size="10">External Auditory Meatus</text>
+                        <circle cx="230" cy="48" r="3" fill="#ffc400"/><text x="246" y="51" fill="#cbd5e1" font-size="10">Acromion &amp; Lumbar Bodies</text>
+                        <circle cx="230" cy="86" r="3" fill="#ffc400"/><text x="246" y="89" fill="#cbd5e1" font-size="10">Post. to Hip / Ant. to Knee</text>
+                        <circle cx="230" cy="134" r="3" fill="#ffc400"/><text x="246" y="137" fill="#cbd5e1" font-size="10">Ant. to Lateral Malleolus</text>
+                        <text x="55" y="78" fill="#00ffa3" font-size="11" font-weight="bold">Plumb Line Axis</text>
+                    </svg>
+                    {% elif module.diagram_svg_key == 'pnf' %}
+                    <svg viewBox="0 0 460 140" style="max-width: 460px; width: 100%; height: auto;">
+                        <line x1="70" y1="115" x2="205" y2="25" stroke="#00d4ff" stroke-width="3.5"/>
+                        <line x1="205" y1="115" x2="70" y2="25" stroke="#00ffa3" stroke-width="3.5"/>
+                        <text x="48" y="130" fill="#00d4ff" font-size="10">D1 Ext</text>
+                        <text x="190" y="20" fill="#00d4ff" font-size="10">D1 Flex (Add+ER)</text>
+                        <text x="48" y="20" fill="#00ffa3" font-size="10">D2 Flex (Abd+ER)</text>
+                        <text x="190" y="130" fill="#00ffa3" font-size="10">D2 Ext</text>
+                        <rect x="255" y="30" width="185" height="80" rx="10" fill="rgba(124,58,237,0.14)" stroke="#a78bfa"/>
+                        <text x="272" y="55" fill="#e2e8f0" font-size="11" font-weight="bold">Diagonal + Spiral Rotation</text>
+                        <text x="272" y="76" fill="#cbd5e1" font-size="10">Hold-Relax / Contract-Relax</text>
+                        <text x="272" y="94" fill="#00ffa3" font-size="10">Autogenic &amp; Reciprocal Inhibition</text>
+                    </svg>
+                    {% elif module.diagram_svg_key == 'electro' %}
+                    <svg viewBox="0 0 460 145" style="max-width: 460px; width: 100%; height: auto;">
+                        <rect x="20" y="22" width="120" height="44" rx="8" fill="rgba(0,212,255,0.18)" stroke="#00d4ff"/>
+                        <text x="32" y="42" fill="#00d4ff" font-size="10" font-weight="bold">A-Beta Fibers</text>
+                        <text x="32" y="56" fill="#cbd5e1" font-size="9">80-120 Hz TENS</text>
+                        <rect x="20" y="82" width="120" height="44" rx="8" fill="rgba(239,68,68,0.16)" stroke="#f87171"/>
+                        <text x="32" y="102" fill="#f87171" font-size="10" font-weight="bold">A-Delta / C Fibers</text>
+                        <text x="32" y="116" fill="#cbd5e1" font-size="9">Nociception</text>
+                        <line x1="140" y1="44" x2="230" y2="66" stroke="#00ffa3" stroke-width="2.5"/>
+                        <line x1="140" y1="104" x2="230" y2="78" stroke="#f87171" stroke-width="2.5" stroke-dasharray="4,3"/>
+                        <rect x="230" y="34" width="210" height="78" rx="10" fill="rgba(0,255,163,0.1)" stroke="#00ffa3"/>
+                        <text x="245" y="58" fill="#00ffa3" font-size="11" font-weight="bold">Substantia Gelatinosa Gate</text>
+                        <text x="245" y="76" fill="#cbd5e1" font-size="10">Interneuron Closes Pain Gate</text>
+                        <text x="245" y="96" fill="#ffc400" font-size="10">US Depth: 1MHz(5cm) | 3MHz(2cm)</text>
+                    </svg>
+                    {% elif module.diagram_svg_key == 'soap' %}
+                    <svg viewBox="0 0 460 120" style="max-width: 460px; width: 100%; height: auto;">
+                        <rect x="15" y="30" width="98" height="58" rx="8" fill="rgba(0,212,255,0.16)" stroke="#00d4ff"/>
+                        <rect x="126" y="30" width="98" height="58" rx="8" fill="rgba(0,255,163,0.16)" stroke="#00ffa3"/>
+                        <rect x="237" y="30" width="98" height="58" rx="8" fill="rgba(124,58,237,0.18)" stroke="#a78bfa"/>
+                        <rect x="348" y="30" width="98" height="58" rx="8" fill="rgba(255,196,0,0.16)" stroke="#ffc400"/>
+                        <text x="30" y="52" fill="#00d4ff" font-size="11" font-weight="bold">S: Subjective</text><text x="28" y="72" fill="#cbd5e1" font-size="9">History / SINSS</text>
+                        <text x="140" y="52" fill="#00ffa3" font-size="11" font-weight="bold">O: Objective</text><text x="136" y="72" fill="#cbd5e1" font-size="9">ROM / MMT / Tests</text>
+                        <text x="247" y="52" fill="#a78bfa" font-size="11" font-weight="bold">A: Assessment</text><text x="252" y="72" fill="#cbd5e1" font-size="9">ICF Impression</text>
+                        <text x="372" y="52" fill="#ffc400" font-size="11" font-weight="bold">P: Plan</text><text x="360" y="72" fill="#cbd5e1" font-size="9">SMART Goals</text>
+                    </svg>
+                    {% elif module.diagram_svg_key == 'rehab' %}
+                    <svg viewBox="0 0 460 130" style="max-width: 460px; width: 100%; height: auto;">
+                        <rect x="18" y="25" width="132" height="80" rx="10" fill="rgba(0,212,255,0.12)" stroke="#00d4ff"/>
+                        <text x="32" y="48" fill="#00d4ff" font-size="11" font-weight="bold">ACBT Cycle</text>
+                        <text x="30" y="68" fill="#cbd5e1" font-size="9.5">1. Breathing Control</text>
+                        <text x="30" y="83" fill="#cbd5e1" font-size="9.5">2. Thoracic Expansion</text>
+                        <text x="30" y="98" fill="#00ffa3" font-size="9.5">3. FET (Huffing)</text>
+                        <rect x="168" y="25" width="272" height="80" rx="10" fill="rgba(0,255,163,0.1)" stroke="#00ffa3"/>
+                        <text x="185" y="48" fill="#00ffa3" font-size="11" font-weight="bold">Neuroplasticity &amp; ICU Mobility</text>
+                        <text x="185" y="68" fill="#cbd5e1" font-size="10">Brunnstrom 1-6 • Bobath Weight-Bearing</text>
+                        <text x="185" y="88" fill="#ffc400" font-size="10">Stop if SpO2 &lt; 88% or SBP drops &gt; 10 mmHg</text>
+                    </svg>
+                    {% else %}
+                    <svg viewBox="0 0 460 120" style="max-width: 460px; width: 100%; height: auto;">
+                        <rect x="15" y="35" width="95" height="44" rx="8" fill="rgba(0,212,255,0.16)" stroke="#00d4ff"/>
+                        <rect x="128" y="35" width="95" height="44" rx="8" fill="rgba(0,255,163,0.16)" stroke="#00ffa3"/>
+                        <rect x="241" y="35" width="95" height="44" rx="8" fill="rgba(124,58,237,0.18)" stroke="#a78bfa"/>
+                        <rect x="354" y="35" width="95" height="44" rx="8" fill="rgba(255,196,0,0.16)" stroke="#ffc400"/>
+                        <text x="26" y="61" fill="#e2e8f0" font-size="10.5" font-weight="bold">ACL Rehab</text>
+                        <text x="140" y="61" fill="#e2e8f0" font-size="10.5" font-weight="bold">MCA Stroke</text>
+                        <text x="252" y="61" fill="#e2e8f0" font-size="10.5" font-weight="bold">Frozen Shld</text>
+                        <text x="366" y="61" fill="#e2e8f0" font-size="10.5" font-weight="bold">COPD Ward</text>
+                    </svg>
+                    {% endif %}
+                </div>
+
+                <!-- Indications, Contraindications & Reference Values -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 22px;">
+                    <div style="padding: 14px; border-radius: 10px; background: rgba(0,255,163,0.06); border: 1px solid rgba(0,255,163,0.22);">
+                        <strong style="color: #00ffa3; font-size: 13px;">Indications</strong>
+                        <p style="font-size: 12.5px; color: #cbd5e1; margin: 6px 0 0;">{{ module.indications }}</p>
+                    </div>
+                    <div style="padding: 14px; border-radius: 10px; background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.25);">
+                        <strong style="color: #f87171; font-size: 13px;">Contraindications & Precautions</strong>
+                        <p style="font-size: 12.5px; color: #cbd5e1; margin: 6px 0 0;">{{ module.contraindications }}</p>
+                    </div>
+                </div>
+
+                <div style="padding: 14px 16px; border-radius: 10px; background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.2); margin-bottom: 22px; font-size: 13px;">
+                    <strong style="color: #00d4ff;"><i class="fa-solid fa-ruler-combined"></i> Normal Clinical Values & Parameters:</strong><br>
+                    <span style="color: #e2e8f0;">{{ module.normal_values_reference }}</span>
+                </div>
+
+                <!-- Step-by-Step Protocol -->
+                <h3 style="font-size: 17px; margin: 0 0 12px; color: #00ffa3;">Step-by-Step Clinical Protocol</h3>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    {% for st in module.get_steps() %}
+                    <div style="display: flex; gap: 14px; padding: 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(0,212,255,0.2); color: #00d4ff; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;">
+                            {{ st.step }}
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">{{ st.title }}</div>
+                            <div style="font-size: 13px; color: #cbd5e1; line-height: 1.6;">{{ st.detail }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div style="margin-top: 18px; padding: 14px; border-radius: 10px; background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.24); font-size: 13px;">
+                    <strong style="color: #c4b5fd;">Clinical Pearl:</strong> {{ module.clinical_notes }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Demo Video List + All Practicals Switcher -->
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div class="panel" style="padding: 16px;">
+                <h4 style="margin: 0 0 12px; font-size: 14px;"><i class="fa-solid fa-film" style="color: #00d4ff;"></i> Demonstration Videos ({{ videos|length }})</h4>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    {% for v in videos %}
+                    <div onclick="document.getElementById('pracVideoFrame').src='{{ v.embed_url|safe }}'; document.getElementById('pracVidTitle').textContent='{{ v.title|replace('\'', '\\\'') }}';"
+                         style="cursor: pointer; display: flex; gap: 10px; padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); align-items: center;">
+                        <img src="{{ v.thumbnail_url }}" alt="{{ v.title }}" style="width: 74px; height: 46px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
+                        <div style="min-width: 0; flex: 1;">
+                            <span class="badge badge-info" style="font-size: 9.5px;">{{ 'हिन्दी' if v.language == 'hi' else 'English' }}</span>
+                            <div style="font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ v.title }}</div>
+                            <div style="font-size: 10.5px; color: #94a3b8;">{{ v.channel_name }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="panel" style="padding: 16px;">
+                <h4 style="margin: 0 0 12px; font-size: 14px;"><i class="fa-solid fa-stethoscope" style="color: #00ffa3;"></i> All Practical Modules</h4>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    {% for m in all_modules %}
+                    <a href="{{ url_for('bpt.practical_detail', slug=m.slug) }}"
+                       style="padding: 9px 11px; border-radius: 8px; font-size: 12.5px; text-decoration: none;
+                              {% if m.id == module.id %}background: rgba(0,255,163,0.16); color: #00ffa3; font-weight: 700; border: 1px solid #00ffa3;{% else %}background: rgba(255,255,255,0.03); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.06);{% endif %}">
+                        {{ m.title }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

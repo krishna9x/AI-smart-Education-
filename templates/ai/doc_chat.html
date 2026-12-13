@@ -3,11 +3,21 @@
 
 {% block extra_css %}
 <style>
-/* ---- PDF Assistant Layout ---- */
+/* ---- Futuristic PDF Assistant Canvas & Layout ---- */
+#docBgCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.24;
+}
 .pdf-wrapper {
     display: flex;
     height: calc(100vh - 70px);
     overflow: hidden;
+    position: relative;
+    z-index: 1;
 }
 /* LEFT SIDEBAR */
 .pdf-sidebar {
@@ -205,6 +215,8 @@
 {% endblock %}
 
 {% block content %}
+<!-- Futuristic Digital Neural / Circuit Background for PDF Assistant -->
+<canvas id="docBgCanvas"></canvas>
 <div class="pdf-wrapper">
   <!-- ── LEFT: Document Sidebar ── -->
   <div class="pdf-sidebar" id="pdfSidebar">
@@ -447,5 +459,117 @@ async function sendMsg() {
     sendBtn.disabled = false;
     msgInput.focus();
 }
+
+/* ── Futuristic Neural Circuit / Data Nodes Background ── */
+(function() {
+    const canvas = document.getElementById('docBgCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let W, H, nodes = [], packets = [], animId;
+    const NODE_COUNT = 38;
+    const LINK_DIST = 140;
+
+    function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+        initNodes();
+    }
+
+    function initNodes() {
+        nodes = [];
+        packets = [];
+        for (let i = 0; i < NODE_COUNT; i++) {
+            nodes.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                vx: (Math.random() - 0.5) * 0.45,
+                vy: (Math.random() - 0.5) * 0.45,
+                radius: Math.random() * 2 + 1.5,
+                hue: Math.random() > 0.4 ? '0, 212, 255' : '124, 58, 237'
+            });
+        }
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Update & draw links
+        for (let i = 0; i < nodes.length; i++) {
+            const na = nodes[i];
+            na.x += na.vx;
+            na.y += na.vy;
+            if (na.x < 0 || na.x > W) na.vx *= -1;
+            if (na.y < 0 || na.y > H) na.vy *= -1;
+
+            // Draw node
+            ctx.beginPath();
+            ctx.arc(na.x, na.y, na.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${na.hue}, 0.65)`;
+            ctx.fill();
+
+            for (let j = i + 1; j < nodes.length; j++) {
+                const nb = nodes[j];
+                const dx = nb.x - na.x;
+                const dy = nb.y - na.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < LINK_DIST) {
+                    const alpha = (1 - dist / LINK_DIST) * 0.28;
+                    ctx.beginPath();
+                    // Digital orthogonal link or direct line
+                    if (i % 3 === 0) {
+                        ctx.moveTo(na.x, na.y);
+                        ctx.lineTo(nb.x, na.y);
+                        ctx.lineTo(nb.x, nb.y);
+                    } else {
+                        ctx.moveTo(na.x, na.y);
+                        ctx.lineTo(nb.x, nb.y);
+                    }
+                    ctx.strokeStyle = `rgba(0, 212, 255, ${alpha})`;
+                    ctx.lineWidth = 0.9;
+                    ctx.stroke();
+
+                    // Occasionally spawn packet
+                    if (Math.random() < 0.0012 && packets.length < 18) {
+                        packets.push({
+                            x1: na.x, y1: na.y,
+                            x2: nb.x, y2: nb.y,
+                            progress: 0,
+                            speed: Math.random() * 0.015 + 0.008
+                        });
+                    }
+                }
+            }
+        }
+
+        // Draw and update data packets
+        for (let p = packets.length - 1; p >= 0; p--) {
+            const pkt = packets[p];
+            pkt.progress += pkt.speed;
+            if (pkt.progress >= 1) {
+                packets.splice(p, 1);
+                continue;
+            }
+            const px = pkt.x1 + (pkt.x2 - pkt.x1) * pkt.progress;
+            const py = pkt.y1 + (pkt.y2 - pkt.y1) * pkt.progress;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 255, 163, 0.85)';
+            ctx.shadowColor = 'rgba(0, 255, 163, 0.8)';
+            ctx.shadowBlur = 6;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        animId = requestAnimationFrame(draw);
+    }
+
+    resize();
+    draw();
+    window.addEventListener('resize', () => {
+        cancelAnimationFrame(animId);
+        resize();
+        draw();
+    });
+})();
 </script>
 {% endblock %}

@@ -1,0 +1,656 @@
+{% extends 'base.html' %}
+{% block title %}{{ lesson.title }} - {{ subject.code }} | BPT LMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.bpt-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid rgba(0,212,255,0.18);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+}
+.bpt-tab-btn {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,212,255,0.22);
+    background: rgba(10,18,45,0.65);
+    color: #94a3b8;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.bpt-tab-btn.active, .bpt-tab-btn:hover {
+    background: rgba(0,212,255,0.16);
+    color: #00d4ff;
+    border-color: #00d4ff;
+}
+.bpt-tab-pane { display: none; }
+.bpt-tab-pane.active { display: block; }
+.bpt-ai-chip {
+    padding: 6px 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(0,255,163,0.28);
+    background: rgba(0,255,163,0.08);
+    color: #00ffa3;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.bpt-ai-chip:hover {
+    background: rgba(0,255,163,0.2);
+}
+.vid-item-row {
+    display: flex;
+    gap: 10px;
+    padding: 9px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    cursor: pointer;
+    transition: 0.2s;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+.bpt-learn-grid > div {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden;
+}
+.bpt-learn-grid .panel {
+    max-width: 100% !important;
+    overflow: hidden !important;
+}
+.vid-item-row:hover, .vid-item-row.active {
+    border-color: #00d4ff;
+    background: rgba(0,212,255,0.1);
+}
+@media (max-width: 992px) {
+    .bpt-learn-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1580px;">
+    <!-- Top Bar: Breadcrumb, Language Switch, Study Timer, Bookmark, Complete -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; max-width: 100%;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; min-width: 0;">
+            <a href="{{ url_for('bpt.subject_detail', slug=subject.slug) }}" style="color: #00d4ff; font-size: 13px; font-weight: 600; word-break: break-word;">
+                <i class="fa-solid fa-arrow-left"></i> {{ subject.code }}: {{ subject.title }}
+            </a>
+            <span class="badge badge-info" style="font-size: 11px;">Unit {{ lesson.unit.unit_number }}</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%;">
+            <!-- Language Selector -->
+            <div style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(0,212,255,0.24); background: rgba(10,18,45,0.75);">
+                <i class="fa-solid fa-language" style="color: #00d4ff;"></i>
+                <a href="{{ url_for('bpt.learn_lesson', slug=subject.slug, lesson_id=lesson.id, lang='all') }}"
+                   class="badge {% if current_lang == 'all' %}badge-success{% endif %}" style="text-decoration:none; font-size:11px;">All</a>
+                <a href="{{ url_for('bpt.learn_lesson', slug=subject.slug, lesson_id=lesson.id, lang='en') }}"
+                   class="badge {% if current_lang == 'en' %}badge-success{% endif %}" style="text-decoration:none; font-size:11px;">English</a>
+                <a href="{{ url_for('bpt.learn_lesson', slug=subject.slug, lesson_id=lesson.id, lang='hi') }}"
+                   class="badge {% if current_lang == 'hi' %}badge-success{% endif %}" style="text-decoration:none; font-size:11px;">हिन्दी</a>
+            </div>
+
+            <!-- Live Study Timer -->
+            <span class="badge" style="background: rgba(124,58,237,0.18); color: #c4b5fd; font-size: 11.5px; padding: 6px 12px;">
+                <i class="fa-regular fa-clock"></i> Study Time: <strong id="studyTimeLabel">{{ study_time_label }}</strong>
+            </span>
+
+            <!-- Subject Progress -->
+            <span style="font-size: 12.5px; color: #cbd5e1;">
+                Progress: <strong id="subjProgressPct" style="color: #00ffa3;">{{ enrollment.progress_percent }}%</strong>
+            </span>
+        </div>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="dashboard-grid bpt-learn-grid" style="grid-template-columns: 2.3fr 1fr; gap: 22px; align-items: start;">
+        <!-- LEFT COLUMN: Embedded Video Player + AI Tutor + Rich Study Tabs -->
+        <div>
+            <!-- Video Player Card -->
+            <div class="panel" style="padding: 0; overflow: hidden; margin-bottom: 20px; border: 1px solid rgba(0,212,255,0.24);">
+                {% if active_video %}
+                <div id="playerContainer" style="position: relative; padding-top: 56.25%; background: #040817;">
+                    <iframe id="bptVideoFrame"
+                            src="{{ active_video.embed_url }}"
+                            title="{{ active_video.title }}"
+                            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;">
+                    </iframe>
+                </div>
+
+                <!-- Graceful Video Unavailable Fallback Card (Hidden unless oEmbed detects dead/restricted video) -->
+                <div id="videoUnavailableFallback" style="display: none; padding: 48px 24px; text-align: center; background: rgba(239,68,68,0.06);">
+                    <i class="fa-solid fa-video-slash" style="font-size: 36px; color: #f87171; margin-bottom: 12px;"></i>
+                    <h3 style="margin: 0 0 8px;">Video Temporarily Unavailable or Embed-Restricted</h3>
+                    <p style="font-size: 13px; color: #94a3b8; max-width: 520px; margin: 0 auto 16px;">
+                        YouTube returned an unavailable/restricted state for this video. Select another verified English/Hindi lecture below or use the Bilingual AI Tutor.
+                    </p>
+                    <button type="button" onclick="switchToNextAlternate()" class="btn-primary" style="font-size: 12.5px; padding: 8px 16px;">
+                        <i class="fa-solid fa-arrows-rotate"></i> Load Alternate Verified Video
+                    </button>
+                </div>
+
+                <!-- Video Metadata & Prev/Next Video Controls -->
+                <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-top: 1px solid rgba(255,255,255,0.08);">
+                    <div style="flex: 1; min-width: 240px;">
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px;">
+                            <span class="badge badge-info" id="activeVidLang">
+                                {{ 'हिन्दी (Hindi)' if active_video.language == 'hi' else 'English' }}
+                            </span>
+                            <span style="font-size: 12px; color: #94a3b8;" id="activeVidChannel">
+                                <i class="fa-solid fa-tv"></i> {{ active_video.channel_name }}
+                            </span>
+                            <span style="font-size: 12px; color: #00ffa3; {% if not active_video.duration %}display:none;{% endif %}" id="activeVidDuration">
+                                <i class="fa-regular fa-clock"></i> {{ active_video.duration or '' }}
+                            </span>
+                            <span class="badge" style="background: rgba(0,255,163,0.12); color: #00ffa3; font-size: 10.5px;">
+                                <i class="fa-solid fa-circle-check"></i> Verified Embed
+                            </span>
+                        </div>
+                        <h3 id="activeVidTitle" style="font-size: 15.5px; font-weight: 700; margin: 0;">{{ active_video.title }}</h3>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        {% if prev_video %}
+                        <a href="{{ url_for('bpt.learn_lesson', slug=subject.slug, lesson_id=lesson.id, lang=current_lang, v=prev_video.video_id) }}" class="btn-outline" style="padding: 7px 12px; font-size: 12px;">
+                            <i class="fa-solid fa-backward-step"></i> Prev Video
+                        </a>
+                        {% endif %}
+                        {% if next_video %}
+                        <a href="{{ url_for('bpt.learn_lesson', slug=subject.slug, lesson_id=lesson.id, lang=current_lang, v=next_video.video_id) }}" class="btn-outline" style="padding: 7px 12px; font-size: 12px;">
+                            Next Video <i class="fa-solid fa-forward-step"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div style="padding: 48px 24px; text-align: center;">
+                    <i class="fa-solid fa-video-slash" style="font-size: 32px; color: #f87171; margin-bottom: 10px;"></i>
+                    <h3>No Available Video for Selected Filter</h3>
+                    <p style="font-size: 13px; color: #94a3b8;">Try switching language to "All" or study the complete structured notes and clinical examples below.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Lesson Header Controls + Complete & Bookmark -->
+            <div class="panel" style="margin-bottom: 20px; padding: 20px 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
+                    <div>
+                        <span class="badge" style="background: rgba(0,212,255,0.14); color: #00d4ff; font-size: 11px; margin-bottom: 6px; display: inline-block;">
+                            Unit {{ lesson.unit.unit_number }}: {{ lesson.unit.title }}
+                        </span>
+                        <h1 style="font-size: 21px; font-weight: 800; margin: 0;">{{ lesson.title }}</h1>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" id="bookmarkBtn" onclick="toggleBptBookmark()" class="btn-outline" style="padding: 8px 14px; font-size: 12.5px;">
+                            <i class="fa-{{ 'solid' if is_bookmarked else 'regular' }} fa-bookmark"></i>
+                            <span id="bookmarkText">{{ 'Bookmarked' if is_bookmarked else 'Bookmark' }}</span>
+                        </button>
+                        <button type="button" id="completeBtn" onclick="toggleLessonComplete()" class="btn-primary" style="padding: 8px 16px; font-size: 12.5px;">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span id="completeText">{{ 'Completed ✓' if lesson.id in completed_ids else 'Mark Complete' }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabbed Clinical Curriculum Content -->
+                <div class="bpt-tabs">
+                    <button class="bpt-tab-btn active" onclick="openBptTab(event, 'tab-explain')"><i class="fa-solid fa-book-open"></i> Explanation & Objectives</button>
+                    <button class="bpt-tab-btn" onclick="openBptTab(event, 'tab-defs')"><i class="fa-solid fa-spell-check"></i> Definitions & Clinical Cases</button>
+                    <button class="bpt-tab-btn" onclick="openBptTab(event, 'tab-practical')"><i class="fa-solid fa-stethoscope"></i> Practical Applications</button>
+                    <button class="bpt-tab-btn" onclick="openBptTab(event, 'tab-exam')"><i class="fa-solid fa-file-pen"></i> University Exam Qs</button>
+                    <button class="bpt-tab-btn" onclick="openBptTab(event, 'tab-revision')"><i class="fa-solid fa-bolt"></i> Revision Notes</button>
+                    <button class="bpt-tab-btn" onclick="openBptTab(event, 'tab-quiz')"><i class="fa-solid fa-brain"></i> MCQs Quiz ({{ quizzes|length }})</button>
+                </div>
+
+                <!-- Tab 1: Explanation & Objectives -->
+                <div id="tab-explain" class="bpt-tab-pane active" style="line-height: 1.75; font-size: 14.5px;">
+                    <div style="padding: 14px 18px; border-radius: 10px; background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.2); margin-bottom: 18px;">
+                        <h4 style="margin: 0 0 8px; color: #00d4ff;"><i class="fa-solid fa-bullseye"></i> Learning Objectives</h4>
+                        {{ lesson.learning_objectives|safe }}
+                    </div>
+                    <div>{{ lesson.detailed_explanation|safe }}</div>
+                </div>
+
+                <!-- Tab 2: Definitions & Clinical Cases -->
+                <div id="tab-defs" class="bpt-tab-pane" style="line-height: 1.7; font-size: 14px;">
+                    <h4 style="color: #00ffa3; margin-top: 0;"><i class="fa-solid fa-language"></i> Important Definitions (English & हिन्दी)</h4>
+                    <div style="display: grid; gap: 10px; margin-bottom: 20px;">
+                        {% for d in lesson.get_definitions() %}
+                        <div style="padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                            <div style="font-weight: 700; color: #00d4ff;">{{ d.term }} <span style="color: #00ffa3; font-weight: 600;">({{ d.hindi_term }})</span></div>
+                            <div style="font-size: 13px; color: #cbd5e1; margin-top: 4px;">{{ d.definition }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <h4 style="color: #ffc400;"><i class="fa-solid fa-hospital-user"></i> Clinical Application Scenario</h4>
+                    <div style="padding: 14px 18px; border-radius: 10px; background: rgba(255,196,0,0.07); border: 1px solid rgba(255,196,0,0.24);">
+                        {{ lesson.clinical_examples|safe }}
+                    </div>
+                </div>
+
+                <!-- Tab 3: Practical Applications -->
+                <div id="tab-practical" class="bpt-tab-pane" style="line-height: 1.75; font-size: 14.5px;">
+                    <div style="padding: 14px 18px; border-radius: 10px; background: rgba(0,255,163,0.07); border: 1px solid rgba(0,255,163,0.25); margin-bottom: 14px;">
+                        {{ lesson.practical_applications|safe }}
+                    </div>
+                    <a href="{{ url_for('bpt.practicals_index') }}" class="btn-primary" style="font-size: 13px; padding: 9px 16px;">
+                        <i class="fa-solid fa-hand-holding-medical"></i> Open Full Clinical Practical Skills Lab
+                    </a>
+                </div>
+
+                <!-- Tab 4: University Exam Qs -->
+                <div id="tab-exam" class="bpt-tab-pane" style="line-height: 1.7; font-size: 14px;">
+                    <h4 style="color: #00d4ff; margin-top: 0;">Short Answer Questions (2 / 5 Marks)</h4>
+                    {% for sq in lesson.get_short_questions() %}
+                    <div style="padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); margin-bottom: 10px;">
+                        <strong>Q{{ loop.index }}. {{ sq.q }}</strong>
+                        <p style="margin: 6px 0 0; font-size: 13px; color: #cbd5e1;"><em>Answer Key:</em> {{ sq.a }}</p>
+                    </div>
+                    {% endfor %}
+
+                    <h4 style="color: #a78bfa; margin-top: 18px;">Long Essay Questions (10 Marks)</h4>
+                    {% for lq in lesson.get_long_questions() %}
+                    <div style="padding: 12px 14px; border-radius: 10px; background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.25); margin-bottom: 10px;">
+                        <strong>Q{{ loop.index }}. {{ lq.q }}</strong>
+                        <p style="margin: 6px 0 0; font-size: 13px; color: #cbd5e1;">{{ lq.outline }}</p>
+                    </div>
+                    {% endfor %}
+
+                    <h4 style="color: #ffc400; margin-top: 18px;">Previous University Exam Style Questions</h4>
+                    {% for pq in lesson.get_prev_exam_questions() %}
+                    <div style="padding: 10px 14px; border-radius: 10px; background: rgba(255,196,0,0.07); border: 1px solid rgba(255,196,0,0.22); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span>{{ pq.question }}</span>
+                        <span class="badge badge-warning" style="font-size: 10.5px;">{{ pq.marks }} &bull; {{ pq.university }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Tab 5: Revision Notes -->
+                <div id="tab-revision" class="bpt-tab-pane" style="line-height: 1.75; font-size: 14.5px;">
+                    <div style="padding: 16px 20px; border-radius: 12px; background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.22);">
+                        <h4 style="margin-top: 0; color: #00d4ff;"><i class="fa-solid fa-bolt"></i> Rapid High-Yield Revision Notes</h4>
+                        {{ lesson.revision_notes|safe }}
+                    </div>
+                </div>
+
+                <!-- Tab 6: Interactive MCQs Quiz (Persisted to DB) -->
+                <div id="tab-quiz" class="bpt-tab-pane">
+                    {% if latest_quiz_result %}
+                    <div class="alert alert-info" style="margin-bottom: 14px;">
+                        Last recorded quiz score: <strong>{{ latest_quiz_result.score }}/{{ latest_quiz_result.total_questions }} ({{ latest_quiz_result.percentage }}%)</strong>
+                    </div>
+                    {% endif %}
+                    <form id="bptQuizForm" onsubmit="submitBptQuiz(event)">
+                        {% for q in quizzes %}
+                        <div class="quiz-block" style="margin-bottom: 18px; padding: 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                            <div style="font-weight: 700; font-size: 14px; margin-bottom: 10px;">{{ loop.index }}. {{ q.question }}</div>
+                            {% for opt_code, opt_val in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+                            <label style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; cursor: pointer; margin-bottom: 4px; background: rgba(0,0,0,0.2);">
+                                <input type="radio" name="q_{{ q.id }}" value="{{ opt_code }}" required>
+                                <strong>{{ opt_code }}.</strong> <span>{{ opt_val }}</span>
+                            </label>
+                            {% endfor %}
+                            <div id="q-feedback-{{ q.id }}" style="display: none; margin-top: 8px; font-size: 12.5px; padding: 8px 12px; border-radius: 8px;"></div>
+                        </div>
+                        {% endfor %}
+                        <button type="submit" class="btn-primary" style="padding: 10px 22px; font-size: 13.5px;">
+                            <i class="fa-solid fa-check-double"></i> Submit Quiz & Save Score
+                        </button>
+                        <div id="quizOverallResult" style="margin-top: 14px; font-size: 14px; font-weight: 700;"></div>
+                    </form>
+                </div>
+
+                <!-- Lesson Prev/Next Footer -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); flex-wrap: wrap; gap: 10px;">
+                    {% if prev_lesson %}
+                    <a href="{{ url_for('bpt.learn_lesson', slug=subject.slug, lesson_id=prev_lesson.id, lang=current_lang) }}" class="btn-outline" style="font-size: 12.5px; padding: 8px 14px;">
+                        <i class="fa-solid fa-arrow-left"></i> Prev Lesson: {{ prev_lesson.title[:28] }}
+                    </a>
+                    {% else %}
+                    <div></div>
+                    {% endif %}
+                    {% if next_lesson %}
+                    <a href="{{ url_for('bpt.learn_lesson', slug=subject.slug, lesson_id=next_lesson.id, lang=current_lang) }}" class="btn-primary" style="font-size: 12.5px; padding: 8px 16px;">
+                        Next Lesson: {{ next_lesson.title[:28] }} <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Bilingual AI Mentor (Ask While Watching) + Video Playlist + Syllabus -->
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+            <!-- Bilingual AI Tutor While Watching Video -->
+            <div class="panel" style="border: 1px solid rgba(0,255,163,0.28); padding: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="font-size: 14px; font-weight: 700; color: #00ffa3;">
+                        <i class="fa-solid fa-robot"></i> Bilingual BPT AI Tutor
+                    </span>
+                    <span class="badge badge-info" style="font-size: 10px;">EN / हिन्दी</span>
+                </div>
+                <p style="font-size: 12px; color: #94a3b8; margin: 0 0 10px;">
+                    Ask questions while watching the lecture, translate medical terms, or get a Hindi/English revision summary:
+                </p>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+                    <button type="button" class="bpt-ai-chip" onclick="runBptAI('explain_hi', 'hi')">🇮🇳 Explain in हिन्दी</button>
+                    <button type="button" class="bpt-ai-chip" onclick="runBptAI('explain_en', 'en')">🇬🇧 Explain in English</button>
+                    <button type="button" class="bpt-ai-chip" onclick="runBptAI('translate_terms', 'hi')">🌐 Medical Terms EN→HI</button>
+                    <button type="button" class="bpt-ai-chip" onclick="runBptAI('summarize', 'en')">📋 Summary</button>
+                    <button type="button" class="bpt-ai-chip" onclick="runBptAI('generate_mcq', 'en')">🎯 Practice MCQs</button>
+                    <button type="button" class="bpt-ai-chip" onclick="runBptAI('examples', 'en')">🏥 Clinical Examples</button>
+                </div>
+
+                <form onsubmit="askCustomBptAI(event)" style="display: flex; gap: 8px; margin-bottom: 12px;">
+                    <input type="text" id="bptAiInput" class="form-control" style="font-size: 12.5px;"
+                           placeholder="Ask about this lecture in English or Hindi...">
+                    <button type="submit" class="btn-primary" id="bptAiSendBtn" style="padding: 8px 14px; font-size: 12.5px;">Ask</button>
+                </form>
+
+                <div id="bptAiOutput" style="max-height: 320px; overflow-y: auto; padding: 12px; border-radius: 10px; background: rgba(3,6,26,0.75); border: 1px solid rgba(0,212,255,0.18); font-size: 13px; line-height: 1.65; color: #e2e8f0;">
+                    <em style="color: #94a3b8;">Click any quick button above or ask a question about <strong>{{ lesson.title }}</strong> while watching the video!</em>
+                </div>
+            </div>
+
+            <!-- Lesson Video Switcher (English & Hindi) -->
+            <div class="panel" style="padding: 16px;">
+                <h4 style="margin: 0 0 10px; font-size: 13.5px; font-weight: 700;">
+                    <i class="fa-solid fa-film" style="color: #00d4ff;"></i> Lesson Lectures ({{ filtered_videos|length }})
+                </h4>
+                <div style="display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto;">
+                    {% for vid in filtered_videos %}
+                    <div class="vid-item-row {% if active_video and vid.video_id == active_video.video_id %}active{% endif %}"
+                         onclick="switchVideoInline('{{ vid.video_id }}', '{{ vid.embed_url|safe }}', '{{ vid.title|replace('\'', '\\\'') }}', '{{ vid.channel_name|replace('\'', '\\\'') }}', '{{ vid.language }}', '{{ vid.duration or '' }}')">
+                        <img src="{{ vid.thumbnail_url }}" alt="{{ vid.title }}" style="width: 72px; height: 46px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
+                        <div style="min-width: 0; flex: 1;">
+                            <span class="badge" style="font-size: 9.5px; padding: 1px 5px; background: rgba(0,212,255,0.16); color: #00d4ff;">
+                                {{ 'हिन्दी' if vid.language == 'hi' else 'English' }}
+                            </span>
+                            {% if vid.duration %}
+                            <span style="font-size: 10px; color: #00ffa3; margin-left: 4px;">{{ vid.duration }}</span>
+                            {% endif %}
+                            <div style="font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ vid.title }}</div>
+                            <div style="font-size: 10.5px; color: #94a3b8;">{{ vid.channel_name }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Chapter Related Videos -->
+            {% if chapter_videos %}
+            <div class="panel" style="padding: 16px;">
+                <h4 style="margin: 0 0 10px; font-size: 13.5px; font-weight: 700;">
+                    <i class="fa-solid fa-layer-group" style="color: #a78bfa;"></i> Chapter Related Videos
+                </h4>
+                <div style="display: flex; flex-direction: column; gap: 7px; max-height: 230px; overflow-y: auto;">
+                    {% for cv in chapter_videos %}
+                    <div class="vid-item-row"
+                         onclick="switchVideoInline('{{ cv.video_id }}', '{{ cv.embed_url|safe }}', '{{ cv.title|replace('\'', '\\\'') }}', '{{ cv.channel_name|replace('\'', '\\\'') }}', '{{ cv.language }}', '{{ cv.duration or '' }}')">
+                        <span class="badge badge-info" style="font-size: 9.5px; flex-shrink: 0;">{{ 'HI' if cv.language == 'hi' else 'EN' }}</span>
+                        <div style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0;">{{ cv.title }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Subject Syllabus Sequence -->
+            <div class="panel" style="padding: 16px;">
+                <h4 style="margin: 0 0 10px; font-size: 13.5px; font-weight: 700;">
+                    <i class="fa-solid fa-bars-staggered" style="color: #00ffa3;"></i> Subject Lessons ({{ ordered_lessons|length }})
+                </h4>
+                <div style="display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto;">
+                    {% for ol in ordered_lessons %}
+                    <a href="{{ url_for('bpt.learn_lesson', slug=subject.slug, lesson_id=ol.id, lang=current_lang) }}"
+                       style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; text-decoration: none; min-width: 0; max-width: 100%; overflow: hidden;
+                              {% if ol.id == lesson.id %}background: rgba(0,212,255,0.2); color: #00d4ff; font-weight: 700; border: 1px solid #00d4ff;{% else %}background: rgba(255,255,255,0.03); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.06);{% endif %}">
+                        <i class="fa-solid {% if ol.id in completed_ids %}fa-circle-check{% else %}fa-circle-play{% endif %}"
+                           style="color: {% if ol.id in completed_ids %}#00ffa3{% else %}#64748b{% endif %}; flex-shrink: 0;"></i>
+                        <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1;">{{ ol.title }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const BPT_LESSON_ID = {{ lesson.id }};
+const BPT_SUBJECT_ID = {{ subject.id }};
+const BPT_LESSON_TITLE = {{ lesson.title|tojson }};
+const BPT_SUBJECT_TITLE = {{ subject.title|tojson }};
+let isCompleted = {{ 'true' if lesson.id in completed_ids else 'false' }};
+let isBookmarked = {{ 'true' if is_bookmarked else 'false' }};
+let totalTrackedSeconds = {{ progress_row.study_seconds or 0 }};
+
+const videoListData = [
+    {% for v in filtered_videos %}
+    {id: {{ v.video_id|tojson }}, embedUrl: {{ v.embed_url|tojson }}, title: {{ v.title|tojson }}, channel: {{ v.channel_name|tojson }}, lang: {{ v.language|tojson }}, duration: {{ (v.duration or '')|tojson }} },
+    {% endfor %}
+];
+let altPointer = 0;
+
+function openBptTab(evt, paneId) {
+    document.querySelectorAll('.bpt-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.bpt-tab-pane').forEach(p => p.classList.remove('active'));
+    evt.currentTarget.classList.add('active');
+    document.getElementById(paneId).classList.add('active');
+}
+
+function recordVideoWatch(videoId, title, channel, lang) {
+    fetch('/bpt/api/progress/video-watch', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            video_id: videoId,
+            title: title,
+            channel_name: channel,
+            language: lang,
+            lesson_id: BPT_LESSON_ID,
+            subject_id: BPT_SUBJECT_ID,
+            watch_seconds: 15
+        })
+    }).catch(() => {});
+}
+
+function switchVideoInline(videoId, embedUrl, title, channel, lang, duration) {
+    const frame = document.getElementById('bptVideoFrame');
+    const container = document.getElementById('playerContainer');
+    const fallback = document.getElementById('videoUnavailableFallback');
+    if (fallback) fallback.style.display = 'none';
+    if (container) container.style.display = 'block';
+    if (frame) frame.src = embedUrl;
+
+    document.getElementById('activeVidTitle').textContent = title;
+    document.getElementById('activeVidChannel').innerHTML = `<i class="fa-solid fa-tv"></i> ${channel}`;
+    document.getElementById('activeVidLang').textContent = lang === 'hi' ? 'हिन्दी (Hindi)' : 'English';
+    const durEl = document.getElementById('activeVidDuration');
+    if (durEl) {
+        if (duration) {
+            durEl.style.display = 'inline';
+            durEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${duration}`;
+        } else {
+            durEl.style.display = 'none';
+        }
+    }
+    recordVideoWatch(videoId, title, channel, lang);
+    verifyActiveVideo(videoId);
+}
+
+// YouTube IFrame API graceful error listener (handles deleted/private/embed-disabled videos cleanly)
+let ytPlayerInstance = null;
+window.onYouTubeIframeAPIReady = function() {
+    const frame = document.getElementById('bptVideoFrame');
+    if (!frame || typeof YT === 'undefined') return;
+    try {
+        ytPlayerInstance = new YT.Player('bptVideoFrame', {
+            events: {
+                onError: function() {
+                    const cont = document.getElementById('playerContainer');
+                    const fb = document.getElementById('videoUnavailableFallback');
+                    if (cont) cont.style.display = 'none';
+                    if (fb) fb.style.display = 'block';
+                }
+            }
+        });
+    } catch (e) {}
+};
+if (!document.getElementById('yt-iframe-api-script')) {
+    const tag = document.createElement('script');
+    tag.id = 'yt-iframe-api-script';
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+}
+
+function switchToNextAlternate() {
+    if (!videoListData.length) return;
+    altPointer = (altPointer + 1) % videoListData.length;
+    const v = videoListData[altPointer];
+    switchVideoInline(v.id, v.embedUrl, v.title, v.channel, v.lang, v.duration);
+}
+
+async function verifyActiveVideo(videoId) {
+    if (!videoId) return;
+    try {
+        const res = await fetch(`/bpt/api/verify-video?video_id=${encodeURIComponent(videoId)}`);
+        const data = await res.json();
+        if (data.valid === false) {
+            document.getElementById('playerContainer').style.display = 'none';
+            document.getElementById('videoUnavailableFallback').style.display = 'block';
+        }
+    } catch (e) {}
+}
+
+// Record initial active video watch + verify availability gracefully
+{% if active_video %}
+document.addEventListener('DOMContentLoaded', () => {
+    recordVideoWatch({{ active_video.video_id|tojson }}, {{ active_video.title|tojson }}, {{ active_video.channel_name|tojson }}, {{ active_video.language|tojson }});
+    verifyActiveVideo({{ active_video.video_id|tojson }});
+});
+{% endif %}
+
+// Real Study Time Heartbeat (persists every 20 seconds)
+setInterval(() => {
+    if (document.visibilityState === 'visible') {
+        totalTrackedSeconds += 20;
+        fetch('/bpt/api/progress/lesson', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({lesson_id: BPT_LESSON_ID, add_study_seconds: 20})
+        }).then(r => r.json()).then(d => {
+            if (d.study_time_label) {
+                document.getElementById('studyTimeLabel').textContent = d.study_time_label;
+            }
+        }).catch(() => {});
+    }
+}, 20000);
+
+async function toggleLessonComplete() {
+    isCompleted = !isCompleted;
+    const res = await fetch('/bpt/api/progress/lesson', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({lesson_id: BPT_LESSON_ID, is_completed: isCompleted})
+    });
+    const data = await res.json();
+    if (data.success) {
+        document.getElementById('completeText').textContent = data.is_completed ? 'Completed ✓' : 'Mark Complete';
+        document.getElementById('subjProgressPct').textContent = data.subject_progress_percent + '%';
+    }
+}
+
+async function toggleBptBookmark() {
+    const res = await fetch('/bpt/api/bookmark/toggle', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            item_type: 'lesson',
+            lesson_id: BPT_LESSON_ID,
+            subject_id: BPT_SUBJECT_ID,
+            title: `${BPT_LESSON_TITLE} (${BPT_SUBJECT_TITLE})`,
+            link: window.location.pathname
+        })
+    });
+    const data = await res.json();
+    if (data.success) {
+        document.getElementById('bookmarkText').textContent = data.bookmarked ? 'Bookmarked' : 'Bookmark';
+    }
+}
+
+async function runBptAI(action, lang, customQuestion = '') {
+    const out = document.getElementById('bptAiOutput');
+    out.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="color:#00d4ff;"></i> Generating bilingual clinical explanation...';
+    try {
+        const res = await fetch('/bpt/api/ai-assist', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                lesson_id: BPT_LESSON_ID,
+                action: action,
+                language: lang,
+                question: customQuestion || BPT_LESSON_TITLE
+            })
+        });
+        const data = await res.json();
+        if (data.success) {
+            out.innerHTML = typeof marked !== 'undefined' ? marked.parse(data.reply) : data.reply.replace(/\n/g, '<br>');
+        } else {
+            out.innerHTML = `<span style="color:#f87171;">${data.error || 'AI error'}</span>`;
+        }
+    } catch (e) {
+        out.innerHTML = `<span style="color:#f87171;">Network error: ${e.message}</span>`;
+    }
+}
+
+function askCustomBptAI(e) {
+    e.preventDefault();
+    const inp = document.getElementById('bptAiInput');
+    const q = inp.value.trim();
+    if (!q) return;
+    const isHindiReq = /hindi|हिन्दी|kya|kaise|samjhao/i.test(q);
+    runBptAI('ask_question', isHindiReq ? 'hi' : 'en', q);
+    inp.value = '';
+}
+
+async function submitBptQuiz(e) {
+    e.preventDefault();
+    const form = e.target;
+    const answers = {};
+    new FormData(form).forEach((val, key) => {
+        if (key.startsWith('q_')) answers[key.slice(2)] = val;
+    });
+    const res = await fetch('/bpt/api/quiz/submit', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({lesson_id: BPT_LESSON_ID, answers: answers})
+    });
+    const data = await res.json();
+    if (data.success) {
+        document.getElementById('quizOverallResult').innerHTML =
+            `<span class="badge ${data.percentage >= 60 ? 'badge-success' : 'badge-warning'}" style="padding:8px 14px; font-size:14px;">Score Saved: ${data.score}/${data.total_questions} (${data.percentage}%)</span>`;
+        data.breakdown.forEach(item => {
+            const box = document.getElementById(`q-feedback-${item.quiz_id}`);
+            if (box) {
+                box.style.display = 'block';
+                box.style.background = item.is_correct ? 'rgba(0,255,163,0.1)' : 'rgba(239,68,68,0.1)';
+                box.style.border = `1px solid ${item.is_correct ? '#00ffa3' : '#f87171'}`;
+                box.innerHTML = `<strong>${item.is_correct ? '✓ Correct' : '✕ Incorrect (Answer: ' + item.correct + ')'}</strong> — ${item.explanation || ''}`;
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

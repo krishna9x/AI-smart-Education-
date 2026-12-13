@@ -1,7 +1,14 @@
 from datetime import datetime, timezone
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, Response
 from flask_login import login_required, current_user
-from models import db, User, Course, Enrollment, Assignment, Submission, Exam, ExamResult, Attendance, Notification, Certificate, LessonProgress, Bookmark
+from werkzeug.utils import secure_filename
+from models import (
+    db, User, Course, Enrollment, Assignment, Submission, Exam, ExamResult,
+    Attendance, Notification, Certificate, LessonProgress, Bookmark,
+    CourseQuizAttempt, CourseExamAttempt, Conversation, EmailLog,
+    SchoolChapterProgress, SchoolVideoProgress, SchoolChapterQuizAttempt
+)
+from services.pdf_service import generate_certificate_pdf
 
 student_bp = Blueprint('student', __name__, url_prefix='/student')
 
@@ -40,11 +47,36 @@ def dashboard():
     attendance_pct = current_user.get_attendance_percentage()
     recent_attendance = Attendance.query.filter_by(student_id=current_user.id).order_by(Attendance.date.desc()).limit(10).all()
     
-    # Completed lessons count
+    # Completed lessons count & pending lessons
     completed_lessons_count = LessonProgress.query.filter_by(user_id=current_user.id, is_completed=True).count()
-    
-    # Certificates count
-    certificates_count = Certificate.query.filter_by(user_id=current_user.id).count()
+    total_enrolled_lessons = sum(e.course.total_lessons() for e in enrollments if e.course)
+    pending_lessons_count = max(0, total_enrolled_lessons - completed_lessons_count)
+    completed_courses_count = sum(1 for e in enrollments if e.is_completed)
+
+    # Course Quiz & Final Exam Attempts
+    quiz_attempts = CourseQuizAttempt.query.filter_by(
+        user_id=current_user.id, status='submitted'
+    ).order_by(CourseQuizAttempt.submitted_at.desc()).limit(8).all()
+    course_exam_attempts = CourseExamAttempt.query.filter_by(
+        user_id=current_user.id, status='submitted'
+    ).order_by(CourseExamAttempt.submitted_at.desc()).limit(8).all()
+
+    # Certificates earned & downloaded
+    certs = Certificate.query.filter_by(user_id=current_user.id).order_by(Certificate.issue_date.desc()).all()
+    certificates_count = len(certs)
+    downloaded_certificates_count = sum(1 for c in certs if (c.download_count or 0) > 0)
+
+    # Recent learning activity
+    recent_activity = LessonProgress.query.filter_by(
+        user_id=current_user.id, is_completed=True
+    ).order_by(LessonProgress.completed_at.desc()).limit(6).all()
+
+    # Class 11-12 School progress, AI conversations & Email notification logs
+    school_chapters_done = SchoolChapterProgress.query.filter_by(user_id=current_user.id, is_completed=True).count()
+    school_videos_watched = SchoolVideoProgress.query.filter_by(user_id=current_user.id).count()
+    school_quiz_attempts = SchoolChapterQuizAttempt.query.filter_by(user_id=current_user.id).order_by(SchoolChapterQuizAttempt.submitted_at.desc()).limit(5).all()
+    ai_conversations_count = Conversation.query.filter_by(user_id=current_user.id).count()
+    email_logs = EmailLog.query.filter_by(user_id=current_user.id).order_by(EmailLog.created_at.desc()).limit(6).all()
     
     # Unread notifications
     notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.created_at.desc()).limit(6).all()
@@ -68,7 +100,19 @@ def dashboard():
         attendance_pct=attendance_pct,
         recent_attendance=recent_attendance,
         completed_lessons_count=completed_lessons_count,
+        pending_lessons_count=pending_lessons_count,
+        completed_courses_count=completed_courses_count,
+        quiz_attempts=quiz_attempts,
+        course_exam_attempts=course_exam_attempts,
+        certificates=certs,
         certificates_count=certificates_count,
+        downloaded_certificates_count=downloaded_certificates_count,
+        recent_activity=recent_activity,
+        school_chapters_done=school_chapters_done,
+        school_videos_watched=school_videos_watched,
+        school_quiz_attempts=school_quiz_attempts,
+        ai_conversations_count=ai_conversations_count,
+        email_logs=email_logs,
         notifications=notifications,
         greeting=greeting
     )
@@ -146,6 +190,37 @@ def attendance():
 def certificates():
     certs = Certificate.query.filter_by(user_id=current_user.id).order_by(Certificate.issue_date.desc()).all()
     return render_template('student/certificates.html', certificates=certs)
+
+
+@student_bp.route('/certificates/<cert_code>/download')
+def download_certificate_pdf(cert_code):
+    cert = Certificate.query.filter_by(certificate_code=cert_code).first_or_404()
+    if cert.user_id != current_user.id and current_user.role != 'admin':
+        flash('Unauthorized access to certificate.', 'danger')
+        return redirect(url_for('student.certificates'))
+
+    owner = User.query.get(cert.user_id)
+    recipient = owner.name if owner else (cert.recipient_name or current_user.name)
+    if not cert.recipient_name:
+        cert.recipient_name = recipient
+    cert.download_count = (cert.download_count or 0) + 1
+    db.session.commit()
+
+    issue_str = cert.issue_date.strftime('%B %d, %Y') if cert.issue_date else '2026'
+    pdf_bytes = generate_certificate_pdf(
+        recipient_name=recipient,
+        course_title=cert.course.title,
+        cert_code=cert.certificate_code,
+        issue_date_str=issue_str,
+        grade=cert.grade or 'A+',
+        founder_name=cert.founder_name or 'KRISHNA TIWARI'
+    )
+    safe_name = f"Certificate_{secure_filename(cert.certificate_code)}.pdf"
+    return Response(
+        pdf_bytes,
+        mimetype='application/pdf',
+        headers={'Content-Disposition': f'attachment; filename="{safe_name}"'}
+    )
 
 
 @student_bp.route('/leaderboard')

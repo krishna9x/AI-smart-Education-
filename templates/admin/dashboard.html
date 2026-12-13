@@ -9,7 +9,15 @@
             <h1 class="welcome-title"><i class="fa-solid fa-shield-halved" style="color: var(--royal-blue);"></i> University Administrator Console</h1>
             <p class="welcome-subtitle">Dean of Academic Affairs & System Oversight Portal</p>
         </div>
-        <div style="display: flex; gap: 10px;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{{ url_for('admin.export_users_csv') }}" class="btn-primary" style="font-size: 13px; background: #00b894;">
+                <i class="fa-solid fa-file-csv"></i> Export Users CSV
+            </a>
+            <form method="POST" action="{{ url_for('admin.backup_db') }}" style="display: inline;">
+                <button type="submit" class="btn-outline" style="font-size: 13px;">
+                    <i class="fa-solid fa-database"></i> Backup DB
+                </button>
+            </form>
             <a href="{{ url_for('admin.users') }}" class="btn-primary" style="font-size: 13px;">
                 <i class="fa-solid fa-users-gear"></i> Manage Users
             </a>
@@ -67,7 +75,40 @@
             </div>
             <div class="stat-details">
                 <h3>{{ total_conversations }}</h3>
-                <p>AI Study Threads</p>
+                <p>AI Study Threads ({{ total_ai_messages }} msgs)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real DB Analytics Breakdown -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 24px;">
+        <div class="panel" style="padding: 18px;">
+            <h4 style="font-size: 14px; color: var(--royal-blue); margin-bottom: 10px;"><i class="fa-solid fa-users"></i> User &amp; Auth Analytics</h4>
+            <div style="font-size: 13px; line-height: 1.9; color: var(--text-secondary);">
+                Total Users: <strong>{{ total_users }}</strong> (Active: <strong>{{ active_users_count }}</strong>)<br>
+                New Today / Week / Month: <strong>{{ new_today }} / {{ new_week }} / {{ new_month }}</strong><br>
+                DAU / WAU / MAU: <strong>{{ dau }} / {{ wau }} / {{ mau }}</strong><br>
+                Verified Emails: <strong>{{ verified_users_count }}</strong> &bull; Google: <strong>{{ google_users_count }}</strong> &bull; Email: <strong>{{ email_users_count }}</strong>
+            </div>
+        </div>
+
+        <div class="panel" style="padding: 18px;">
+            <h4 style="font-size: 14px; color: #00b894; margin-bottom: 10px;"><i class="fa-solid fa-graduation-cap"></i> Course &amp; Assessment Analytics</h4>
+            <div style="font-size: 13px; line-height: 1.9; color: var(--text-secondary);">
+                Total Enrollments: <strong>{{ total_enrollments }}</strong> (Completed: <strong>{{ completed_enrollments }}</strong>)<br>
+                Completed Lessons: <strong>{{ total_completed_lessons }}</strong><br>
+                Avg 20Q Quiz / 35Q Exam: <strong>{{ avg_quiz_pct }}% / {{ avg_exam_pct }}%</strong><br>
+                Certificates Issued: <strong>{{ certificates_issued }}</strong>
+            </div>
+        </div>
+
+        <div class="panel" style="padding: 18px;">
+            <h4 style="font-size: 14px; color: #f39c12; margin-bottom: 10px;"><i class="fa-solid fa-chart-line"></i> Platform Engagement</h4>
+            <div style="font-size: 13px; line-height: 1.9; color: var(--text-secondary);">
+                Vision Lab Sessions: <strong>{{ vision_sessions_count }}</strong><br>
+                Digital Book Readers: <strong>{{ book_readers_count }}</strong><br>
+                School Video Watchers: <strong>{{ video_engagement_count }}</strong><br>
+                Open Feedback / Reports: <strong style="color: #e74c3c;">{{ open_feedbacks_count }}</strong>
             </div>
         </div>
     </div>
@@ -149,6 +190,7 @@
                                         {% else %}
                                             <span class="badge badge-danger">Disabled</span>
                                         {% endif %}
+                                        <a href="{{ url_for('admin.user_progress', id=u.id) }}" style="font-size: 11.5px; margin-left: 6px; color: var(--royal-blue);">Progress</a>
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -182,6 +224,52 @@
                     {% else %}
                         <p style="color: var(--text-muted); font-size: 13px;">No announcements logged.</p>
                     {% endif %}
+                </div>
+            </div>
+            <div class="panel" style="margin-top: 20px;">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-headset" style="color: #e74c3c;"></i> Student Feedback &amp; Reported Issues ({{ open_feedbacks_count }} Open)</span>
+                </div>
+                <div class="panel-body">
+                    {% if feedbacks %}
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                        {% for fb in feedbacks %}
+                            <div style="padding: 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); font-size: 13px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                    <strong>{{ fb.feedback_type|replace('_', ' ')|title }}{% if fb.target_title %}: {{ fb.target_title }}{% endif %}</strong>
+                                    <span class="badge {% if fb.status == 'resolved' %}badge-success{% elif fb.status == 'in_progress' %}badge-warning{% else %}badge-danger{% endif %}">{{ fb.status }}</span>
+                                </div>
+                                {% if fb.rating %}<div style="color: #f39c12; font-size: 12px;">Rating: {{ fb.rating }}/5</div>{% endif %}
+                                <p style="margin: 4px 0 8px; color: var(--text-secondary);">{{ fb.message }}</p>
+                                <form method="POST" action="{{ url_for('admin.resolve_feedback', id=fb.id) }}" style="display: flex; gap: 8px; align-items: center;">
+                                    <select name="status" class="form-control" style="padding: 4px 8px; font-size: 12px; width: auto;">
+                                        <option value="open" {% if fb.status == 'open' %}selected{% endif %}>Open</option>
+                                        <option value="in_progress" {% if fb.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                        <option value="resolved" {% if fb.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                                    </select>
+                                    <button type="submit" class="btn-primary" style="padding: 4px 10px; font-size: 11.5px;">Update</button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="font-size: 13px; color: var(--text-muted);">No feedback or issues reported yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="panel" style="margin-top: 20px;">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-clipboard-list"></i> Admin Audit Log</span>
+                </div>
+                <div class="panel-body">
+                    {% for log in audit_logs %}
+                    <div style="font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border-color); color: var(--text-secondary);">
+                        <strong>{{ log.action }}</strong> by {{ log.admin_email }} &bull; {{ log.details or '' }}
+                    </div>
+                    {% else %}
+                    <p style="font-size: 12.5px; color: var(--text-muted);">No administrative actions logged yet.</p>
+                    {% endfor %}
                 </div>
             </div>
         </div>

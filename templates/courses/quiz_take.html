@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Course Quiz (20 Questions): {{ course.title }} | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 960px;">
+    <div class="panel" style="padding: 22px 28px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+        <div>
+            <span class="badge badge-info" style="margin-bottom: 6px;">COURSE QUIZ &bull; {{ questions|length }} QUESTIONS</span>
+            <h1 style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin: 0;">{{ course.title }}</h1>
+            <p style="font-size: 13px; color: var(--text-secondary); margin: 4px 0 0;">Pass threshold: 50% (10/{{ questions|length }}) to unlock the 35-Question Final Examination</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <div style="padding: 8px 16px; border-radius: 10px; background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.25); font-weight: 700; color: var(--fu-blue); font-family: monospace; font-size: 16px;">
+                <i class="fa-regular fa-clock"></i> <span id="quizTimer">25:00</span>
+            </div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);">
+                Answered: <span id="answeredCount">0</span>/{{ questions|length }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div style="height: 8px; background: var(--bg-surface); border-radius: 10px; overflow: hidden; margin-bottom: 24px; border: 1px solid var(--border-color);">
+        <div id="quizProgressBar" style="height: 100%; width: 0%; background: linear-gradient(90deg, var(--royal-blue), #00d4ff); transition: width 0.3s;"></div>
+    </div>
+
+    <form id="courseQuizForm" method="POST" action="{{ url_for('courses.submit_quiz', slug=course.slug, attempt_id=attempt.id) }}">
+        <input type="hidden" name="time_taken_seconds" id="quizTimeTaken" value="0">
+
+        {% for q in questions %}
+        <div class="panel quiz-card" id="qCard_{{ loop.index0 }}" style="padding: 28px; margin-bottom: 20px; display: {% if loop.first %}block{% else %}none{% endif %};">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <span class="badge badge-info">Question {{ loop.index }} of {{ questions|length }}</span>
+                <span class="badge" style="background: rgba(124,58,237,0.15); color: #c084fc;">{{ q.difficulty|title }}</span>
+            </div>
+
+            <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); line-height: 1.5; margin-bottom: 20px;">
+                {{ q.question_text }}
+            </h3>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+                {% for opt_key, opt_val in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+                <label style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-primary); cursor: pointer;">
+                    <input type="radio" name="q_{{ q.id }}" value="{{ opt_key }}" onchange="updateQuizProgress()">
+                    <span style="font-size: 14.5px; color: var(--text-primary);"><strong>{{ opt_key }})</strong> {{ opt_val }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <button type="button" class="btn-outline" onclick="showQuizQuestion({{ loop.index0 - 1 }})" {% if loop.first %}disabled{% endif %}>
+                    <i class="fa-solid fa-arrow-left"></i> Previous
+                </button>
+                <div style="display: flex; gap: 10px;">
+                    {% if not loop.last %}
+                    <button type="button" class="btn-primary" onclick="showQuizQuestion({{ loop.index0 + 1 }})">
+                        Next <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    {% else %}
+                    <button type="submit" class="btn-primary" style="background: #00b894;">
+                        Submit Quiz <i class="fa-solid fa-check"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Quick Question Jump Bar -->
+        <div class="panel" style="padding: 18px;">
+            <div style="font-size: 12.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 10px;">Question Navigator</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+                {% for q in questions %}
+                <button type="button" class="btn-outline quiz-nav-btn" id="qNav_{{ loop.index0 }}" onclick="showQuizQuestion({{ loop.index0 }})" style="width: 38px; height: 36px; padding: 0; justify-content: center; font-size: 12.5px;">
+                    {{ loop.index }}
+                </button>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn-primary" style="background: #00b894; width: 100%; justify-content: center;">
+                <i class="fa-solid fa-paper-plane"></i> Submit 20-Question Course Quiz
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const totalQ = {{ questions|length }};
+let elapsedSec = 0;
+let remainingSec = 25 * 60;
+
+function showQuizQuestion(idx) {
+    if (idx < 0 || idx >= totalQ) return;
+    document.querySelectorAll('.quiz-card').forEach(c => c.style.display = 'none');
+    document.getElementById('qCard_' + idx).style.display = 'block';
+}
+
+function updateQuizProgress() {
+    let answered = 0;
+    document.querySelectorAll('.quiz-card').forEach((card, idx) => {
+        const checked = card.querySelector('input[type="radio"]:checked');
+        const navBtn = document.getElementById('qNav_' + idx);
+        if (checked) {
+            answered++;
+            if (navBtn) {
+                navBtn.style.background = '#00b894';
+                navBtn.style.color = '#fff';
+                navBtn.style.borderColor = '#00b894';
+            }
+        }
+    });
+    document.getElementById('answeredCount').innerText = answered;
+    document.getElementById('quizProgressBar').style.width = ((answered / totalQ) * 100) + '%';
+}
+
+const timerInt = setInterval(() => {
+    elapsedSec++;
+    remainingSec--;
+    document.getElementById('quizTimeTaken').value = elapsedSec;
+    const m = Math.floor(Math.max(0, remainingSec) / 60);
+    const s = Math.max(0, remainingSec) % 60;
+    document.getElementById('quizTimer').innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (remainingSec <= 0) {
+        clearInterval(timerInt);
+        document.getElementById('courseQuizForm').submit();
+    }
+}, 1000);
+</script>
+{% endblock %}

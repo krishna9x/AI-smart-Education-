@@ -1,13 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0e1a">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>{% block title %}Smart Education | AI-Powered Learning Management System{% endblock %}</title>
     
     <!-- Core Stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <!-- Dark Futuristic AI Theme -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futuristic.css') }}">
+    <!-- Inter font for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Icons (Font Awesome 6.5.2) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -40,6 +47,17 @@
             <span>Courses</span>
         </a>
 
+        <a href="{{ url_for('school.index') }}" class="side-link {% if 'school' in (request.endpoint or '') %}active{% endif %}" title="Class 11 & 12 School">
+            <i class="fa-solid fa-school"></i>
+            <span>11th–12th</span>
+        </a>
+
+        <!-- BPT Physiotherapy Program -->
+        <a href="{{ url_for('bpt.index') }}" class="side-link {% if 'bpt' in request.endpoint %}active{% endif %}" title="BPT Physiotherapy Learning System" style="color: #00ffa3;">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>BPT</span>
+        </a>
+
         <!-- AI Assistant (Highlight) -->
         <a href="{{ url_for('ai.chat_view') }}" class="side-link {% if 'ai' in request.endpoint %}active{% endif %}" title="AI Assistant" style="color: #2995ff;">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -49,6 +67,12 @@
         <a href="{{ url_for('library.index') }}" class="side-link {% if 'library' in request.endpoint %}active{% endif %}" title="Digital Library">
             <i class="fa-solid fa-file-lines"></i>
             <span>Library</span>
+        </a>
+
+        <!-- Vision & Video Lab -->
+        <a href="{{ url_for('vision.index') }}" class="side-link {% if 'vision' in request.endpoint %}active{% endif %}" title="Image & Video Processing Lab" style="color: #00d4ff;">
+            <i class="fa-solid fa-eye"></i>
+            <span>Vision Lab</span>
         </a>
 
         <a href="{{ url_for('exams.index') }}" class="side-link {% if 'exams' in request.endpoint %}active{% endif %}" title="Online Exams">
@@ -122,6 +146,10 @@
                     <i class="fa-solid fa-circle-user"></i>
                     <span>Profile</span>
                 </a>
+                <a href="{{ url_for('auth.logout') }}" onclick="return confirmLogout(event, this.href);" class="side-link" title="Logout" style="color: #ff7675;">
+                    <i class="fa-solid fa-power-off"></i>
+                    <span>Logout</span>
+                </a>
             {% else %}
                 <a href="{{ url_for('auth.login') }}" class="side-link" title="Login">
                     <i class="fa-solid fa-arrow-right-to-bracket"></i>
@@ -147,9 +175,16 @@
 
             <div class="nav-links">
                 <a href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">Home</a>
-                <a href="{{ url_for('courses.index') }}" class="{% if 'courses' in request.endpoint %}active{% endif %}">Courses</a>
+                <a href="{{ url_for('courses.index') }}" class="{% if 'courses' in (request.endpoint or '') %}active{% endif %}">Courses</a>
+                <a href="{{ url_for('school.index') }}" class="{% if 'school' in (request.endpoint or '') %}active{% endif %}">Class 11–12</a>
+                <a href="{{ url_for('bpt.index') }}" class="{% if 'bpt' in request.endpoint %}active{% endif %}" style="color: #00ffa3;">
+                    <i class="fa-solid fa-heart-pulse"></i> BPT Portal
+                </a>
                 <a href="{{ url_for('ai.chat_view') }}" class="{% if 'ai' in request.endpoint %}active{% endif %}">
                     <i class="fa-solid fa-sparkles" style="color: var(--accent-blue);"></i> AI Assistant
+                </a>
+                <a href="{{ url_for('vision.index') }}" class="{% if 'vision' in request.endpoint %}active{% endif %}" style="color: #00d4ff;">
+                    <i class="fa-solid fa-eye"></i> Vision Lab
                 </a>
                 <a href="{{ url_for('library.index') }}" class="{% if 'library' in request.endpoint %}active{% endif %}">Digital Library</a>
                 <a href="{{ url_for('exams.index') }}" class="{% if 'exams' in request.endpoint %}active{% endif %}">Exams</a>
@@ -171,8 +206,8 @@
                     <div class="user-nav-pill">
                         <i class="fa-solid fa-circle-user user-avatar-icon"></i>
                         <span>{{ current_user.name.split()[0] }} ({{ current_user.role.title() }})</span>
-                        <a href="{{ url_for('auth.logout') }}" title="Logout" style="color: #ff7675; margin-left: 6px;">
-                            <i class="fa-solid fa-power-off"></i>
+                        <a href="{{ url_for('auth.logout') }}" onclick="return confirmLogout(event, this.href);" title="Logout" style="color: #ff7675; margin-left: 8px; font-weight: 600; font-size: 12.5px; text-decoration: none;">
+                            <i class="fa-solid fa-power-off"></i> Logout
                         </a>
                     </div>
                 {% else %}
@@ -211,19 +246,35 @@
                 <div>
                     <h3 style="color: white; margin-bottom: 6px;">Smart<span>Education</span></h3>
                     <p style="font-size: 13px; color: #a0b2c6;">AI-Powered Academic Learning Management System &copy; {{ current_year }}</p>
+                    <p style="font-size: 12.5px; color: #00d4ff; margin-top: 4px; font-weight: 600;">Founder &amp; Developer: Krishna Tiwari</p>
                 </div>
                 <div class="footer-links">
                     <a href="{{ url_for('main.about') }}">About Platform</a>
+                    <a href="{{ url_for('main.verify_certificate') }}">Verify Certificate</a>
+                    <a href="{{ url_for('main.feedback') }}">Feedback &amp; Support</a>
                     <a href="{{ url_for('main.faq') }}">FAQ</a>
                     <a href="{{ url_for('main.privacy') }}">Privacy Policy</a>
                     <a href="{{ url_for('main.terms') }}">Terms of Service</a>
-                    <a href="{{ url_for('main.contact') }}">Help & Support</a>
+                    <a href="{{ url_for('main.contact') }}">Help &amp; Support</a>
                 </div>
             </div>
         </footer>
     </div>
 
     <!-- Core Scripts -->
+    <script>
+    function confirmLogout(e, url) {
+        if (!confirm('Are you sure you want to log out of Smart Education?')) {
+            if (e) e.preventDefault();
+            return false;
+        }
+        try {
+            sessionStorage.clear();
+            localStorage.removeItem('smartedu_auth');
+        } catch (err) {}
+        return true;
+    }
+    </script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <!-- Syntax Highlighting (highlight.js) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hljs-theme">

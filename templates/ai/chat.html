@@ -4,9 +4,61 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_chat.css') }}">
+<style>
+/* Futuristic AI Chat Background */
+#chatBgCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.22;
+}
+.ai-chat-wrapper { position: relative; z-index: 1; }
+
+/* Scanline shimmer on AI sidebar header */
+.ai-sidebar-header::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.08), transparent);
+    animation: sidebarScan 4s ease-in-out infinite;
+}
+.ai-sidebar-header { position: relative; overflow: hidden; }
+
+@keyframes sidebarScan {
+    0%   { left: -100%; }
+    100% { left: 150%; }
+}
+
+/* Glowing send button */
+.chat-send-btn {
+    transition: all 0.25s !important;
+}
+.chat-send-btn:hover {
+    box-shadow: 0 0 20px rgba(0,212,255,0.4) !important;
+    transform: scale(1.05);
+}
+
+/* Message animation */
+@keyframes msgSlideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.message-bubble { animation: msgSlideIn 0.3s ease; }
+
+/* Neon border on focused input */
+.chat-input-form:focus-within {
+    box-shadow: 0 0 0 2px rgba(0,212,255,0.15), 0 0 20px rgba(0,212,255,0.08) !important;
+}
+</style>
 {% endblock %}
 
 {% block content %}
+<!-- Animated Matrix-style background for AI Chat -->
+<canvas id="chatBgCanvas"></canvas>
+
 <div class="ai-chat-wrapper">
     <!-- AI Conversation History Sidebar -->
     <aside class="ai-sidebar">
@@ -91,6 +143,12 @@
             <button type="button" class="tool-pill" onclick="insertStudyPrompt('hindi')" style="padding: 5px 12px; border-radius: var(--radius-full); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
                 <i class="fa-solid fa-language" style="color: var(--accent-blue);"></i> Hindi Explanation
             </button>
+            <button type="button" class="tool-pill" onclick="insertStudyPrompt('bpt_hi')" style="padding: 5px 12px; border-radius: var(--radius-full); border: 1px solid rgba(0,255,163,0.35); background: rgba(0,255,163,0.08); color: #00ffa3; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                <i class="fa-solid fa-heart-pulse"></i> BPT in Hindi
+            </button>
+            <button type="button" class="tool-pill" onclick="insertStudyPrompt('bpt_terms')" style="padding: 5px 12px; border-radius: var(--radius-full); border: 1px solid rgba(0,212,255,0.35); background: rgba(0,212,255,0.08); color: #00d4ff; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                <i class="fa-solid fa-notes-medical"></i> BPT Medical Terms (EN→HI)
+            </button>
         </div>
 
         <!-- Messages Area -->
@@ -105,6 +163,11 @@
                     {% endif %}
                 </div>
                 <div class="message-content">
+                    {% if m.image_path %}
+                    <div style="margin-bottom: 8px;">
+                        <img src="{{ url_for('static', filename='uploads/ai_images/' + m.image_path) }}" alt="Uploaded Image" style="max-width: 260px; max-height: 220px; border-radius: 10px; border: 1px solid rgba(0,212,255,0.25);">
+                    </div>
+                    {% endif %}
                     <div class="raw-content" style="white-space: pre-wrap;">{{ m.content }}</div>
                     {% if m.citations_json %}
                     <div class="citations-container" style="margin-top: 8px;">
@@ -157,10 +220,21 @@
                 <button type="button" onclick="removeAttachment()" style="background: none; border: none; color: inherit; cursor: pointer; font-size: 12px;">&times;</button>
             </div>
 
+            <!-- Selected image preview pill -->
+            <div id="attachedImagePill" style="display: none; align-items: center; gap: 8px; margin-bottom: 8px; background: rgba(124,58,237,0.15); padding: 5px 12px; border-radius: var(--radius-full); font-size: 12px; color: #a855f7; width: fit-content;">
+                <i class="fa-solid fa-image"></i>
+                <span id="attachedImageName">image.png</span>
+                <button type="button" onclick="removeImageAttachment()" style="background: none; border: none; color: inherit; cursor: pointer; font-size: 12px;">&times;</button>
+            </div>
+
             <form class="chat-input-form" id="chatForm">
                 <input type="file" id="fileAttachInput" style="display: none;" accept=".txt,.py,.java,.cpp,.c,.js,.html,.css,.md">
+                <input type="file" id="imageAttachInput" style="display: none;" accept="image/png,image/jpeg,image/webp,image/gif">
                 <button type="button" class="chat-icon-btn" id="attachBtn" title="Attach Code/Text File" onclick="document.getElementById('fileAttachInput').click()">
                     <i class="fa-solid fa-paperclip"></i>
+                </button>
+                <button type="button" class="chat-icon-btn" id="attachImageBtn" title="Upload Image for AI Vision Q&A" onclick="document.getElementById('imageAttachInput').click()">
+                    <i class="fa-solid fa-image"></i>
                 </button>
 
                 <textarea class="chat-textarea" id="chatInput" placeholder="Ask your doubt, request code debugging, or math derivations (English or Hindi)..." rows="1"></textarea>
@@ -212,5 +286,62 @@
             window.speechSynthesis.speak(u);
         }
     }
+</script>
+
+<script>
+/* ── Futuristic Data-Flow Background for AI Chat ── */
+(function() {
+    const canvas = document.getElementById('chatBgCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let W, H, streams = [], animId;
+    const COLS = Math.floor(window.innerWidth / 20);
+    const CHARS = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ⌘⌛⚡∑∞Ω∆⬛<>/{}[]();';
+
+    function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+        initStreams();
+    }
+
+    function initStreams() {
+        const cols = Math.floor(W / 18);
+        streams = Array.from({length: cols}, (_, i) => ({
+            x: i * 18,
+            y: Math.random() * -H,
+            speed: Math.random() * 1.2 + 0.4,
+            len: Math.floor(Math.random() * 18 + 6),
+            chars: Array.from({length: 24}, () => CHARS[Math.floor(Math.random()*CHARS.length)])
+        }));
+    }
+
+    function draw() {
+        ctx.fillStyle = 'rgba(3, 6, 26, 0.12)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.font = '13px monospace';
+        streams.forEach(s => {
+            for (let i = 0; i < s.len; i++) {
+                const y = s.y - i * 18;
+                if (y < 0 || y > H) continue;
+                const alpha = i === 0 ? 0.95 : (1 - i / s.len) * 0.5;
+                ctx.fillStyle = i === 0
+                    ? `rgba(0, 212, 255, ${alpha})`
+                    : `rgba(0, 160, 200, ${alpha * 0.6})`;
+                ctx.fillText(s.chars[i % s.chars.length], s.x, y);
+                if (Math.random() < 0.04) s.chars[i % s.chars.length] = CHARS[Math.floor(Math.random()*CHARS.length)];
+            }
+            s.y += s.speed * 1.8;
+            if (s.y - s.len * 18 > H) {
+                s.y = -20;
+                s.speed = Math.random() * 1.2 + 0.4;
+            }
+        });
+        animId = requestAnimationFrame(draw);
+    }
+
+    resize();
+    draw();
+    window.addEventListener('resize', () => { cancelAnimationFrame(animId); resize(); draw(); });
+})();
 </script>
 {% endblock %}

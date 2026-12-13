@@ -100,8 +100,88 @@
             {% endif %}
         </div>
 
-        <!-- Right Side: Course Features Summary -->
-        <div>
+        <!-- Right Side: Course Study Book & Certification Workflow -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-book"></i> Course Study Book &amp; Notes</span>
+                </div>
+                <div class="panel-body">
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
+                        Access the complete textbook, module explanations, code examples, and exercises for {{ course.title }}.
+                    </p>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <a href="{{ url_for('courses.course_book', slug=course.slug) }}" class="btn-outline" style="justify-content: center;">
+                            <i class="fa-solid fa-book-open"></i> Read Study Book Online
+                        </a>
+                        <a href="{{ url_for('courses.course_book_pdf', slug=course.slug) }}" class="btn-primary" style="justify-content: center;">
+                            <i class="fa-solid fa-file-pdf"></i> Download Book PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {% if current_user.is_authenticated and workflow %}
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title"><i class="fa-solid fa-award" style="color: #f1c40f;"></i> Certification Roadmap</span>
+                </div>
+                <div class="panel-body" style="display: flex; flex-direction: column; gap: 14px; font-size: 13.5px;">
+                    <div style="padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                        <strong>1. Complete Lessons ({{ workflow.completed_lessons }}/{{ workflow.total_lessons }})</strong>
+                        <div style="font-size: 12px; color: {% if workflow.lessons_done %}#00b894{% else %}var(--text-muted){% endif %};">
+                            {% if workflow.lessons_done %}&#10003; 100% Completed{% else %}{{ workflow.lessons_pct }}% Done{% endif %}
+                        </div>
+                    </div>
+
+                    <div style="padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                        <strong>2. Course Quiz (20 Questions)</strong>
+                        <div style="margin-top: 6px;">
+                            {% if workflow.quiz_passed %}
+                                <span class="badge badge-success">Passed ({{ workflow.latest_quiz.percentage }}%)</span>
+                                <a href="{{ url_for('courses.take_quiz', slug=course.slug) }}" style="font-size: 12px; margin-left: 8px;">Retake</a>
+                            {% elif workflow.quiz_unlocked %}
+                                <a href="{{ url_for('courses.take_quiz', slug=course.slug) }}" class="btn-primary" style="padding: 6px 12px; font-size: 12px; width: 100%; justify-content: center;">
+                                    Start 20-Question Quiz
+                                </a>
+                            {% else %}
+                                <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-solid fa-lock"></i> Complete all lessons to unlock</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div style="padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                        <strong>3. Final Exam (35 New Questions)</strong>
+                        <div style="margin-top: 6px;">
+                            {% if workflow.exam_passed %}
+                                <span class="badge badge-success">Passed ({{ workflow.latest_exam.percentage }}%)</span>
+                                <a href="{{ url_for('courses.exam_result', slug=course.slug, attempt_id=workflow.latest_exam.id) }}" style="font-size: 12px; margin-left: 8px;">View Result</a>
+                            {% elif workflow.exam_unlocked %}
+                                <a href="{{ url_for('courses.take_exam', slug=course.slug) }}" class="btn-primary" style="padding: 6px 12px; font-size: 12px; width: 100%; justify-content: center; background: #00b894;">
+                                    Start 35-Question Final Exam
+                                </a>
+                            {% else %}
+                                <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-solid fa-lock"></i> Pass Course Quiz to unlock</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div style="padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                        <strong>4. Official Certificate</strong>
+                        <div style="margin-top: 6px;">
+                            {% if workflow.certificate %}
+                                <a href="{{ url_for('student.download_certificate_pdf', cert_code=workflow.certificate.certificate_code) }}" class="btn-primary" style="padding: 6px 12px; font-size: 12px; width: 100%; justify-content: center; background: #f39c12; color: #000;">
+                                    <i class="fa-solid fa-file-pdf"></i> Download Certificate PDF
+                                </a>
+                            {% else %}
+                                <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-solid fa-lock"></i> Pass Final Exam (60%+) to earn</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
             <div class="panel">
                 <div class="panel-header">
                     <span class="panel-title"><i class="fa-solid fa-circle-info"></i> Course Highlights</span>
@@ -112,16 +192,16 @@
                             <i class="fa-solid fa-video" style="color: var(--royal-blue);"></i> Comprehensive Video Lectures
                         </li>
                         <li style="display: flex; align-items: center; gap: 10px;">
-                            <i class="fa-solid fa-file-pdf" style="color: #e74c3c;"></i> Downloadable Lecture PDF Notes
+                            <i class="fa-solid fa-file-pdf" style="color: #e74c3c;"></i> Downloadable Study Book PDF
                         </li>
                         <li style="display: flex; align-items: center; gap: 10px;">
-                            <i class="fa-solid fa-laptop-code" style="color: #00b894;"></i> Practical Coding Exercises & Labs
+                            <i class="fa-solid fa-laptop-code" style="color: #00b894;"></i> 20-Q Quiz &amp; 35-Q Final Exam
                         </li>
                         <li style="display: flex; align-items: center; gap: 10px;">
                             <i class="fa-solid fa-robot" style="color: #8e44ad;"></i> AI Study Assistant Doubt Solving
                         </li>
                         <li style="display: flex; align-items: center; gap: 10px;">
-                            <i class="fa-solid fa-award" style="color: #f1c40f;"></i> Accredited Certificate of Completion
+                            <i class="fa-solid fa-award" style="color: #f1c40f;"></i> Verified Certificate (Krishna Tiwari)
                         </li>
                     </ul>
                 </div>

@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title if course else resource.title }} | Vision Lab Digital Reader{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1240px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+        <a href="{{ url_for('vision.index') }}#academicLibrarySection" class="btn-outline" style="font-size: 13px; padding: 8px 16px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Vision Lab Library
+        </a>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            {% set base_url = url_for('vision.read_course_book', slug=course.slug, ch=ch_idx) if course else url_for('vision.read_resource_book', resource_id=resource.id, ch=ch_idx) %}
+            <a href="{{ base_url }}&lang=en" class="{{ 'btn-primary' if lang == 'en' else 'btn-outline' }}" style="font-size: 12.5px; padding: 7px 14px;">English Notes</a>
+            <a href="{{ base_url }}&lang=hi" class="{{ 'btn-primary' if lang == 'hi' else 'btn-outline' }}" style="font-size: 12.5px; padding: 7px 14px;">Hindi Notes (हिन्दी)</a>
+            {% if current_user.is_authenticated %}
+            <button type="button" id="bmBtn" class="btn-outline" style="font-size: 12.5px; padding: 7px 14px;" onclick="toggleBookmark()">
+                <i class="fa-{{ 'solid' if is_bookmarked else 'regular' }} fa-bookmark"></i> {{ 'Bookmarked' if is_bookmarked else 'Bookmark' }}
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Verified Source Metadata Card -->
+    {% if resource %}
+    <div class="panel" style="padding: 22px 26px; margin-bottom: 22px; border-left: 5px solid #00d4ff;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <div style="display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+                    <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> {{ resource.verification_status or 'Verified' }} {{ resource.resource_type }}</span>
+                    <span class="badge badge-info">{{ resource.category }}</span>
+                    <span class="badge badge-warning">{{ resource.access_type or ('Open Access' if resource.is_open_access else 'Publisher Reference') }}</span>
+                </div>
+                <h1 style="font-size: 24px; font-weight: 800; color: var(--text-primary); margin: 0 0 6px;">{{ resource.title }}</h1>
+                <div style="font-size: 13px; color: var(--text-secondary);">
+                    <strong>Author(s):</strong> {{ resource.authors }} &bull;
+                    <strong>Publisher:</strong> {{ resource.publisher }} ({{ resource.publication_year }}{% if resource.edition %}, {{ resource.edition }}{% endif %}) &bull;
+                    <strong>Source:</strong> {{ resource.source_website }}
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="{{ resource.original_url }}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="font-size: 12.5px; padding: 8px 14px;">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Official Source
+                </a>
+                {% if resource.pdf_url %}
+                <a href="{{ resource.pdf_url }}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size: 12.5px; padding: 8px 14px;">
+                    <i class="fa-solid fa-file-pdf"></i> Legal Open-Access PDF
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div style="display: grid; grid-template-columns: 290px 1fr; gap: 22px; align-items: start;">
+        <!-- Left: Table of Contents & Reading Progress -->
+        <div class="panel" style="padding: 18px;">
+            <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px;">
+                <i class="fa-solid fa-list" style="color: var(--royal-blue);"></i> Modules &amp; Chapters
+            </h3>
+            {% if progress_rec %}
+            <div style="font-size: 12px; color: #00b894; margin-bottom: 10px; font-weight: 600;">
+                Reading Progress: {{ progress_rec.progress_pct }}%
+            </div>
+            {% endif %}
+            {% if chapters %}
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                {% for ch in chapters %}
+                {% set ch_url = url_for('vision.read_course_book', slug=course.slug, ch=loop.index, lang=lang) if course else url_for('vision.read_resource_book', resource_id=resource.id, ch=loop.index, lang=lang) %}
+                <a href="{{ ch_url }}" style="text-decoration: none; padding: 9px 12px; border-radius: 8px; border: 1px solid {% if loop.index == ch_idx %}var(--royal-blue){% else %}var(--border-color){% endif %}; background: {% if loop.index == ch_idx %}rgba(33,140,255,0.14){% else %}var(--bg-primary){% endif %}; color: var(--text-primary); font-size: 12.5px;">
+                    <strong>Ch {{ loop.index }}:</strong> {{ ch.title }}
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="font-size: 12.5px; color: var(--text-muted);">No mapped chapters yet; viewing primary reference overview.</p>
+            {% endif %}
+
+            {% if current_user.is_authenticated %}
+            <div style="margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                <label style="font-size: 12.5px; font-weight: 700; color: var(--text-primary); display: block; margin-bottom: 6px;">My Saved Study Notes</label>
+                <textarea id="personalNotesBox" rows="4" class="form-control" style="font-size: 12.5px;" placeholder="Write your personal notes for this book...">{{ progress_rec.personal_notes if progress_rec and progress_rec.personal_notes else '' }}</textarea>
+                <button type="button" class="btn-primary" style="width: 100%; justify-content: center; font-size: 12px; margin-top: 8px;" onclick="saveProgress()">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Progress &amp; Notes
+                </button>
+                <div id="saveProgMsg" style="font-size: 11.5px; color: #00b894; margin-top: 6px;"></div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: 15-Section Bilingual Notes -->
+        <div>
+            <div class="panel" style="padding: 14px 20px; margin-bottom: 16px; background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.25); font-size: 12.5px; color: var(--text-secondary);">
+                <i class="fa-solid fa-circle-info" style="color: #c084fc;"></i>
+                <strong>Transparency Notice:</strong> The structured 15-section chapter study notes below are <strong>AI-Generated Supplementary Study Notes</strong> aligned to the course syllabus. Official textbooks &amp; publications are linked in the Verified Source card above.
+            </div>
+
+            {% for heading, content in sections %}
+            <div class="panel" style="padding: 22px; margin-bottom: 14px;">
+                <h3 style="font-size: 16.5px; font-weight: 700; color: var(--royal-blue); margin-bottom: 10px;">{{ heading }}</h3>
+                {% if content is iterable and content is not string %}
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        {% for q in content %}
+                        <div style="padding: 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); font-size: 13.5px;">
+                            <strong>Q{{ loop.index }}. {{ q.question }}</strong>
+                            <div style="margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                                <span>A) {{ q.a }}</span><span>B) {{ q.b }}</span>
+                                <span>C) {{ q.c }}</span><span>D) {{ q.d }}</span>
+                            </div>
+                            <div style="margin-top: 6px; font-size: 12px; color: #00b894;">Answer: {{ q.correct }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="vision-md-content markdown-body" style="color: var(--text-primary); font-size: 14.5px; line-height: 1.85;">{{ content }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof marked !== 'undefined') {
+        document.querySelectorAll('.vision-md-content').forEach(el => {
+            el.innerHTML = marked.parse(el.textContent);
+        });
+    }
+    if (typeof hljs !== 'undefined') {
+        document.querySelectorAll('.vision-md-content pre code').forEach(block => {
+            hljs.highlightElement(block);
+        });
+    }
+});
+
+function saveProgress() {
+    fetch('/vision-lab/api/reading-progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            resource_id: {{ resource.id if resource else 'null' }},
+            course_id: {{ course.id if course else 'null' }},
+            last_chapter: {{ ch_idx }},
+            total_chapters: {{ chapters|length if chapters else 1 }},
+            personal_notes: document.getElementById('personalNotesBox')?.value || ''
+        })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) {
+            document.getElementById('saveProgMsg').innerText = `Saved! Progress: ${d.progress_pct}%`;
+        }
+    });
+}
+
+function toggleBookmark() {
+    fetch('/vision-lab/api/bookmark', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            item_type: '{{ "course_book" if course else "book" }}',
+            item_id: {{ course.id if course else resource.id }},
+            title: "{{ (course.title if course else resource.title)|replace('\"', '') }}",
+            link: window.location.pathname + window.location.search
+        })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) {
+            document.getElementById('bmBtn').innerHTML = d.bookmarked
+                ? '<i class="fa-solid fa-bookmark"></i> Bookmarked'
+                : '<i class="fa-regular fa-bookmark"></i> Bookmark';
+        }
+    });
+}
+</script>
+{% endblock %}

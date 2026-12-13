@@ -1,9 +1,116 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 
-{% block title %}Smart Education | Smart Learning for a Brighter Future{% endblock %}
+{% block title %}Smart Education | AI-Powered CS & Software Engineering LMS{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Neural network canvas layer */
+#neuralCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.38;
+}
+.hero, .features, section { position: relative; z-index: 1; }
+
+/* Hero enhanced */
+.hero {
+    min-height: 90vh !important;
+    align-items: center;
+    padding: 80px 6% 60px !important;
+}
+.hero-content { max-width: 740px !important; }
+.hero h1 { font-size: clamp(38px, 5vw, 62px) !important; letter-spacing: -1px; }
+.description { font-size: 17px !important; color: #c4d4e8 !important; }
+
+/* AI spotlight section futuristic */
+.ai-spotlight-grid { align-items: center; }
+
+/* Neon divider between sections */
+.neon-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.4), rgba(124,58,237,0.4), transparent);
+    margin: 0;
+    border: none;
+}
+
+/* Futuristic feature cards */
+.feature-card {
+    border-left: 3px solid rgba(0,212,255,0.3) !important;
+    position: relative;
+    overflow: hidden;
+}
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--fu-blue), var(--fu-purple));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+}
+.feature-card:hover::before { transform: scaleX(1); }
+
+/* Stats section redesign */
+.lms-stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    padding: 40px 6%;
+    background: rgba(0,212,255,0.03);
+    border-top: 1px solid rgba(0,212,255,0.1);
+    border-bottom: 1px solid rgba(0,212,255,0.1);
+}
+.lms-stat {
+    text-align: center;
+}
+.lms-stat .num {
+    font-size: 36px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--fu-blue), var(--fu-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+}
+.lms-stat .label {
+    font-size: 12px;
+    color: #7a90b5;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+}
+
+/* Category chips on homepage */
+.cat-chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 32px 6%; }
+.cat-chip {
+    padding: 8px 20px;
+    border-radius: 20px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--fu-blue);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s;
+}
+.cat-chip:hover {
+    background: rgba(0,212,255,0.18);
+    box-shadow: 0 0 16px rgba(0,212,255,0.25);
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}
 
 {% block content %}
-<!-- Hero Section (Preserved & Enhanced) -->
+<!-- Animated Neural Network Canvas Background -->
+<canvas id="neuralCanvas"></canvas>
+
+<!-- Hero Section -->
 <section class="hero" id="home">
     <div class="hero-content">
         <p class="tagline">THE FUTURE OF LEARNING</p>
@@ -14,8 +121,9 @@
         </h1>
 
         <p class="description">
-            Technology meets education to create better learning experiences. Learn anytime, anywhere
-            and build the skills for tomorrow with our AI-powered learning management ecosystem.
+            AI-powered Computer Science &amp; Software Engineering LMS. Learn Python, Java, Web Dev, DSA,
+            Machine Learning, Cloud, Cybersecurity and more â€” with AI tutoring, PDF assistants
+            and verified video lectures, available 24/7.
         </p>
 
         <div class="hero-buttons">
@@ -23,8 +131,12 @@
                 Explore Courses <i class="fa-solid fa-arrow-right"></i>
             </a>
 
+            <a href="{{ url_for('vision.index') }}" class="btn-outline" style="border-color: rgba(0,212,255,0.6); color: #00d4ff;">
+                <i class="fa-solid fa-eye"></i> Vision &amp; Video Lab
+            </a>
+
             <a href="{{ url_for('ai.chat_view') }}" class="btn-outline">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Try AI Study Assistant
+                <i class="fa-solid fa-wand-magic-sparkles"></i> AI Study Assistant
             </a>
 
             {% if not current_user.is_authenticated %}
@@ -42,11 +154,11 @@
             </div>
             <div class="stat-item">
                 <h4>{{ total_courses }}+</h4>
-                <p>Curated Courses</p>
+                <p>CS/IT Courses</p>
             </div>
             <div class="stat-item">
                 <h4>{{ total_materials }}+</h4>
-                <p>PDF Notes & PYQs</p>
+                <p>PDF Notes &amp; PYQs</p>
             </div>
             <div class="stat-item">
                 <h4>24/7</h4>
@@ -56,169 +168,299 @@
     </div>
 </section>
 
-<!-- Campus Announcements Ticker if available -->
+<!-- Campus Announcements Ticker -->
 {% if announcements %}
-<div style="background: var(--navy-mid); padding: 12px 6%; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px; color: white; font-size: 13.5px;">
+<div style="background: rgba(0,212,255,0.06); padding: 12px 6%; border-bottom: 1px solid rgba(0,212,255,0.12); display: flex; align-items: center; gap: 15px; color: #c4d4e8; font-size: 13.5px;">
     <span class="badge badge-warning" style="flex-shrink: 0;"><i class="fa-solid fa-bullhorn"></i> Campus Notice</span>
     <marquee behavior="scroll" direction="left" scrollamount="6">
         {% for a in announcements %}
-            <strong>{{ a.title }}:</strong> {{ a.content }} &nbsp;&bull;&nbsp; 
+            <strong>{{ a.title }}:</strong> {{ a.content }} &nbsp;&bull;&nbsp;
         {% endfor %}
     </marquee>
 </div>
 {% endif %}
 
-<!-- Features Section (Preserved Original 4 Features) -->
+<!-- Course Category Quick Access -->
+<div class="cat-chips" style="padding: 28px 6% 20px;">
+    <a href="{{ url_for('courses.index') }}?category=Programming+Languages" class="cat-chip"><i class="fa-solid fa-code" style="margin-right:6px;"></i>Programming</a>
+    <a href="{{ url_for('courses.index') }}?category=Web+Development" class="cat-chip"><i class="fa-solid fa-globe" style="margin-right:6px;"></i>Web Dev</a>
+    <a href="{{ url_for('courses.index') }}?category=Artificial+Intelligence" class="cat-chip"><i class="fa-solid fa-robot" style="margin-right:6px;"></i>AI & ML</a>
+    <a href="{{ url_for('courses.index') }}?category=Data+Science+%26+Analytics" class="cat-chip"><i class="fa-solid fa-chart-line" style="margin-right:6px;"></i>Data Science</a>
+    <a href="{{ url_for('courses.index') }}?category=Cybersecurity" class="cat-chip"><i class="fa-solid fa-shield-halved" style="margin-right:6px;"></i>Cybersecurity</a>
+    <a href="{{ url_for('courses.index') }}?category=Cloud+%26+DevOps" class="cat-chip"><i class="fa-brands fa-docker" style="margin-right:6px;"></i>Cloud & DevOps</a>
+    <a href="{{ url_for('courses.index') }}?category=CS+Fundamentals" class="cat-chip"><i class="fa-solid fa-microchip" style="margin-right:6px;"></i>DSA & CS</a>
+    <a href="{{ url_for('courses.index') }}?category=Full+Stack+Development" class="cat-chip"><i class="fa-solid fa-layer-group" style="margin-right:6px;"></i>Full Stack</a>
+    <a href="{{ url_for('courses.index') }}?category=Mobile+Development" class="cat-chip"><i class="fa-solid fa-mobile-screen" style="margin-right:6px;"></i>Mobile Dev</a>
+    <a href="{{ url_for('courses.index') }}?category=Software+Engineering" class="cat-chip"><i class="fa-solid fa-gears" style="margin-right:6px;"></i>Software Eng.</a>
+</div>
+
+<hr class="neon-divider">
+
+<!-- Features Section -->
 <section class="features" id="features">
-    <p class="section-tag">WHY CHOOSE US</p>
-    <h2>Your Learning Partner</h2>
+    <p class="section-tag"><i class="fa-solid fa-star"></i> WHY CHOOSE US</p>
+    <h2>Your CS Learning Partner</h2>
 
     <p class="section-description">
-        Learn new skills with modern tools, personalized guidance, and real-time AI assistance tailored for your engineering curriculum.
+        Master computer science, software engineering and emerging technologies with AI-guided lectures,
+        interactive code exercises and industry-expert instructors.
     </p>
 
     <div class="feature-grid">
-        <div class="feature-card" id="courses">
+        <div class="feature-card" id="courses-feat">
             <div class="feature-icon-wrapper">
-                <i class="fa-solid fa-laptop"></i>
+                <i class="fa-solid fa-laptop-code"></i>
             </div>
-            <h3>Interactive Learning</h3>
-            <p>Learn through easy structured lessons, practical coding exercises, and video lectures with progress tracking.</p>
+            <h3>Interactive Coding Labs</h3>
+            <p>Learn through structured lessons, live code examples with syntax highlighting, video lectures and automatic progress tracking for every module.</p>
         </div>
 
-        <div class="feature-card" id="about">
+        <div class="feature-card" id="about-feat">
             <div class="feature-icon-wrapper">
                 <i class="fa-solid fa-user-tie"></i>
             </div>
-            <h3>Expert Instructors</h3>
-            <p>Learn from experienced professors, university faculty, and industry mentors dedicated to your success.</p>
+            <h3>Expert CS Instructors</h3>
+            <p>Learn from experienced software engineers, university CS faculty and industry mentors specialising in FAANG-level technical education.</p>
         </div>
 
-        <div class="feature-card" id="lectures">
+        <div class="feature-card" id="ai-feat">
             <div class="feature-icon-wrapper">
-                <i class="fa-solid fa-clock"></i>
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
             </div>
-            <h3>Flexible Access</h3>
-            <p>Study anytime and anywhere at your own pace across mobile, tablet, and desktop devices without interruptions.</p>
+            <h3>AI Study Assistant</h3>
+            <p>24/7 AI chatbot explains algorithms, debugs code, generates MCQs and quiz questions, creates flashcards â€” all in English and Hindi.</p>
         </div>
 
-        <div class="feature-card" id="progress">
+        <div class="feature-card" id="cert-feat">
             <div class="feature-icon-wrapper">
-                <i class="fa-solid fa-chart-simple"></i>
+                <i class="fa-solid fa-certificate"></i>
             </div>
-            <h3>Career Growth</h3>
-            <p>Build industry-relevant skills, earn verifiable completion certificates, and prepare for top technical placements.</p>
+            <h3>Verifiable Certificates</h3>
+            <p>Complete courses to earn official certificates of completion with unique codes â€” shareable to LinkedIn, portfolios and placement interviews.</p>
         </div>
     </div>
 </section>
+
+<hr class="neon-divider">
 
 <!-- AI Study Assistant Spotlight Section -->
-<section style="padding: 60px 6%; background: var(--bg-surface); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
-    <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;" class="ai-spotlight-grid">
+<section style="padding: 60px 6%; background: rgba(5,8,25,0.98); border-top: 1px solid rgba(0,212,255,0.08);">
+    <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;" class="ai-spotlight-grid">
         <div>
             <p class="section-tag"><i class="fa-solid fa-microchip"></i> REVOLUTIONARY LEARNING</p>
-            <h2 style="font-size: 32px; font-weight: 700; margin-bottom: 16px; color: var(--text-primary);">
-                Genuinely Working <span style="color: var(--royal-blue);">AI Study Assistant</span>
+            <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 16px; color: var(--fu-text-primary);">
+                Your Personal<br>
+                <span style="background: linear-gradient(135deg, var(--fu-blue), var(--fu-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Study Assistant</span>
             </h2>
-            <p style="color: var(--text-secondary); line-height: 1.8; font-size: 15px; margin-bottom: 24px;">
-                Never stay stuck on an academic doubt again. Our AI Study Assistant is built with official OpenAI integration and a Retrieval-Augmented Generation (RAG) pipeline for document grounding.
+            <p style="color: #7a90b5; line-height: 1.8; margin-bottom: 24px; font-size: 15px;">
+                Ask anything â€” from binary trees and dynamic programming to system design and cloud architecture.
+                Upload your PDF textbooks for grounded answers with page citations, or generate custom practice tests instantly.
             </p>
-            <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px;">
-                <li style="display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text-primary);">
-                    <i class="fa-solid fa-circle-check" style="color: #00b894;"></i> <strong>Bilingual Support:</strong> Ask questions in English, Hindi, or Hinglish.
-                </li>
-                <li style="display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text-primary);">
-                    <i class="fa-solid fa-circle-check" style="color: #00b894;"></i> <strong>Code Debugger:</strong> Step-by-step assistance in Python, Java, C, C++, HTML/CSS/JS.
-                </li>
-                <li style="display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text-primary);">
-                    <i class="fa-solid fa-circle-check" style="color: #00b894;"></i> <strong>Upload PDF Notes (RAG):</strong> Upload textbook chapters and ask questions with exact page references.
-                </li>
-                <li style="display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text-primary);">
-                    <i class="fa-solid fa-circle-check" style="color: #00b894;"></i> <strong>Exam Preparation:</strong> Instant MCQ quiz generation, flashcards, and step-by-step math solutions.
-                </li>
-            </ul>
-            <div style="display: flex; gap: 16px;">
-                <a href="{{ url_for('ai.chat_view') }}" class="btn-primary">
-                    <i class="fa-solid fa-comments"></i> Start AI Chat
-                </a>
-                <a href="{{ url_for('ai.doc_chat_view') }}" class="btn-outline" style="color: var(--royal-blue); border-color: var(--royal-blue);">
-                    <i class="fa-solid fa-file-pdf"></i> PDF Document Q&A
-                </a>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <a href="{{ url_for('ai.chat_view') }}" class="btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Start AI Chat</a>
+                <a href="{{ url_for('ai.doc_chat_view') }}" class="btn-secondary"><i class="fa-solid fa-file-pdf"></i> PDF Assistant</a>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 32px;">
+                {% set ai_caps = [
+                    ('fa-code', 'Code Debugging', 'Debug Python, Java, C++'),
+                    ('fa-language', 'Hindi & English', 'Bilingual AI explanations'),
+                    ('fa-file-pdf', 'PDF Q&A', 'Ask from your textbooks'),
+                    ('fa-circle-question', 'MCQ Generator', 'Practice with AI quizzes')
+                ] %}
+                {% for icon, title, desc in ai_caps %}
+                <div style="background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.14); border-radius: 12px; padding: 14px;">
+                    <i class="fa-solid {{ icon }}" style="color: var(--fu-blue); margin-bottom: 6px; display: block; font-size: 18px;"></i>
+                    <strong style="font-size: 13px; color: var(--fu-text-primary); display: block;">{{ title }}</strong>
+                    <span style="font-size: 12px; color: #7a90b5;">{{ desc }}</span>
+                </div>
+                {% endfor %}
             </div>
         </div>
 
-        <!-- Interactive AI Chat Mockup Preview -->
-        <div style="background: var(--navy-dark); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-lg); color: white; border: 1px solid rgba(255,255,255,0.15);">
-            <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1);">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <div style="width: 10px; height: 10px; border-radius: 50%; background: #00b894;"></div>
-                    <strong style="font-size: 14px;">SmartEdu AI Assistant</strong>
+        <div style="background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.18); border-radius: 20px; padding: 28px; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(124,58,237,0.2), transparent 70%); pointer-events: none;"></div>
+            <!-- Mock AI Chat Preview -->
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; gap: 10px; align-items: flex-start;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--fu-blue), var(--fu-purple)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; color: white;"><i class="fa-solid fa-robot"></i></div>
+                    <div style="background: rgba(10,15,40,0.9); border: 1px solid rgba(0,212,255,0.15); border-radius: 4px 14px 14px 14px; padding: 12px 14px; font-size: 13px; color: var(--fu-text-primary); line-height: 1.6;">
+                        Hello! I'm <strong style="color: var(--fu-blue);">SmartEdu AI</strong>. I can help you with DSA, system design, code debugging, OS concepts and more. What are we studying today?
+                    </div>
                 </div>
-                <span class="badge badge-info" style="font-size: 10px;">GPT-4o-mini Ready</span>
+                <div style="display: flex; gap: 10px; align-items: flex-start; flex-direction: row-reverse;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #1a237e, #1565c0); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; color: white;"><i class="fa-solid fa-user"></i></div>
+                    <div style="background: linear-gradient(135deg, rgba(0,130,200,0.4), rgba(100,38,210,0.35)); border: 1px solid rgba(0,212,255,0.2); border-radius: 14px 4px 14px 14px; padding: 12px 14px; font-size: 13px; color: var(--fu-text-primary);">
+                        Explain binary search tree with time complexities
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: flex-start;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--fu-blue), var(--fu-purple)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; color: white;"><i class="fa-solid fa-robot"></i></div>
+                    <div style="background: rgba(10,15,40,0.9); border: 1px solid rgba(0,212,255,0.15); border-radius: 4px 14px 14px 14px; padding: 12px 14px; font-size: 13px; color: var(--fu-text-primary); line-height: 1.6;">
+                        A <strong style="color: var(--fu-blue);">BST</strong> provides <strong>O(log n)</strong> search, insert &amp; delete on average. The left subtree holds values &lt; root, right holds values &gt; root...
+                        <span style="color: var(--fu-blue); font-size: 12px;">â–Œ</span>
+                    </div>
+                </div>
             </div>
-            
-            <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 20px; font-size: 13.5px;">
-                <div style="background: rgba(33, 140, 255, 0.2); padding: 12px 16px; border-radius: 12px 12px 4px 12px; align-self: flex-end; max-width: 85%;">
-                    Explain Dijkstra's Algorithm with time complexity and provide a Python snippet.
-                </div>
-                <div style="background: rgba(255, 255, 255, 0.08); padding: 14px 16px; border-radius: 12px 12px 12px 4px; max-width: 90%; border: 1px solid rgba(255,255,255,0.1);">
-                    <p style="margin-bottom: 8px;"><strong>Dijkstra's Algorithm</strong> computes the shortest path from a single source in a weighted graph with non-negative edge weights.</p>
-                    <code style="background: #071322; display: block; padding: 8px; border-radius: 6px; font-family: monospace; color: #74c0fc; font-size: 12px;">
-                        import heapq<br>
-                        # Time: O((V + E) log V) with Min-Heap
-                    </code>
-                </div>
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(0,212,255,0.1); display: flex; gap: 8px;">
+                <div style="flex: 1; background: rgba(10,20,55,0.6); border: 1px solid rgba(0,212,255,0.15); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; color: #4a6080;">Ask a question...</div>
+                <div style="width: 34px; height: 34px; background: linear-gradient(135deg, #0082c8, var(--fu-purple)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 13px;"><i class="fa-solid fa-paper-plane"></i></div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Featured Courses Section -->
-<section style="padding: 64px 6%; background: var(--bg-primary);">
-    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; flex-wrap: wrap; gap: 16px;">
-        <div>
-            <p class="section-tag">EXPLORE PROGRAMS</p>
-            <h2 style="font-size: 30px; font-weight: 700; color: var(--text-primary);">Featured Academic Courses</h2>
-        </div>
-        <a href="{{ url_for('courses.index') }}" class="btn-outline" style="color: var(--royal-blue); border-color: var(--royal-blue);">
-            View All Courses <i class="fa-solid fa-arrow-right"></i>
-        </a>
-    </div>
+<hr class="neon-divider">
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
-        {% for course in featured_courses %}
-        <div class="feature-card" style="padding: 24px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                <span class="badge badge-info">{{ course.category }}</span>
-                <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> {{ course.duration_hours }} Hours</span>
+<!-- Featured Courses Teaser -->
+<section style="padding: 56px 6%; background: rgba(3,6,26,0.98);">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <p class="section-tag"><i class="fa-solid fa-fire"></i> TRENDING NOW</p>
+                <h2 style="font-size: 28px; font-weight: 800; color: var(--fu-text-primary); margin: 0;">Popular CS Courses</h2>
             </div>
-            <h3 style="font-size: 18px; margin-bottom: 10px;">{{ course.title }}</h3>
-            <p style="margin-bottom: 20px; flex: 1;">{{ course.description[:120] }}...</p>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border-color);">
-                <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);"><i class="fa-solid fa-layer-group"></i> {{ course.level }}</span>
-                <a href="{{ url_for('courses.detail', slug=course.slug) }}" class="btn-primary" style="padding: 8px 18px; font-size: 13px;">
-                    Enroll Now
-                </a>
-            </div>
+            <a href="{{ url_for('courses.index') }}" class="btn-outline" style="padding: 9px 20px; font-size: 13px;">
+                View All {{ total_courses }}+ Courses <i class="fa-solid fa-arrow-right"></i>
+            </a>
         </div>
-        {% endfor %}
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px;">
+            {% set featured = [
+                ('fa-python', '#3776AB', 'Python Complete Bootcamp', 'Beginner â†’ Advanced', 'Programming Languages'),
+                ('fa-js', '#F7DF1E', 'JavaScript Essentials', 'Beginner', 'Web Development'),
+                ('fa-brain', 'var(--fu-purple)', 'Machine Learning Fundamentals', 'Intermediate', 'Artificial Intelligence'),
+                ('fa-database', 'var(--fu-blue)', 'DSA Complete Masterclass', 'Intermediate', 'CS Fundamentals'),
+                ('fa-shield-halved', '#ef4444', 'Ethical Hacking & Pentesting', 'Advanced', 'Cybersecurity'),
+                ('fa-cloud', '#FF9900', 'AWS Solutions Architect', 'Intermediate', 'Cloud & DevOps'),
+            ] %}
+            {% for icon, color, title, level, cat in featured %}
+            <a href="{{ url_for('courses.index') }}?q={{ title.split()[0] }}" style="text-decoration: none;">
+            <div style="background: rgba(10,15,40,0.75); border: 1px solid rgba(0,212,255,0.14); border-radius: 14px; padding: 20px; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;" onmouseover="this.style.borderColor='rgba(0,212,255,0.4)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 10px 30px rgba(0,212,255,0.12)'" onmouseout="this.style.borderColor='rgba(0,212,255,0.14)';this.style.transform='';this.style.boxShadow=''">
+                <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(0,212,255,0.15); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; font-size: 22px; color: {{ color }};">
+                    <i class="fa-brands {{ icon }}" onerror="this.className='fa-solid fa-code'"></i>
+                </div>
+                <div style="font-size: 14.5px; font-weight: 700; color: var(--fu-text-primary); margin-bottom: 6px;">{{ title }}</div>
+                <div style="font-size: 11.5px; color: #7a90b5;">{{ cat }}</div>
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(0,212,255,0.08); display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 11px; padding: 2px 10px; border-radius: 20px; background: rgba(0,212,255,0.1); color: var(--fu-blue); border: 1px solid rgba(0,212,255,0.2);">{{ level }}</span>
+                    <span style="font-size: 11.5px; color: var(--fu-blue);"><i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+            </a>
+            {% endfor %}
+        </div>
     </div>
 </section>
 
-<!-- Call to Action Banner -->
-<section style="padding: 60px 6%; background: linear-gradient(135deg, #0b203b, #102b48); color: white; text-align: center;">
-    <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 14px;">Ready to Elevate Your Academic Success?</h2>
-    <p style="color: #c4d2e5; max-width: 600px; margin: 0 auto 28px; font-size: 15px;">
-        Join thousands of students accessing structured lectures, practice exams, digital library resources, and 24/7 AI-powered tutoring.
+<hr class="neon-divider">
+
+<!-- CTA Section -->
+{% if not current_user.is_authenticated %}
+<section style="padding: 72px 6%; text-align: center; background: rgba(5,8,25,0.98); position: relative; overflow: hidden;">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 600px; height: 300px; background: radial-gradient(ellipse, rgba(0,212,255,0.08) 0%, transparent 70%); pointer-events: none;"></div>
+    <p class="section-tag" style="justify-content: center;"><i class="fa-solid fa-rocket"></i> GET STARTED FREE</p>
+    <h2 style="font-size: 38px; font-weight: 800; color: var(--fu-text-primary); margin-bottom: 16px;">
+        Ready to Level Up Your<br>
+        <span style="background: linear-gradient(135deg, var(--fu-blue), var(--fu-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">CS Skills?</span>
+    </h2>
+    <p style="color: #7a90b5; max-width: 480px; margin: 0 auto 32px; line-height: 1.8;">
+        Join thousands of CS students mastering programming, AI and software development with our AI-powered platform.
     </p>
-    {% if not current_user.is_authenticated %}
-        <a href="{{ url_for('auth.register') }}" class="btn-primary" style="font-size: 16px; padding: 14px 32px;">
-            Create Free Student Account <i class="fa-solid fa-arrow-right"></i>
+    <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('auth.register') }}" class="btn-primary" style="padding: 14px 32px; font-size: 15px; font-weight: 700;">
+            <i class="fa-solid fa-graduation-cap"></i> Start Learning Free
         </a>
-    {% else %}
-        <a href="{{ url_for('student.dashboard' if current_user.role == 'student' else 'teacher.dashboard') }}" class="btn-primary" style="font-size: 16px; padding: 14px 32px;">
-            Go to Your Dashboard <i class="fa-solid fa-arrow-right"></i>
+        <a href="{{ url_for('courses.index') }}" class="btn-secondary" style="padding: 14px 28px; font-size: 15px;">
+            Browse Courses <i class="fa-solid fa-arrow-right"></i>
         </a>
-    {% endif %}
+    </div>
 </section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* â”€â”€ Animated Neural Network Canvas â”€â”€ */
+(function() {
+    const canvas = document.getElementById('neuralCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let W, H, nodes = [], animId;
+    const NODE_COUNT = 55, LINK_DIST = 160;
+
+    function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+    }
+
+    function initNodes() {
+        nodes = [];
+        for (let i = 0; i < NODE_COUNT; i++) {
+            nodes.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                r: Math.random() * 2.5 + 1,
+                pulse: Math.random() * Math.PI * 2
+            });
+        }
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        /* Draw links */
+        for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+                const dx = nodes[i].x - nodes[j].x;
+                const dy = nodes[i].y - nodes[j].y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < LINK_DIST) {
+                    const alpha = (1 - dist / LINK_DIST) * 0.45;
+                    ctx.beginPath();
+                    ctx.moveTo(nodes[i].x, nodes[i].y);
+                    ctx.lineTo(nodes[j].x, nodes[j].y);
+                    ctx.strokeStyle = `rgba(0, 212, 255, ${alpha})`;
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        /* Draw nodes */
+        nodes.forEach(n => {
+            n.pulse += 0.025;
+            const glow = 0.6 + Math.sin(n.pulse) * 0.4;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(0, 212, 255, ${glow})`;
+            ctx.fill();
+
+            /* Glow halo */
+            const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 4);
+            grad.addColorStop(0, `rgba(0, 212, 255, ${glow * 0.3})`);
+            grad.addColorStop(1, 'rgba(0, 212, 255, 0)');
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r * 4, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            /* Move */
+            n.x += n.vx; n.y += n.vy;
+            if (n.x < 0 || n.x > W) n.vx *= -1;
+            if (n.y < 0 || n.y > H) n.vy *= -1;
+        });
+
+        animId = requestAnimationFrame(draw);
+    }
+
+    resize();
+    initNodes();
+    draw();
+    window.addEventListener('resize', () => { cancelAnimationFrame(animId); resize(); initNodes(); draw(); });
+})();
+</script>
 {% endblock %}

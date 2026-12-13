@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Final Exam Result: {{ course.title }} | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 960px;">
+    <div class="panel" style="padding: 36px; text-align: center; margin-bottom: 30px;">
+        <span class="badge badge-info" style="margin-bottom: 10px;">FINAL EXAMINATION SCORECARD</span>
+        <h1 style="font-size: 26px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">{{ course.title }}</h1>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">
+            Candidate: <strong>{{ current_user.name }}</strong> &bull;
+            Date: <strong>{{ attempt.submitted_at.strftime('%d %B, %Y at %H:%M') }}</strong> &bull;
+            Time Taken: <strong>{{ (attempt.time_taken_seconds // 60) }}m {{ (attempt.time_taken_seconds % 60) }}s</strong>
+        </p>
+
+        <div style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 150px; height: 150px; border-radius: 50%; border: 6px solid {% if attempt.is_passed %}#00b894{% else %}#e74c3c{% endif %}; margin-bottom: 18px;">
+            <div style="font-size: 30px; font-weight: 800; color: var(--text-primary);">{{ attempt.percentage }}%</div>
+            <div style="font-size: 13px; font-weight: 700; color: {% if attempt.is_passed %}#00b894{% else %}#e74c3c{% endif %};">
+                {% if attempt.is_passed %}PASSED{% else %}FAILED{% endif %}
+            </div>
+        </div>
+
+        <h3 style="font-size: 21px; font-weight: 700; color: var(--text-primary); margin-bottom: 18px;">
+            Total Marks: {{ attempt.score }} / {{ attempt.total_marks }} (Total Questions: {{ attempt.total_questions }})
+        </h3>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 560px; margin: 0 auto 26px;">
+            <div style="padding: 14px; background: rgba(0,184,148,0.12); border-radius: 12px;">
+                <div style="font-size: 22px; font-weight: 800; color: #00b894;">{{ attempt.correct_count }}</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">Correct</div>
+            </div>
+            <div style="padding: 14px; background: rgba(231,76,60,0.12); border-radius: 12px;">
+                <div style="font-size: 22px; font-weight: 800; color: #e74c3c;">{{ attempt.incorrect_count }}</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">Incorrect</div>
+            </div>
+            <div style="padding: 14px; background: rgba(243,156,18,0.12); border-radius: 12px;">
+                <div style="font-size: 22px; font-weight: 800; color: #f39c12;">{{ attempt.unanswered_count }}</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">Unanswered</div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+            {% if attempt.is_passed and certificate %}
+            <a href="{{ url_for('student.download_certificate_pdf', cert_code=certificate.certificate_code) }}" class="btn-primary" style="background: #00b894;">
+                <i class="fa-solid fa-file-pdf"></i> Download Official Certificate (PDF)
+            </a>
+            <a href="{{ url_for('student.certificates') }}" class="btn-outline">
+                <i class="fa-solid fa-award"></i> View All Certificates
+            </a>
+            {% else %}
+            <a href="{{ url_for('courses.take_exam', slug=course.slug) }}" class="btn-primary">
+                <i class="fa-solid fa-rotate-right"></i> Retake Final Exam (New Question Set)
+            </a>
+            {% endif %}
+            <a href="{{ url_for('courses.detail', slug=course.slug) }}" class="btn-outline">
+                <i class="fa-solid fa-arrow-left"></i> Back to Course
+            </a>
+        </div>
+    </div>
+
+    <h2 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">
+        <i class="fa-solid fa-square-poll-vertical" style="color: var(--royal-blue);"></i> 35-Question Detailed Review
+    </h2>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for item in review %}
+        <div class="panel" style="padding: 20px; border-left: 5px solid {% if item.is_correct %}#00b894{% elif item.is_unattempted %}#f39c12{% else %}#e74c3c{% endif %};">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; gap: 10px;">
+                <strong style="color: var(--text-primary);">Q{{ loop.index }}. {{ item.question_text }}</strong>
+                <span class="badge {% if item.is_correct %}badge-success{% elif item.is_unattempted %}badge-warning{% else %}badge-danger{% endif %}">
+                    {% if item.is_correct %}Correct{% elif item.is_unattempted %}Unanswered{% else %}Incorrect{% endif %}
+                </span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; margin-bottom: 10px;">
+                {% for k in ['A', 'B', 'C', 'D'] %}
+                <div style="padding: 8px 12px; border-radius: 6px; background: {% if k == item.correct_option %}rgba(0,184,148,0.18); border: 1px solid #00b894;{% elif k == item.selected %}rgba(231,76,60,0.18); border: 1px solid #e74c3c;{% else %}var(--bg-primary);{% endif %}">
+                    <strong>{{ k }})</strong> {{ item.options[k] }}
+                </div>
+                {% endfor %}
+            </div>
+            <div style="font-size: 13px; color: var(--text-secondary); background: var(--bg-primary); padding: 10px 14px; border-radius: 8px;">
+                <strong style="color: #00b894;">Correct Answer: {{ item.correct_option }}</strong>
+                {% if item.selected %} &bull; Your Answer: {{ item.selected }}{% endif %}
+                <div style="margin-top: 4px;">{{ item.explanation }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

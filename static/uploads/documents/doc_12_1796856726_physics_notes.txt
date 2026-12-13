@@ -1,0 +1,1 @@
+Newton's Second Law states F = m * a. For m = 5 kg and a = 3 m/s^2, Force F = 15 N.

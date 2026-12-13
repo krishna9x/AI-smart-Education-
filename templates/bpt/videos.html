@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}BPT Bilingual Video Library & Search | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1440px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+        <a href="{{ url_for('bpt.index') }}" style="color: #00d4ff; font-size: 13.5px; font-weight: 600;">
+            <i class="fa-solid fa-arrow-left"></i> Back to BPT Portal
+        </a>
+        <a href="{{ url_for('bpt.dashboard') }}" class="btn-outline" style="font-size: 12.5px; padding: 7px 14px;">
+            <i class="fa-solid fa-gauge-high"></i> My BPT Dashboard
+        </a>
+    </div>
+
+    <div class="panel" style="padding: 24px; margin-bottom: 22px;">
+        <h1 class="welcome-title" style="margin: 0 0 8px;"><i class="fa-solid fa-film" style="color: #00d4ff;"></i> BPT Verified Bilingual Video Library</h1>
+        <p style="color: #94a3b8; font-size: 13.5px; margin: 0 0 16px;">
+            Search verified BPT educational lectures in English and Hindi. All videos play directly inside Smart Education using official YouTube embeds (no autoplay).
+        </p>
+
+        <form method="GET" action="{{ url_for('bpt.video_library') }}" style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <input type="text" name="q" value="{{ search_q }}" class="form-control" style="flex: 1; min-width: 240px;"
+                   placeholder="Search Gait Cycle, Brachial Plexus, TENS, MMT, Stroke, ACL...">
+            <select name="lang" class="form-control" style="width: 160px;">
+                <option value="all" {% if current_lang == 'all' %}selected{% endif %}>All Languages</option>
+                <option value="en" {% if current_lang == 'en' %}selected{% endif %}>English</option>
+                <option value="hi" {% if current_lang == 'hi' %}selected{% endif %}>हिन्दी (Hindi)</option>
+            </select>
+            <button type="submit" class="btn-primary" style="padding: 9px 20px;">
+                <i class="fa-solid fa-magnifying-glass"></i> Search Videos
+            </button>
+        </form>
+    </div>
+
+    <!-- Active Embedded Video Theater -->
+    {% if videos %}
+    <div class="panel" style="padding: 20px; margin-bottom: 24px; border: 1px solid rgba(0,212,255,0.28);">
+        <div class="dashboard-grid" style="grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: center;">
+            <div style="position: relative; padding-top: 56.25%; background: #040817; border-radius: 12px; overflow: hidden;">
+                <iframe id="libVideoFrame"
+                        src="{{ videos[0].embed_url }}"
+                        title="{{ videos[0].title }}"
+                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"></iframe>
+            </div>
+            <div>
+                <span class="badge badge-success" id="libVidLang" style="margin-bottom: 8px; display: inline-block;">
+                    {{ 'हिन्दी (Hindi)' if videos[0].language == 'hi' else 'English' }}
+                </span>
+                <h2 id="libVidTitle" style="font-size: 19px; margin: 0 0 8px;">{{ videos[0].title }}</h2>
+                <p id="libVidChannel" style="color: #94a3b8; font-size: 13px; margin: 0 0 12px;">Channel: {{ videos[0].channel_name }}</p>
+                <p style="font-size: 12.5px; color: #cbd5e1; line-height: 1.6;">
+                    Click any video lecture card below to load it immediately in the embedded player.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Video Results Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        {% for v in videos %}
+        <div onclick="loadLibVideo('{{ v.embed_url|safe }}', '{{ v.title|replace('\'', '\\\'') }}', '{{ v.channel_name|replace('\'', '\\\'') }}', '{{ v.language }}')"
+             class="panel" style="padding: 12px; cursor: pointer; display: flex; flex-direction: column;">
+            <img src="{{ v.thumbnail_url }}" alt="{{ v.title }}" style="width: 100%; height: 155px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span class="badge badge-info" style="font-size: 10px;">{{ 'हिन्दी' if v.language == 'hi' else 'English' }}</span>
+                <span style="font-size: 11px; color: #00ffa3;">{% if v.duration %}<i class="fa-regular fa-clock"></i> {{ v.duration }}{% else %}Verified Embed{% endif %}</span>
+            </div>
+            <h4 style="font-size: 13.5px; margin: 0 0 6px; line-height: 1.4; flex: 1;">{{ v.title }}</h4>
+            <div style="font-size: 11.5px; color: #94a3b8;">{{ v.channel_name }}</div>
+        </div>
+        {% else %}
+        <div class="panel" style="padding: 30px; grid-column: 1 / -1; text-align: center;">
+            No verified BPT videos matched your search. Try another term or switch to All Languages.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function loadLibVideo(embedUrl, title, channel, lang) {
+    document.getElementById('libVideoFrame').src = embedUrl;
+    document.getElementById('libVidTitle').textContent = title;
+    document.getElementById('libVidChannel').textContent = 'Channel: ' + channel;
+    document.getElementById('libVidLang').textContent = lang === 'hi' ? 'हिन्दी (Hindi)' : 'English';
+    window.scrollTo({top: 120, behavior: 'smooth'});
+}
+</script>
+{% endblock %}

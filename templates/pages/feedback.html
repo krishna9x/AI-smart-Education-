@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Feedback & Support | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 780px;">
+    <div style="text-align: center; margin-bottom: 28px;">
+        <p class="section-tag" style="justify-content: center;"><i class="fa-solid fa-headset"></i> STUDENT FEEDBACK &amp; ISSUE REPORTING</p>
+        <h1 style="font-size: 30px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px;">Feedback, Ratings &amp; Support</h1>
+        <p style="color: var(--text-secondary); font-size: 14px;">Rate courses or books, report broken videos, flag incorrect content, or send suggestions directly to our Admin team.</p>
+    </div>
+
+    <div class="panel" style="padding: 30px;">
+        <form method="POST" action="{{ url_for('main.feedback') }}">
+            <div class="form-group">
+                <label class="form-label">Feedback / Issue Type</label>
+                <select name="feedback_type" class="form-control" required>
+                    <option value="course_rating">Rate a Course</option>
+                    <option value="book_rating">Rate a Book / Lesson</option>
+                    <option value="broken_video">Report Broken Video</option>
+                    <option value="incorrect_content">Report Incorrect Content</option>
+                    <option value="technical_bug">Report Technical Problem</option>
+                    <option value="suggestion">Submit Suggestion</option>
+                    <option value="support">Contact Support</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Course / Book / Lesson Name (Optional)</label>
+                <input type="text" name="target_title" class="form-control" placeholder="e.g. Class 12 Physics Chapter 1 or Python Complete Bootcamp">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Rating (1–5 Stars, if applicable)</label>
+                <select name="rating" class="form-control">
+                    <option value="">No Rating (Issue/Support)</option>
+                    <option value="5">5 Stars — Excellent</option>
+                    <option value="4">4 Stars — Good</option>
+                    <option value="3">3 Stars — Average</option>
+                    <option value="2">2 Stars — Needs Improvement</option>
+                    <option value="1">1 Star — Poor</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Detailed Message</label>
+                <textarea name="message" rows="5" class="form-control" placeholder="Describe your feedback, rating, or issue in detail..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 12px;">
+                <i class="fa-solid fa-paper-plane"></i> Submit to Admin Team
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

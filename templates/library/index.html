@@ -69,12 +69,16 @@
                     {{ m.description or 'Official course study notes and examination practice questions.' }}
                 </p>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border-color); font-size: 12px; color: var(--text-muted);">
-                    <span><i class="fa-solid fa-download"></i> {{ m.downloads_count }} Downloads</span>
-                    <span><i class="fa-solid fa-hard-drive"></i> {{ m.file_size_kb }} KB</span>
-                    <a href="{{ url_for('library.download', id=m.id) }}" class="btn-primary" style="padding: 6px 14px; font-size: 12px;">
-                        Download <i class="fa-solid fa-arrow-down"></i>
-                    </a>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border-color); font-size: 12px; color: var(--text-muted); gap: 8px; flex-wrap: wrap;">
+                    <span><i class="fa-solid fa-download"></i> {{ m.downloads_count }}</span>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ url_for('library.read', id=m.id) }}" class="btn-outline" style="padding: 6px 12px; font-size: 12px;">
+                            <i class="fa-solid fa-book-open"></i> Read Online
+                        </a>
+                        <a href="{{ url_for('library.download', id=m.id) }}" class="btn-primary" style="padding: 6px 14px; font-size: 12px;">
+                            PDF <i class="fa-solid fa-arrow-down"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
             {% endfor %}

@@ -8,6 +8,8 @@ let activeConversationId = null;
 let isGenerating = false;
 let currentAbortController = null;
 let lastUserMessage = "";
+let pendingImagePath = null;
+let pendingImageUrl = null;
 
 // Global study prompt inserter
 function insertStudyPrompt(type) {
@@ -20,7 +22,9 @@ function insertStudyPrompt(type) {
         'flashcards': 'Create 5 interactive revision flashcards on: [Topic Name]\nFormat: Front (Concept / Question) and Back (Key Definition / Formula).',
         'timetable': 'Generate a personalized 7-day study timetable for: [Subject Name]\nAllocating 3 hours per day balancing theory concepts, practical coding exercises, and revision.',
         'code': 'Please analyze and debug this code, explain any logic errors or syntax issues, and provide the corrected version with time/space complexity:\n\n```python\n# Paste your code here\n```',
-        'hindi': 'Please explain the concept of [Topic Name] in simple Hindi / Hinglish with intuitive real-life examples and practical computer science use cases.'
+        'hindi': 'Please explain the concept of [Topic Name] in simple Hindi / Hinglish with intuitive real-life examples and practical use cases.',
+        'bpt_hi': 'Explain the BPT physiotherapy topic [e.g., Gait Cycle / MMT / TENS / Stroke Rehab] in simple Hindi with clinical example and assessment points.',
+        'bpt_terms': 'Translate key English BPT medical terminology (e.g., Flexion, Spasticity, Contracture, Proprioception) into simple Hindi with clinical meanings.'
     };
 
     chatInput.value = templates[type] || '';
@@ -58,6 +62,15 @@ function removeAttachment() {
     const input = document.getElementById('fileAttachInput');
     if (pill) pill.style.display = 'none';
     if (input) input.value = '';
+}
+
+function removeImageAttachment() {
+    const pill = document.getElementById('attachedImagePill');
+    const input = document.getElementById('imageAttachInput');
+    if (pill) pill.style.display = 'none';
+    if (input) input.value = '';
+    pendingImagePath = null;
+    pendingImageUrl = null;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -127,6 +140,33 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // 2b. Image Attachment handling for AI Vision Q&A
+    const imageAttachInput = document.getElementById('imageAttachInput');
+    if (imageAttachInput) {
+        imageAttachInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('image', file);
+            try {
+                const res = await fetch('/api/ai/upload-image', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data.success) {
+                    pendingImagePath = data.image_path;
+                    pendingImageUrl = data.image_url;
+                    const pill = document.getElementById('attachedImagePill');
+                    const nameSpan = document.getElementById('attachedImageName');
+                    if (nameSpan) nameSpan.textContent = data.filename;
+                    if (pill) pill.style.display = 'inline-flex';
+                } else {
+                    alert(data.error || 'Failed to upload image.');
+                }
+            } catch (err) {
+                alert('Error uploading image.');
+            }
+        });
+    }
+
     // 3. Stop Generation Handler
     if (stopGenBtn) {
         stopGenBtn.addEventListener('click', () => {
@@ -145,16 +185,20 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. Submit chat message
     async function submitChat(overrideText = null) {
         const text = overrideText || chatInput.value.trim();
-        if (!text || isGenerating) return;
+        if ((!text && !pendingImagePath) || isGenerating) return;
 
-        lastUserMessage = text;
+        const effectiveText = text || 'Please analyze this uploaded image and explain it.';
+        const imageToSend = pendingImagePath;
+        const previewImgUrl = pendingImageUrl;
+        lastUserMessage = effectiveText;
 
         if (!overrideText) {
             // Clear input & attachment
             chatInput.value = '';
             chatInput.style.height = 'auto';
             removeAttachment();
-            appendMessage('user', text);
+            removeImageAttachment();
+            appendMessage('user', effectiveText, [], null, previewImgUrl);
             scrollToBottom();
         }
 
@@ -173,9 +217,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 headers: { 'Content-Type': 'application/json' },
                 signal: currentAbortController.signal,
                 body: JSON.stringify({
-                    message: text,
+                    message: effectiveText,
                     conversation_id: activeConversationId,
-                    learning_level: learningLevel
+                    learning_level: learningLevel,
+                    image_path: imageToSend
                 })
             });
 
@@ -186,8 +231,8 @@ document.addEventListener('DOMContentLoaded', () => {
             isGenerating = false;
             currentAbortController = null;
 
-            if (data.error) {
-                appendMessage('assistant', `⚠️ **Error:** ${data.error}`);
+            if (!response.ok || data.error) {
+                appendMessage('assistant', `⚠️ **Error (${response.status}):** ${data.error || 'Server returned an unexpected error.'}`);
             } else {
                 activeConversationId = data.conversation_id;
                 appendMessage('assistant', data.reply, data.citations, data.timestamp);
@@ -206,7 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 5. Append message to chat interface
-    function appendMessage(role, content, citations = [], timestamp = null) {
+    function appendMessage(role, content, citations = [], timestamp = null, imageUrl = null) {
         const bubble = document.createElement('div');
         bubble.className = `message-bubble ${role}`;
 
@@ -217,8 +262,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const contentBox = document.createElement('div');
         contentBox.className = 'message-content';
 
-        // Parse markdown content
-        contentBox.innerHTML = renderMarkdown(content);
+        if (imageUrl) {
+            const imgWrap = document.createElement('div');
+            imgWrap.style.marginBottom = '8px';
+            imgWrap.innerHTML = `<img src="${imageUrl}" alt="Uploaded Image" style="max-width:260px;max-height:220px;border-radius:10px;border:1px solid rgba(0,212,255,0.25);">`;
+            contentBox.appendChild(imgWrap);
+        }
+
+        // Parse markdown content without overwriting attached image preview
+        const mdBody = document.createElement('div');
+        mdBody.className = 'markdown-body';
+        mdBody.innerHTML = renderMarkdown(content);
+        contentBox.appendChild(mdBody);
 
         // Add citations if present
         if (citations && citations.length > 0) {

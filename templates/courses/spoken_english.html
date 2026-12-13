@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Spoken English & Communication Practice Lab | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1120px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+        <div>
+            <p class="section-tag"><i class="fa-solid fa-microphone-lines"></i> INTERACTIVE SPOKEN ENGLISH LAB</p>
+            <h1 class="welcome-title" style="margin-bottom: 4px;">Professional Communication &amp; Spoken English Practice</h1>
+            <p class="welcome-subtitle">Daily conversation, Hindi-to-English translation, Vocabulary of the Day, Voice Recognition, and AI Role-Play</p>
+        </div>
+        {% if course %}
+        <a href="{{ url_for('courses.detail', slug=course.slug) }}" class="btn-primary" style="font-size: 13px;">
+            <i class="fa-solid fa-play"></i> Open 10-Module Video Course
+        </a>
+        {% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+        <!-- 1. Vocabulary of the Day & Daily Sentences -->
+        <div class="panel" style="padding: 22px;">
+            <h3 style="font-size: 16px; color: var(--royal-blue); margin-bottom: 12px;"><i class="fa-solid fa-book-open"></i> Vocabulary of the Day &amp; Daily Sentences</h3>
+            <div style="padding: 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); margin-bottom: 12px;">
+                <strong>Word: Articulate</strong> <em>(/ɑːrˈtɪk.jə.lət/)</em>
+                <p style="font-size: 13px; color: var(--text-secondary); margin: 4px 0 0;">Meaning: Expressing ideas clearly and effectively (स्पष्ट और प्रभावी ढंग से बोलना).<br><em>Example: "She gave an articulate presentation during the meeting."</em></p>
+            </div>
+            <h4 style="font-size: 13.5px; margin-bottom: 8px;">Daily-Use Sentences (Hindi &rarr; English):</h4>
+            <ul style="font-size: 13px; color: var(--text-secondary); line-height: 1.8; padding-left: 18px;">
+                <li>क्या आप इसे दोबारा समझा सकते हैं? &rarr; <strong>Could you please explain this again?</strong></li>
+                <li>मैं अपनी बात रखना चाहूँगा। &rarr; <strong>I would like to share my perspective.</strong></li>
+                <li>इस विषय पर मेरे विचार थोड़े अलग हैं। &rarr; <strong>I have a slightly different view on this.</strong></li>
+            </ul>
+        </div>
+
+        <!-- 2. Microphone Speaking Practice (Web Speech API) -->
+        <div class="panel" style="padding: 22px;">
+            <h3 style="font-size: 16px; color: #00b894; margin-bottom: 12px;"><i class="fa-solid fa-microphone"></i> Voice Speaking Practice (Real Mic Input)</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 10px;">
+                Read this sentence aloud: <em>"Good morning! I am excited to present my project on Smart Education."</em>
+            </p>
+            <button type="button" id="micStartBtn" class="btn-primary" onclick="startSpeechPractice()" style="margin-bottom: 12px;">
+                <i class="fa-solid fa-microphone"></i> Start Speaking (Request Mic)
+            </button>
+            <div id="speechStatus" style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px;">Microphone idle.</div>
+            <div style="padding: 12px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); min-height: 64px; font-size: 13.5px;" id="speechTranscript">
+                Your spoken words will appear here...
+            </div>
+        </div>
+
+        <!-- 3. AI Conversation Role-Play -->
+        <div class="panel" style="padding: 22px; grid-column: 1 / -1;">
+            <h3 style="font-size: 16px; color: #a855f7; margin-bottom: 10px;"><i class="fa-solid fa-comments"></i> AI Interview &amp; Conversation Role-Play</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">Practice HR interviews, office meetings, or daily English conversations with SmartEdu AI.</p>
+            {% if current_user.is_authenticated %}
+            <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                <input type="text" id="roleplayInput" class="form-control" style="flex: 1; min-width: 240px;" placeholder="Type your introduction or sentence (e.g. 'Check my grammar: I am working here since 2 years')">
+                <button type="button" class="btn-primary" onclick="sendRoleplay()">Practice with AI</button>
+            </div>
+            <div id="roleplayReply" style="padding: 14px; border-radius: 10px; background: var(--bg-primary); border: 1px solid var(--border-color); font-size: 13.5px; white-space: pre-wrap; display: none;"></div>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn-primary">Sign In to Practice AI Role-Play</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function startSpeechPractice() {
+    const statusEl = document.getElementById('speechStatus');
+    const outEl = document.getElementById('speechTranscript');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+        statusEl.innerText = 'Speech Recognition is not supported in this browser. Please use Chrome or Edge.';
+        return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    statusEl.innerText = 'Listening... Speak clearly into your microphone.';
+    rec.onresult = (e) => {
+        outEl.innerText = 'Recognized Speech: "' + e.results[0][0].transcript + '"';
+        statusEl.innerText = 'Captured successfully.';
+    };
+    rec.onerror = (e) => {
+        statusEl.innerText = 'Microphone error / permission denied: ' + e.error;
+    };
+    rec.start();
+}
+
+async function sendRoleplay() {
+    const inp = document.getElementById('roleplayInput');
+    const out = document.getElementById('roleplayReply');
+    const msg = inp.value.trim();
+    if (!msg) return;
+    out.style.display = 'block';
+    out.innerText = 'AI Coach is responding...';
+    const res = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: '[Spoken English Coach Role-Play] ' + msg })
+    });
+    const data = await res.json();
+    out.innerText = data.reply || data.error || 'Error';
+}
+</script>
+{% endblock %}

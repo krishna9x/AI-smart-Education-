@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - Study Book | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 960px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+        <a href="{{ url_for('courses.detail', slug=course.slug) }}" class="btn-outline" style="font-size: 13px; padding: 8px 16px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Course
+        </a>
+        <a href="{{ url_for('courses.course_book_pdf', slug=course.slug) }}" class="btn-primary" style="font-size: 13px; padding: 8px 18px;">
+            <i class="fa-solid fa-file-pdf"></i> Download Complete Book (PDF)
+        </a>
+    </div>
+
+    <div class="panel" style="padding: 34px; margin-bottom: 28px; border-left: 5px solid var(--royal-blue);">
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+            <span class="badge badge-info">{{ course.category }}</span>
+            <span class="badge badge-success">{{ course.level }}</span>
+            <span class="badge badge-warning">{{ course.duration_hours }} Hours</span>
+        </div>
+        <h1 style="font-size: 28px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px;">{{ course.title }} — Complete Study Book</h1>
+        <p style="color: var(--text-secondary); font-size: 14.5px; line-height: 1.7;">{{ course.description }}</p>
+    </div>
+
+    {% for heading, body in sections %}
+    <div class="panel" style="padding: 28px; margin-bottom: 20px;">
+        <h2 style="font-size: 20px; font-weight: 700; color: var(--royal-blue); margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+            {{ heading }}
+        </h2>
+        <div class="markdown-body" style="color: var(--text-primary); font-size: 15px; line-height: 1.8; white-space: pre-wrap;">{{ body }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

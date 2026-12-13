@@ -182,46 +182,46 @@ class VideoService:
                 'discipline': 'Physiotherapy & Medical Sciences',
                 'keywords': ['anatomy', 'musculoskeletal', 'skeleton', 'bones', 'joints', 'upper limb', 'lower limb', 'spine', 'bpt'],
                 'videos': [
-                    {'video_id': 'r_TkyG8h0t0', 'title': 'Human Anatomy: Skeletal & Muscular Overview', 'channel': 'The Noted Anatomist', 'lang': 'en'},
-                    {'video_id': '8d-R_Z04Cq0', 'title': 'Introduction to Anatomy & Directional Terms', 'channel': 'Ninja Nerd', 'lang': 'en'},
-                    {'video_id': 'd7vU0H5Vp28', 'title': 'Human Anatomy in Hindi - Complete Introduction', 'channel': 'Anatomy Hindi Lecture', 'lang': 'hi'},
-                    {'video_id': 'DfsL5A593kE', 'title': 'Musculoskeletal Anatomy and Terminology Masterclass', 'channel': 'Kenhub', 'lang': 'en'}
+                    {'video_id': 'gfC4t6iyFVc', 'title': 'Anatomical Orientation & Regional + Directional Terminology', 'channel': 'Ninja Nerd', 'lang': 'en'},
+                    {'video_id': 'LUFkj03iAc4', 'title': 'Main Muscles of the Upper Limb - Human Anatomy | Kenhub', 'channel': 'Kenhub - Learn Human Anatomy', 'lang': 'en'},
+                    {'video_id': 'nRQq5W5UEkU', 'title': 'Movements of the Upper Limb Explained in Hindi | BPT Anatomy', 'channel': 'Physio knowledge', 'lang': 'hi'},
+                    {'video_id': 'd4qHVe6xmWM', 'title': 'Body Planes & Sections', 'channel': 'Ninja Nerd', 'lang': 'en'}
                 ]
             },
             {
                 'discipline': 'Physiotherapy & Medical Sciences',
                 'keywords': ['physiology', 'muscle contraction', 'neuromuscular', 'cardiopulmonary', 'action potential', 'reflex arc'],
                 'videos': [
-                    {'video_id': 'f_3C7u0qF9o', 'title': 'Muscle Contraction Mechanism: Sliding Filament Theory', 'channel': 'Ninja Nerd', 'lang': 'en'},
-                    {'video_id': 'gC_L9qAHVY8', 'title': 'Action Potential & Nerve Impulse Conduction', 'channel': 'Khan Academy Medicine', 'lang': 'en'},
-                    {'video_id': 'Q_fO1G7n8jA', 'title': 'Muscle Contraction Explained in Hindi (Sliding Filament)', 'channel': 'Medical Concepts Hindi', 'lang': 'hi'}
+                    {'video_id': 'UW47uSLcM2g', 'title': 'Musculoskeletal System | Neuromuscular Junction | Sliding Filament Theory', 'channel': 'Ninja Nerd', 'lang': 'en'},
+                    {'video_id': 'A96kAMPZXv8', 'title': 'Excitation Contraction Coupling: Neuromuscular Junction', 'channel': 'Ninja Nerd', 'lang': 'en'},
+                    {'video_id': 'f8NBmrDdP_Y', 'title': 'Molecular Basis of Muscle Contraction Physiology in Hindi', 'channel': 'Johari MBBS', 'lang': 'hi'}
                 ]
             },
             {
                 'discipline': 'Physiotherapy & Medical Sciences',
                 'keywords': ['biomechanics', 'kinesiology', 'gait', 'gait cycle', 'levers', 'joint mechanics', 'kinematics'],
                 'videos': [
-                    {'video_id': 'm7e-Q26hJ3Y', 'title': 'Normal Human Gait Cycle Analysis in Biomechanics', 'channel': 'Physiotutors', 'lang': 'en'},
-                    {'video_id': 'bT0Q3_aXqD4', 'title': 'Levers in the Human Body: 1st, 2nd & 3rd Class Levers', 'channel': 'PT Classroom', 'lang': 'en'},
-                    {'video_id': 'fM3qJ9pX8lA', 'title': 'Gait Analysis & Biomechanics of Human Walking in Hindi', 'channel': 'Physio Classroom Hindi', 'lang': 'hi'}
+                    {'video_id': '1u6d1CX7o9c', 'title': 'Gait Cycle & Gait Analysis', 'channel': 'Physiotutors', 'lang': 'en'},
+                    {'video_id': 'dfFGaUQ6P_Y', 'title': 'Arthrokinematics: Roll, Glide, Spin, Traction & Compression', 'channel': 'Physiotutors', 'lang': 'en'},
+                    {'video_id': 'VnW0_un6qf8', 'title': 'Biomechanics & Kinesiology Explained in Hindi | BPT 1st Year', 'channel': 'Ankit Bhati PT', 'lang': 'hi'}
                 ]
             },
             {
                 'discipline': 'Physiotherapy & Medical Sciences',
                 'keywords': ['exercise therapy', 'range of motion', 'prom', 'arom', 'stretching', 'resistance', 'goniometry'],
                 'videos': [
-                    {'video_id': 'w0q5N2p_8lY', 'title': 'Passive & Active Range of Motion (PROM / AROM) Principles', 'channel': 'Physiotutors', 'lang': 'en'},
-                    {'video_id': 'xP3jV9a_8mE', 'title': 'Stretching Techniques & Therapeutic Exercise Prescription', 'channel': 'Rehab My Patient', 'lang': 'en'},
-                    {'video_id': 'k8L2n_4pXqY', 'title': 'Exercise Therapy Principles & Range of Motion in Hindi', 'channel': 'Physiotherapy Hindi Tutorials', 'lang': 'hi'}
+                    {'video_id': 'cP4LLJie9kw', 'title': 'Active Range of Motion: Shoulder', 'channel': 'Physiotutors', 'lang': 'en'},
+                    {'video_id': '20Jb_eP0JVw', 'title': 'Shoulder Manual Muscle Testing | Flexion & Extension MMT', 'channel': "Physio's Healing Touch", 'lang': 'en'},
+                    {'video_id': 'F-HkQ2hfV4A', 'title': 'Manual Muscle Testing Kaise Karte Hai | MMT Grade in Hindi', 'channel': 'Physio Raza', 'lang': 'hi'}
                 ]
             },
             {
                 'discipline': 'Physiotherapy & Medical Sciences',
                 'keywords': ['rehabilitation', 'stroke', 'neuro rehab', 'hemiplegia', 'spinal cord', 'acl', 'sports injury'],
                 'videos': [
-                    {'video_id': 'c1p0F9m_8lY', 'title': 'Neuroplasticity & Stroke Rehabilitation Principles', 'channel': 'Geeky Medics', 'lang': 'en'},
-                    {'video_id': 'vN2p_8lY7kE', 'title': 'Post-Surgical ACL Rehabilitation Protocol & Stages', 'channel': 'Physiotutors', 'lang': 'en'},
-                    {'video_id': 'r8L3pX9m_0A', 'title': 'Stroke and Neurological Rehabilitation in Hindi', 'channel': 'Neuro Physio Hindi', 'lang': 'hi'}
+                    {'video_id': 'KsfnHkm99eY', 'title': 'The Trunk Control Test (TCT) | Stroke Motor Impairment Evaluation', 'channel': 'Physiotutors', 'lang': 'en'},
+                    {'video_id': 'kFGB7gW3pQ8', 'title': 'ACL Rehab Phase 1 | Anterior Cruciate Ligament Reconstruction Exercises', 'channel': 'Physiotutors', 'lang': 'en'},
+                    {'video_id': 'fFTK7jbs3U0', 'title': 'Frozen Shoulder Exercises & Rehabilitation in Hindi', 'channel': 'Physiovedic Physiotherapy Clinic', 'lang': 'hi'}
                 ]
             },
 
@@ -328,6 +328,49 @@ class VideoService:
                     {'video_id': 'IPvYjXCsTg8', 'title': 'Computer Networking Complete Course - Beginner to Advanced', 'channel': 'freeCodeCamp', 'lang': 'en'},
                     {'video_id': '3Kq1MIfTWCE', 'title': 'Ethical Hacking in 12 Hours - Full Course', 'channel': 'freeCodeCamp', 'lang': 'en'},
                     {'video_id': 'vv4y_uOneC0', 'title': 'OSI Model Explained | 7 Layers of Computer Networks', 'channel': 'PowerCert Animated Videos', 'lang': 'en'}
+                ]
+            },
+
+            # =========================================================================
+            # DIGITAL IMAGE & VIDEO PROCESSING, COMPUTER VISION & MULTIMEDIA
+            # =========================================================================
+            {
+                'discipline': 'Computer Science',
+                'keywords': ['image processing', 'digital image processing', 'dip', 'spatial filtering', 'histogram equalization', 'sobel', 'canny', 'fourier transform', 'thresholding', 'morphological', 'convolution'],
+                'videos': [
+                    {'video_id': 'oXlwWbU8l2o', 'title': 'OpenCV Course - Full Tutorial with Python & Image Processing', 'channel': 'freeCodeCamp', 'lang': 'en'},
+                    {'video_id': 'iaSUYvm42dY', 'title': 'Finding the Edges (Sobel Operator & Gradients)', 'channel': 'Computerphile', 'lang': 'en'},
+                    {'video_id': '1_sbWb6P_kY', 'title': 'Digital Image Processing Complete Course in Hindi', 'channel': 'Gate Smashers', 'lang': 'hi'},
+                    {'video_id': 'QfU11Y5rAfs', 'title': 'Image Histogram Equalization Explained Step-by-Step', 'channel': 'First Principles of Computer Vision', 'lang': 'en'}
+                ]
+            },
+            {
+                'discipline': 'Computer Science',
+                'keywords': ['computer vision', 'opencv', 'object detection', 'yolo', 'yolov8', 'segmentation', 'cnn', 'facial recognition', 'bounding box', 'pytorch vision'],
+                'videos': [
+                    {'video_id': 'WQeoO7MI0Bs', 'title': 'Computer Vision Course with OpenCV and Python', 'channel': 'freeCodeCamp', 'lang': 'en'},
+                    {'video_id': 'ag3DLKsl2vk', 'title': 'YOLOv8 Object Detection and Real-Time Tracking Masterclass', 'channel': 'Murtaza Workshop', 'lang': 'en'},
+                    {'video_id': '9sMexPr_VvM', 'title': 'Computer Vision & OpenCV Full Course in Hindi', 'channel': 'CodeWithHarry Hindi', 'lang': 'hi'},
+                    {'video_id': 'aircAruvnKk', 'title': 'How Convolutional Neural Networks (CNNs) Process Images', 'channel': '3Blue1Brown', 'lang': 'en'}
+                ]
+            },
+            {
+                'discipline': 'Computer Science',
+                'keywords': ['video processing', 'video analytics', 'optical flow', 'motion detection', 'video compression', 'h264', 'hevc', 'motion estimation', 'deepsort', 'tracking', 'frame difference'],
+                'videos': [
+                    {'video_id': 'r_2mPq-3WzY', 'title': 'How Video Compression Works: H.264, I/P/B Frames & Bitrates', 'channel': 'Branch Education', 'lang': 'en'},
+                    {'video_id': 'bVn9L3vK1xQ', 'title': 'Optical Flow & Motion Estimation in Video Processing', 'channel': 'Computer Vision Foundation', 'lang': 'en'},
+                    {'video_id': '98de4GgnSbg', 'title': 'Real-Time Multi-Object Tracking with DeepSORT in Python', 'channel': 'Computer Vision AI', 'lang': 'en'},
+                    {'video_id': 'Kq0sXG3nU88', 'title': 'Video Processing & Motion Detection with OpenCV in Hindi', 'channel': 'Geeky Shows Hindi', 'lang': 'hi'}
+                ]
+            },
+            {
+                'discipline': 'Computer Science',
+                'keywords': ['generative ai', 'diffusion', 'stable diffusion', 'image generation', 'video generation', 'sora', 'gan', 'generative adversarial', 'style transfer'],
+                'videos': [
+                    {'video_id': '1CIpzeNxIhU', 'title': 'How Diffusion Models Work: Stable Diffusion & Generative Images', 'channel': 'Computerphile', 'lang': 'en'},
+                    {'video_id': '8bC_0fR2h2w', 'title': 'Generative AI for Images and Video - Complete Architecture Guide', 'channel': 'Two Minute Papers', 'lang': 'en'},
+                    {'video_id': 'X3GjA_0s91k', 'title': 'Generative AI, GANs and Diffusion Models in Hindi', 'channel': 'CampusX Hindi', 'lang': 'hi'}
                 ]
             }
         ]

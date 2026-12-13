@@ -1,10 +1,35 @@
-from datetime import datetime, timezone
-from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
+import os
+import csv
+import io
+import shutil
+from datetime import datetime, timezone, timedelta
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app, Response
 from flask_login import login_required, current_user
-from models import db, User, Course, Exam, StudyMaterial, Assignment, Submission, Announcement, Conversation, Subject, ExamResult, Certificate
+from sqlalchemy import func
+from models import (
+    db, User, Course, Exam, StudyMaterial, Assignment, Submission, Announcement,
+    Conversation, Message, Subject, ExamResult, Certificate, Enrollment,
+    LessonProgress, CourseQuizAttempt, CourseExamAttempt, VisionLabSession,
+    DigitalBookReadingProgress, SchoolVideoProgress, PlatformFeedback, AdminAuditLog
+)
 from services.ai_service import AIService
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
+
+def _log_admin_action(action, target_type=None, target_id=None, details=None):
+    try:
+        entry = AdminAuditLog(
+            admin_id=current_user.id,
+            admin_email=current_user.email,
+            action=action,
+            target_type=target_type,
+            target_id=str(target_id) if target_id is not None else None,
+            details=details
+        )
+        db.session.add(entry)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
 
 @admin_bp.before_request
 @login_required
@@ -16,29 +41,166 @@ def require_admin():
 
 @admin_bp.route('/dashboard')
 def dashboard():
+    now = datetime.now(timezone.utc)
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    week_start = now - timedelta(days=7)
+    month_start = now - timedelta(days=30)
+
+    # User Analytics (Real DB Queries)
+    total_users = User.query.count()
     total_students = User.query.filter_by(role='student').count()
     total_teachers = User.query.filter_by(role='teacher').count()
+    active_users_count = User.query.filter_by(is_active=True).count()
+    verified_users_count = User.query.filter_by(is_verified=True).count()
+    google_users_count = User.query.filter_by(auth_provider='google').count()
+    email_users_count = User.query.filter((User.auth_provider == 'local') | (User.auth_provider.is_(None))).count()
+
+    new_today = User.query.filter(User.created_at >= today_start).count()
+    new_week = User.query.filter(User.created_at >= week_start).count()
+    new_month = User.query.filter(User.created_at >= month_start).count()
+
+    dau = User.query.filter(User.last_login >= today_start).count()
+    wau = User.query.filter(User.last_login >= week_start).count()
+    mau = User.query.filter(User.last_login >= month_start).count()
+
+    # Course & Assessment Analytics
     total_courses = Course.query.count()
+    total_enrollments = Enrollment.query.count()
+    completed_enrollments = Enrollment.query.filter_by(is_completed=True).count()
+    certificates_issued = Certificate.query.count()
+    popular_courses = db.session.query(
+        Course.title, Course.slug, func.count(Enrollment.id).label('enr_cnt')
+    ).outerjoin(Enrollment, Course.id == Enrollment.course_id).group_by(Course.id).order_by(func.count(Enrollment.id).desc()).limit(6).all()
+
+    avg_quiz_pct = round(db.session.query(func.avg(CourseQuizAttempt.percentage)).filter(CourseQuizAttempt.status == 'submitted').scalar() or 0.0, 1)
+    avg_exam_pct = round(db.session.query(func.avg(CourseExamAttempt.percentage)).filter(CourseExamAttempt.status == 'submitted').scalar() or 0.0, 1)
+
+    # Platform Analytics
     total_exams = Exam.query.count()
     total_materials = StudyMaterial.query.count()
     total_conversations = Conversation.query.count()
-    
-    recent_users = User.query.order_by(User.created_at.desc()).limit(8).all()
+    total_ai_messages = Message.query.count()
+    vision_sessions_count = VisionLabSession.query.count()
+    book_readers_count = DigitalBookReadingProgress.query.count()
+    video_engagement_count = SchoolVideoProgress.query.count()
+    total_completed_lessons = LessonProgress.query.filter_by(is_completed=True).count()
+
+    # Feedback & Support
+    feedbacks = PlatformFeedback.query.order_by(PlatformFeedback.created_at.desc()).limit(15).all()
+    open_feedbacks_count = PlatformFeedback.query.filter(PlatformFeedback.status != 'resolved').count()
+    audit_logs = AdminAuditLog.query.order_by(AdminAuditLog.created_at.desc()).limit(10).all()
+
+    recent_users = User.query.order_by(User.created_at.desc()).limit(10).all()
     recent_courses = Course.query.order_by(Course.created_at.desc()).limit(5).all()
     announcements = Announcement.query.order_by(Announcement.created_at.desc()).limit(5).all()
     
     return render_template(
         'admin/dashboard.html',
+        total_users=total_users,
         total_students=total_students,
         total_teachers=total_teachers,
+        active_users_count=active_users_count,
+        verified_users_count=verified_users_count,
+        google_users_count=google_users_count,
+        email_users_count=email_users_count,
+        new_today=new_today,
+        new_week=new_week,
+        new_month=new_month,
+        dau=dau, wau=wau, mau=mau,
         total_courses=total_courses,
+        total_enrollments=total_enrollments,
+        completed_enrollments=completed_enrollments,
+        certificates_issued=certificates_issued,
+        popular_courses=popular_courses,
+        avg_quiz_pct=avg_quiz_pct,
+        avg_exam_pct=avg_exam_pct,
         total_exams=total_exams,
         total_materials=total_materials,
         total_conversations=total_conversations,
+        total_ai_messages=total_ai_messages,
+        vision_sessions_count=vision_sessions_count,
+        book_readers_count=book_readers_count,
+        video_engagement_count=video_engagement_count,
+        total_completed_lessons=total_completed_lessons,
+        feedbacks=feedbacks,
+        open_feedbacks_count=open_feedbacks_count,
+        audit_logs=audit_logs,
         recent_users=recent_users,
         recent_courses=recent_courses,
         announcements=announcements
     )
+
+
+@admin_bp.route('/users/export-csv')
+def export_users_csv():
+    """Exports permitted user records as CSV (never includes passwords, tokens, or API keys)."""
+    users_list = User.query.order_by(User.created_at.desc()).all()
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow([
+        'User ID', 'Full Name', 'Email', 'Role', 'Auth Provider', 'Verified Email',
+        'Account Active', 'Class', 'Stream', 'Board', 'Enrollments', 'Certificates',
+        'Created At', 'Last Login'
+    ])
+    for u in users_list:
+        writer.writerow([
+            u.id, u.name, u.email, u.role, u.auth_provider or 'local',
+            'Yes' if u.is_verified else 'No', 'Active' if u.is_active else 'Suspended',
+            u.selected_class or '-', u.selected_stream or '-', u.selected_board or '-',
+            u.enrollments.count(), u.certificates.count(),
+            u.created_at.strftime('%Y-%m-%d %H:%M') if u.created_at else '',
+            u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else ''
+        ])
+
+    _log_admin_action('EXPORT_USERS_CSV', 'user', None, f'Exported {len(users_list)} user records')
+    return Response(
+        output.getvalue(),
+        mimetype='text/csv',
+        headers={'Content-Disposition': 'attachment; filename="smart_education_users_report.csv"'}
+    )
+
+
+@admin_bp.route('/users/<int:id>/progress')
+def user_progress(id):
+    u = User.query.get_or_404(id)
+    enrollments = Enrollment.query.filter_by(user_id=u.id).all()
+    quiz_attempts = CourseQuizAttempt.query.filter_by(user_id=u.id, status='submitted').order_by(CourseQuizAttempt.submitted_at.desc()).all()
+    exam_attempts = CourseExamAttempt.query.filter_by(user_id=u.id, status='submitted').order_by(CourseExamAttempt.submitted_at.desc()).all()
+    certs = Certificate.query.filter_by(user_id=u.id).all()
+    return render_template('admin/user_progress.html', target_user=u, enrollments=enrollments, quiz_attempts=quiz_attempts, exam_attempts=exam_attempts, certs=certs)
+
+
+@admin_bp.route('/feedback/<int:id>/resolve', methods=['POST'])
+def resolve_feedback(id):
+    fb = PlatformFeedback.query.get_or_404(id)
+    new_status = request.form.get('status', 'resolved')
+    notes = request.form.get('admin_notes', '').strip()
+    if new_status in ('open', 'in_progress', 'resolved'):
+        fb.status = new_status
+    if notes:
+        fb.admin_notes = notes
+    if fb.status == 'resolved':
+        fb.resolved_at = datetime.now(timezone.utc)
+    db.session.commit()
+    _log_admin_action('UPDATE_FEEDBACK', 'feedback', fb.id, f'Status set to {fb.status}')
+    flash(f'Feedback #{fb.id} updated to {fb.status}.', 'success')
+    return redirect(url_for('admin.dashboard'))
+
+
+@admin_bp.route('/backup-db', methods=['POST'])
+def backup_db():
+    db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'instance', 'smart_education.db')
+    if not os.path.exists(db_path):
+        flash('Database file not found for backup.', 'danger')
+        return redirect(url_for('admin.dashboard'))
+    backup_dir = os.path.join(os.path.dirname(db_path), 'backups')
+    os.makedirs(backup_dir, exist_ok=True)
+    ts = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
+    dest = os.path.join(backup_dir, f'smart_education_backup_{ts}.db')
+    shutil.copy2(db_path, dest)
+    _log_admin_action('DATABASE_BACKUP', 'database', ts, f'Backup created: {os.path.basename(dest)}')
+    flash(f'Database backup created successfully: {os.path.basename(dest)}', 'success')
+    return redirect(url_for('admin.dashboard'))
 
 
 @admin_bp.route('/users')
@@ -67,6 +229,7 @@ def toggle_user_status(id):
     user.is_active = not user.is_active
     db.session.commit()
     status_str = "activated" if user.is_active else "deactivated"
+    _log_admin_action('TOGGLE_USER_STATUS', 'user', user.id, f'{user.email} -> {status_str}')
     flash(f'Account for {user.name} ({user.email}) has been {status_str}.', 'info')
     return redirect(url_for('admin.users'))
 

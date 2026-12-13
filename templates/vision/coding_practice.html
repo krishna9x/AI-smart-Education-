@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Interactive Coding Practice Sandbox | Vision Lab | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1240px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+        <a href="{{ url_for('vision.index') }}#codingLibrarySection" class="btn-outline" style="font-size: 13px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Technical Coding Library
+        </a>
+        <span class="badge badge-info"><i class="fa-solid fa-shield-halved"></i> Sandboxed Execution (Isolated Runtime)</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 280px 1fr; gap: 22px; align-items: start;">
+        <div class="panel" style="padding: 18px;">
+            <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 12px;">Coding Challenges</h3>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                {% for ch in challenges %}
+                <a href="{{ url_for('vision.coding_practice', id=ch.id) }}"
+                   style="text-decoration: none; padding: 10px 12px; border-radius: 8px; border: 1px solid {% if active_challenge and active_challenge.id == ch.id %}var(--royal-blue){% else %}var(--border-color){% endif %}; background: {% if active_challenge and active_challenge.id == ch.id %}rgba(33,140,255,0.14){% else %}var(--bg-primary){% endif %}; color: var(--text-primary); font-size: 13px;">
+                    <strong>{{ ch.title }}</strong>
+                    <div style="font-size: 11px; color: var(--text-muted);">{{ ch.language|upper }} &bull; {{ ch.difficulty }}</div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if active_challenge %}
+        <div class="panel" style="padding: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h2 style="font-size: 20px; font-weight: 800; margin: 0;">{{ active_challenge.title }}</h2>
+                <span class="badge badge-success">{{ active_challenge.language|upper }} &bull; {{ active_challenge.difficulty }}</span>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 14px;">{{ active_challenge.description }}</p>
+            <div style="padding: 10px 14px; border-radius: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); font-size: 13px; margin-bottom: 16px;">
+                <strong>Expected Output:</strong> <code>{{ active_challenge.expected_output }}</code>
+            </div>
+
+            <textarea id="codeEditor" rows="10" class="form-control" style="font-family: Consolas, monospace; font-size: 13.5px; background: #020617; color: #e2e8f0; margin-bottom: 14px;">{{ active_challenge.starter_code }}</textarea>
+
+            <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px;">
+                <button type="button" class="btn-primary" onclick="runCode()" id="runBtn">
+                    <i class="fa-solid fa-play"></i> Run &amp; Verify Code
+                </button>
+                <span id="runStatus" style="font-size: 13px; font-weight: 600;"></span>
+            </div>
+
+            <div style="background: #020617; border: 1px solid rgba(0,212,255,0.2); border-radius: 10px; padding: 14px; font-family: Consolas, monospace; font-size: 13px; color: #cbd5e1;">
+                <div style="font-size: 11px; color: #38bdf8; margin-bottom: 6px;">EXECUTION OUTPUT</div>
+                <pre id="outputConsole" style="margin: 0; white-space: pre-wrap;">Click "Run & Verify Code" to execute in the sandbox.</pre>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function runCode() {
+    const btn = document.getElementById('runBtn');
+    const out = document.getElementById('outputConsole');
+    const st = document.getElementById('runStatus');
+    btn.disabled = true;
+    st.innerText = 'Executing in sandbox...';
+    st.style.color = '#38bdf8';
+
+    fetch('/vision-lab/api/run-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            language: '{{ active_challenge.language if active_challenge else "python" }}',
+            code: document.getElementById('codeEditor').value,
+            challenge_id: {{ active_challenge.id if active_challenge else 'null' }}
+        })
+    })
+    .then(r => r.json())
+    .then(d => {
+        btn.disabled = false;
+        if (d.error) {
+            out.innerText = d.error;
+            st.innerText = 'Sandbox Unavailable / Error';
+            st.style.color = '#e74c3c';
+        } else {
+            out.innerText = d.stderr ? `STDERR:\n${d.stderr}\n\nSTDOUT:\n${d.stdout}` : (d.stdout || '(No output)');
+            st.innerText = d.passed ? 'PASSED — Output matches expected!' : 'Executed (Check expected output)';
+            st.style.color = d.passed ? '#00b894' : '#f39c12';
+        }
+    })
+    .catch(() => {
+        btn.disabled = false;
+        st.innerText = 'Network Error';
+        st.style.color = '#e74c3c';
+    });
+}
+</script>
+{% endblock %}

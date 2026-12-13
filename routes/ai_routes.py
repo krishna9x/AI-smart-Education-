@@ -93,6 +93,7 @@ def conversation_detail(id):
                 'role': m.role,
                 'content': m.content,
                 'citations': m.get_citations(),
+                'image_url': f"/static/uploads/ai_images/{m.image_path}" if m.image_path else None,
                 'timestamp': m.timestamp.strftime('%H:%M')
             } for m in msgs]
         })
@@ -112,6 +113,35 @@ def conversation_detail(id):
         return jsonify({'success': True})
 
 
+@ai_bp.route('/api/ai/upload-image', methods=['POST'])
+@login_required
+def upload_image():
+    if 'image' not in request.files:
+        return jsonify({'error': 'No image file provided'}), 400
+    file = request.files['image']
+    if not file or file.filename == '':
+        return jsonify({'error': 'No selected image'}), 400
+
+    allowed_img = {'.png', '.jpg', '.jpeg', '.webp', '.gif'}
+    ext = os.path.splitext(file.filename)[1].lower()
+    if ext not in allowed_img:
+        return jsonify({'error': 'Unsupported image format. Use PNG, JPG, JPEG, WEBP, or GIF.'}), 400
+
+    filename = secure_filename(file.filename)
+    unique_name = f"img_{current_user.id}_{int(datetime.now().timestamp())}_{filename}"
+    upload_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], 'ai_images')
+    os.makedirs(upload_dir, exist_ok=True)
+    save_path = os.path.join(upload_dir, unique_name)
+    file.save(save_path)
+
+    return jsonify({
+        'success': True,
+        'image_path': unique_name,
+        'image_url': f"/static/uploads/ai_images/{unique_name}",
+        'filename': filename
+    })
+
+
 @ai_bp.route('/api/ai/chat', methods=['POST'])
 @login_required
 def chat_endpoint():
@@ -119,9 +149,23 @@ def chat_endpoint():
     user_prompt = data.get('message', '').strip()
     conv_id = data.get('conversation_id')
     student_level = data.get('learning_level', 'Undergraduate')
+    image_filename = data.get('image_path')
     
-    if not user_prompt:
+    if not user_prompt and not image_filename:
         return jsonify({'error': 'Message content cannot be empty'}), 400
+    if not user_prompt and image_filename:
+        user_prompt = "Please analyze this image and explain it in detail."
+
+    # Validate image path safely (prevent path traversal)
+    full_image_path = None
+    safe_image_name = None
+    if image_filename:
+        safe_image_name = os.path.basename(str(image_filename))
+        candidate = os.path.join(current_app.config['UPLOAD_FOLDER'], 'ai_images', safe_image_name)
+        if os.path.exists(candidate):
+            full_image_path = candidate
+        else:
+            safe_image_name = None
         
     # Get or create conversation
     conv = None
@@ -136,7 +180,12 @@ def chat_endpoint():
         db.session.commit()
         
     # Save user message
-    user_msg = Message(conversation_id=conv.id, role='user', content=user_prompt)
+    user_msg = Message(
+        conversation_id=conv.id,
+        role='user',
+        content=user_prompt,
+        image_path=safe_image_name
+    )
     db.session.add(user_msg)
     db.session.commit()
     
@@ -144,18 +193,32 @@ def chat_endpoint():
     if conv.title in ['New Study Chat', 'Welcome to SmartEdu AI']:
         conv.title = (user_prompt[:35] + '...') if len(user_prompt) > 35 else user_prompt
         
-    # Build history
+    # Build history (last 14 turns for strong follow-up context)
     history = []
     past_messages = conv.messages.order_by(Message.timestamp.asc()).all()
-    for m in past_messages[-10:]:  # last 10 turns context
+    for m in past_messages[-14:]:
         history.append({'role': m.role, 'content': m.content})
         
     # Call AI service
-    reply, citations, source = AIService.generate_chat_response(
+    reply, citations, source, err_msg = AIService.generate_chat_response(
         conversation_history=history,
         context_chunks=None,
-        student_level=student_level
+        student_level=student_level,
+        image_path=full_image_path
     )
+
+    if err_msg or not reply:
+        status_map = {
+            'missing_api_key': 503,
+            'invalid_api_key': 401,
+            'rate_limit': 429,
+            'timeout': 504,
+            'network_error': 502,
+        }
+        return jsonify({
+            'error': err_msg or 'Failed to generate AI response.',
+            'code': source
+        }), status_map.get(source, 500)
     
     # Save assistant message
     ai_msg = Message(
@@ -168,12 +231,16 @@ def chat_endpoint():
     db.session.add(ai_msg)
     db.session.commit()
     
+    active_model = current_app.config.get('GEMINI_MODEL', 'gemini-3.5-flash-lite') if source == 'gemini' else current_app.config.get('OPENAI_MODEL', 'gpt-4o-mini')
     return jsonify({
         'reply': reply,
         'citations': citations,
         'source': source,
+        'model': active_model,
+        'max_tokens': current_app.config.get('OPENAI_MAX_TOKENS', 4096),
         'conversation_id': conv.id,
         'conversation_title': conv.title,
+        'image_url': f"/static/uploads/ai_images/{safe_image_name}" if safe_image_name else None,
         'timestamp': ai_msg.timestamp.strftime('%H:%M')
     })
 
@@ -249,11 +316,14 @@ def ask_document():
     relevant_chunks = RAGService.retrieve_relevant_chunks(query, chunks, top_k=3)
     
     # Query AI with grounded context
-    reply, citations, source = AIService.generate_chat_response(
+    reply, citations, source, err_msg = AIService.generate_chat_response(
         conversation_history=[{'role': 'user', 'content': query}],
         context_chunks=relevant_chunks,
         student_level="Undergraduate"
     )
+
+    if err_msg or not reply:
+        return jsonify({'error': err_msg or 'Failed to generate AI response.', 'code': source}), 503 if source == 'missing_api_key' else 500
     
     return jsonify({
         'reply': reply,
