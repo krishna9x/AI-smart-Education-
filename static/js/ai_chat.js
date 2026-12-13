@@ -359,10 +359,18 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
             .replace(/\*(.*?)\*/g, '<em>$1</em>')
             .replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>')
-            .replace(/^\- (.*$)/gim, '<li>$1</li>')
+            .replace(/^[\-\*] (.*$)/gim, '<li>$1</li>')
             .replace(/\n\n/g, '<br><br>');
         return html;
     }
+
+    // Format already-saved assistant messages rendered by the server on page load
+    document.querySelectorAll('.message-bubble.assistant .raw-content').forEach(el => {
+        const rawText = el.textContent || '';
+        el.style.whiteSpace = 'normal';
+        el.classList.add('markdown-body');
+        el.innerHTML = renderMarkdown(rawText);
+    });
 
     // 7. Text-to-Speech (Web Speech API)
     function speakText(text) {
