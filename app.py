@@ -38,6 +38,7 @@ def create_app(config_class=Config):
     from routes.vision_routes import vision_bp
     from routes.bpt_routes import bpt_bp
     from routes.school_routes import school_bp
+    from routes.live_routes import live_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -52,6 +53,7 @@ def create_app(config_class=Config):
     app.register_blueprint(vision_bp)
     app.register_blueprint(bpt_bp)
     app.register_blueprint(school_bp)
+    app.register_blueprint(live_bp)
 
     # Ensure upload directories exist
     upload_folders = ['documents', 'study_materials', 'assignments', 'avatars', 'ai_images']

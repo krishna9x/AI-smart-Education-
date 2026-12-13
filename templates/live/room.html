@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ live_class.title }} | Live Classroom{% endblock %}
+
+{% block content %}
+<div style="max-width: 1180px; margin: 0 auto; padding: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+        <div>
+            <a href="{{ url_for('live.index') }}" style="font-size: 13px; color: var(--royal-blue); text-decoration: none;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Live Classes
+            </a>
+            <h1 style="font-size: 22px; font-weight: 800; margin: 6px 0 4px; color: var(--text-primary);">{{ live_class.title }}</h1>
+            <div style="font-size: 13px; color: var(--text-secondary);">
+                {{ live_class.category }} &bull; {{ live_class.subject }} &bull; Faculty: <strong>{{ live_class.instructor }}</strong> &bull; {{ live_class.join_count }} joined
+            </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-primary" onclick="const f=document.getElementById('liveRoomFrame'); if(f && f.requestFullscreen){f.requestFullscreen();}">
+                <i class="fa-solid fa-expand"></i> Full Screen
+            </button>
+            <a href="{{ live_class.recording_url if (live_class.status == 'recorded' and live_class.recording_url) else live_class.meeting_url }}" target="_blank" rel="noopener" class="btn-outline" style="text-decoration: none;">
+                <i class="fa-solid fa-up-right-from-square"></i> Open in New Tab
+            </a>
+        </div>
+    </div>
+
+    <!-- Centered Large 16:9 Live Classroom / Recording Stage -->
+    <div class="panel" style="padding: 0; overflow: hidden; border-radius: var(--radius-lg); background: #000; box-shadow: var(--shadow-md);">
+        <div style="position: relative; aspect-ratio: 16 / 9; width: 100%; background: #050816;">
+            {% if live_class.status == 'recorded' and live_class.recording_url %}
+            <iframe id="liveRoomFrame"
+                    src="{{ live_class.recording_url }}"
+                    title="{{ live_class.title }}"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                    allowfullscreen
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"></iframe>
+            {% else %}
+            <iframe id="liveRoomFrame"
+                    src="{{ live_class.meeting_url }}"
+                    title="{{ live_class.title }}"
+                    allow="camera; microphone; display-capture; autoplay; clipboard-write; fullscreen"
+                    allowfullscreen
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"></iframe>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if live_class.description %}
+    <div class="panel" style="margin-top: 18px; padding: 18px 20px;">
+        <h3 style="margin: 0 0 8px; font-size: 16px;">Session Overview</h3>
+        <p style="margin: 0; color: var(--text-secondary); line-height: 1.6;">{{ live_class.description }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

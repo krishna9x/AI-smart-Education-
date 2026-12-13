@@ -1,0 +1,161 @@
+"""
+seed_all.py — Idempotent master seeder for Smart Education LMS.
+Safely populates:
+  - Demo users (student, teacher, admin) & base B.Tech CSE courses
+  - 200+ Technical IT courses (C, C++, Java, Python, Web, MERN, DSA, AI/ML, Cloud, DevOps, SQL, Cybersecurity)
+  - Complete BPT (1st–8th semester, subjects, units, practicals, verified videos)
+  - Complete Class 11 & 12 (Science, Commerce, Arts, chapter-wise notes, MCQs, Hindi/English lectures)
+  - Academic Textbooks & PDF Library + Technical Coding Library
+  - Image & Video Processing + Spoken English Masterclass
+  - Real Live Classes across BPT, Technical IT, and Class 11 & 12 (Jitsi Meet classrooms)
+"""
+from datetime import datetime, timezone
+from app import app
+from models import db, LiveClass
+
+
+LIVE_CLASS_SEEDS = [
+    {
+        "title": "BPT Human Anatomy: Upper Limb & Brachial Plexus (Live)",
+        "category": "BPT",
+        "subject": "Human Anatomy (Sem 1)",
+        "instructor": "Dr. Meera Kulkarni, MPT",
+        "language": "bilingual",
+        "description": "Live clinical anatomy walkthrough covering brachial plexus roots, cords, branches, and nerve injuries with Q&A.",
+        "room_slug": "SmartEdu-BPT-Anatomy-Sem1",
+        "meeting_url": "https://meet.jit.si/SmartEdu-BPT-Anatomy-Sem1",
+        "status": "live",
+        "duration_min": 60,
+    },
+    {
+        "title": "DSA & Java Problem Solving: Trees, Graphs & Dynamic Programming",
+        "category": "Technical",
+        "subject": "DSA & Java",
+        "instructor": "Dr. Ananya Verma",
+        "language": "bilingual",
+        "description": "Hands-on live coding session covering BFS, DFS, Dijkstra, and interview DP patterns in Java and Python.",
+        "room_slug": "SmartEdu-DSA-Java-Live",
+        "meeting_url": "https://meet.jit.si/SmartEdu-DSA-Java-Live",
+        "status": "live",
+        "duration_min": 75,
+    },
+    {
+        "title": "Class 12 Physics: Electrostatics & Current Electricity (NCERT)",
+        "category": "Class 11 & 12",
+        "subject": "Physics (Class 12 Science)",
+        "instructor": "Prof. R. K. Sharma",
+        "language": "bilingual",
+        "description": "Live numericals, Coulomb's Law, Gauss Theorem, Kirchhoff's Laws, and Board Exam PYQs in Hindi & English.",
+        "room_slug": "SmartEdu-Class12-Physics-Live",
+        "meeting_url": "https://meet.jit.si/SmartEdu-Class12-Physics-Live",
+        "status": "live",
+        "duration_min": 60,
+    },
+    {
+        "title": "Full Stack MERN & Cloud DevOps (Docker, AWS, CI/CD)",
+        "category": "Technical",
+        "subject": "Full Stack & DevOps",
+        "instructor": "Prof. Vikramaditya Sen",
+        "language": "en",
+        "description": "Building production REST APIs, React frontends, Docker containers, and deploying on cloud platforms.",
+        "room_slug": "SmartEdu-MERN-DevOps-Live",
+        "meeting_url": "https://meet.jit.si/SmartEdu-MERN-DevOps-Live",
+        "status": "upcoming",
+        "duration_min": 90,
+    },
+    {
+        "title": "BPT Orthopaedics & Electrotherapy Practical Demonstration",
+        "category": "BPT",
+        "subject": "Electrotherapy & Ortho (Sem 4–6)",
+        "instructor": "Dr. Siddharth Rao, MPT",
+        "language": "hi",
+        "description": "Practical guidance on TENS, IFT, Ultrasound therapy settings, contraindications, and viva prep.",
+        "room_slug": "SmartEdu-BPT-Electrotherapy-Live",
+        "meeting_url": "https://meet.jit.si/SmartEdu-BPT-Electrotherapy-Live",
+        "status": "upcoming",
+        "duration_min": 60,
+    },
+    {
+        "title": "Class 11 & 12 Commerce: Accountancy & Economics Live Revision",
+        "category": "Class 11 & 12",
+        "subject": "Accountancy & Economics",
+        "instructor": "Prof. Kavita Nair",
+        "language": "bilingual",
+        "description": "Journal entries, Balance Sheet adjustments, Macroeconomics formulas, and board exam presentation tips.",
+        "room_slug": "SmartEdu-Class12-Commerce-Live",
+        "meeting_url": "https://meet.jit.si/SmartEdu-Class12-Commerce-Live",
+        "status": "upcoming",
+        "duration_min": 60,
+    },
+    {
+        "title": "AI, Machine Learning & Python Crash Workshop",
+        "category": "Technical",
+        "subject": "AI & Machine Learning",
+        "instructor": "Prof. Vikramaditya Sen",
+        "language": "bilingual",
+        "description": "Regression, classification, neural networks, and model evaluation with live Python demos.",
+        "room_slug": "SmartEdu-AI-ML-Workshop",
+        "meeting_url": "https://meet.jit.si/SmartEdu-AI-ML-Workshop",
+        "status": "upcoming",
+        "duration_min": 90,
+    },
+    {
+        "title": "Class 11 & 12 Arts: History, Political Science & Geography Q&A",
+        "category": "Class 11 & 12",
+        "subject": "Humanities / Arts",
+        "instructor": "Prof. Arvind Mishra",
+        "language": "hi",
+        "description": "Complete chapter-wise answer writing strategy, timelines, and important NCERT questions.",
+        "room_slug": "SmartEdu-Class12-Arts-Live",
+        "meeting_url": "https://meet.jit.si/SmartEdu-Class12-Arts-Live",
+        "status": "upcoming",
+        "duration_min": 60,
+    },
+]
+
+
+def seed_live_classes():
+    with app.app_context():
+        added = 0
+        for item in LIVE_CLASS_SEEDS:
+            if not LiveClass.query.filter_by(room_slug=item["room_slug"]).first():
+                db.session.add(LiveClass(
+                    scheduled_at=datetime.now(timezone.utc),
+                    **item
+                ))
+                added += 1
+        if added:
+            db.session.commit()
+        print(f"[seed_all] Live classes ready (added {added}).")
+
+
+def run_all():
+    with app.app_context():
+        db.create_all()
+
+    steps = [
+        ("seed_data", lambda: __import__("seed_data").seed()),
+        ("seed_200_courses", lambda: __import__("seed_200_courses").run()),
+        ("seed_bpt_curriculum", lambda: __import__("seed_bpt_curriculum").seed_bpt_system()),
+        ("seed_school_11_12", lambda: __import__("seed_school_11_12").seed_school()),
+        ("seed_academic_resources", lambda: __import__("seed_academic_resources").seed_resources()),
+        ("seed_coding_library", lambda: __import__("seed_coding_library").seed_coding()),
+        ("seed_image_video_processing", lambda: __import__("seed_image_video_processing").seed_image_and_video_processing()),
+        ("seed_spoken_english", lambda: __import__("seed_spoken_english").seed_spoken_english_course()),
+        ("seed_live_classes", seed_live_classes),
+    ]
+
+    for name, fn in steps:
+        try:
+            print(f"[seed_all] Running {name}...")
+            fn()
+        except Exception as exc:
+            print(f"[seed_all] Warning in {name}: {exc}")
+            with app.app_context():
+                db.session.rollback()
+
+    print("[seed_all] Complete!")
+
+
+if __name__ == "__main__":
+    run_all()

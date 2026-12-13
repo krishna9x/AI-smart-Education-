@@ -138,6 +138,11 @@
             <span>Exams</span>
         </a>
 
+        <a href="{{ url_for('live.index') }}" class="side-link {% if 'live' in (request.endpoint or '') %}active{% endif %}" title="Live Classes" style="color: #f87171;">
+            <i class="fa-solid fa-video"></i>
+            <span>Live</span>
+        </a>
+
         {% if current_user.is_authenticated %}
             {% if current_user.role == 'student' %}
                 <a href="{{ url_for('student.dashboard') }}" class="side-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}" title="Dashboard">
@@ -246,6 +251,7 @@
                 </a>
                 <a href="{{ url_for('library.index') }}" class="{% if 'library' in (request.endpoint or '') %}active{% endif %}">Digital Library</a>
                 <a href="{{ url_for('exams.index') }}" class="{% if 'exams' in (request.endpoint or '') %}active{% endif %}">Exams</a>
+                <a href="{{ url_for('live.index') }}" class="{% if 'live' in (request.endpoint or '') %}active{% endif %}" style="color: #f87171;">Live Classes</a>
                 <a href="{{ url_for('main.about') }}">About</a>
                 <a href="{{ url_for('main.contact') }}">Contact</a>
             </div>

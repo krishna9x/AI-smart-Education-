@@ -41,70 +41,73 @@
         </div>
     </div>
 
-    <!-- Main Grid: Player & Notes (Left) vs Playlist Sidebar (Right) -->
+    <!-- Centered Large 16:9 Video Player Stage -->
+    <div id="videoSection" class="panel" style="max-width: 1120px; margin: 0 auto 26px; padding: 0; overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); background: #000;">
+        {% if primary_video and primary_video.embed_url %}
+            <!-- Responsive 16:9 Iframe Container -->
+            <div style="position: relative; aspect-ratio: 16 / 9; width: 100%; background: #070d19;">
+                <iframe id="mainVideoPlayer"
+                        src="{{ primary_video.embed_url }}"
+                        title="{{ primary_video.title }}"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                        allowfullscreen
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;">
+                </iframe>
+            </div>
+
+            <!-- Active Video Bar -->
+            <div style="padding: 14px 20px; background: var(--bg-surface); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                        <span class="badge {% if primary_video.source == 'teacher' %}badge-success{% else %}badge-info{% endif %}" id="activeVideoSource">
+                            <i class="fa-solid {% if primary_video.source == 'teacher' %}fa-chalkboard-user{% else %}fa-play{% endif %}"></i>
+                            {{ 'Teacher Lecture' if primary_video.source == 'teacher' else 'Verified Educational Lecture' }}
+                        </span>
+                        <span class="badge" id="activeVideoLang" style="background: rgba(33, 140, 255, 0.15); color: var(--royal-blue); font-size: 11px;">
+                            <i class="fa-solid fa-earth-americas"></i> {{ 'Hindi / Hinglish' if primary_video.language == 'hi' else 'English' }}
+                        </span>
+                        <span style="font-size: 12px; color: var(--text-muted);" id="activeVideoChannel">
+                            <i class="fa-regular fa-user"></i> {{ primary_video.channel_title or 'Verified Academic Faculty' }}
+                        </span>
+                    </div>
+                    <h3 id="activeVideoTitle" style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">
+                        {{ primary_video.title }}
+                    </h3>
+                </div>
+
+                <!-- Controls: Fullscreen + Switch Trigger -->
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn-primary" onclick="const f=document.getElementById('mainVideoPlayer'); if(f && f.requestFullscreen){f.requestFullscreen();} else if(f && f.webkitRequestFullscreen){f.webkitRequestFullscreen();}" style="font-size: 12px; padding: 6px 12px; border-radius: var(--radius-sm);" title="Watch in full screen">
+                        <i class="fa-solid fa-expand"></i> Full Screen
+                    </button>
+                    {% if alternate_videos %}
+                        <button type="button" class="btn-outline" onclick="tryNextAlternative()" style="font-size: 12px; padding: 6px 12px; border-radius: var(--radius-sm);" title="Switch to another verified lecture">
+                            <i class="fa-solid fa-arrows-rotate"></i> Next Recommendation
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+        {% else %}
+            <!-- Clear Video Unavailable Fallback -->
+            <div class="video-unavailable-card" style="padding: 60px 30px; text-align: center; background: var(--bg-surface); border: 1px solid var(--border-color);">
+                <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(231, 76, 60, 0.1); display: inline-flex; align-items: center; justify-content: center; color: #e74c3c; font-size: 28px; margin-bottom: 16px;">
+                    <i class="fa-solid fa-video-slash"></i>
+                </div>
+                <h3 style="font-size: 18px; color: var(--text-primary); margin-bottom: 8px;">Video Currently Unavailable</h3>
+                <p style="font-size: 13.5px; color: var(--text-muted); max-width: 520px; margin: 0 auto 20px auto;">
+                    Verified video lectures for this specific topic are currently being curated by our academic faculty. Please review the detailed lecture notes, practical clinical/code examples, and checkpoint quiz below.
+                </p>
+                <a href="{{ url_for('ai.chat_view') }}" class="btn-primary" style="font-size: 13px; padding: 8px 18px;">
+                    <i class="fa-solid fa-robot"></i> Ask AI Study Assistant for this Topic
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Main Grid: Notes & Recommendations (Left) vs Playlist Sidebar (Right) -->
     <div class="dashboard-grid" style="grid-template-columns: 2.6fr 1fr; align-items: start;">
         <div>
-            <!-- Video Player Section -->
-            <div id="videoSection" class="panel" style="padding: 0; overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 24px; background: #000;">
-                
-                {% if primary_video and primary_video.embed_url %}
-                    <!-- Responsive 16:9 Iframe Container -->
-                    <div style="position: relative; padding-top: 56.25%; width: 100%; background: #070d19;">
-                        <iframe id="mainVideoPlayer" 
-                                src="{{ primary_video.embed_url }}" 
-                                title="{{ primary_video.title }}"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                                allowfullscreen 
-                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;">
-                        </iframe>
-                    </div>
-
-                    <!-- Active Video Bar -->
-                    <div style="padding: 14px 20px; background: var(--bg-surface); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                        <div>
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                                <span class="badge {% if primary_video.source == 'teacher' %}badge-success{% else %}badge-info{% endif %}" id="activeVideoSource">
-                                    <i class="fa-solid {% if primary_video.source == 'teacher' %}fa-chalkboard-user{% else %}fa-play{% endif %}"></i>
-                                    {{ 'Teacher Lecture' if primary_video.source == 'teacher' else 'Verified Educational Lecture' }}
-                                </span>
-                                <span class="badge" id="activeVideoLang" style="background: rgba(33, 140, 255, 0.15); color: var(--royal-blue); font-size: 11px;">
-                                    <i class="fa-solid fa-earth-americas"></i> {{ 'Hindi / Hinglish' if primary_video.language == 'hi' else 'English' }}
-                                </span>
-                                <span style="font-size: 12px; color: var(--text-muted);" id="activeVideoChannel">
-                                    <i class="fa-regular fa-user"></i> {{ primary_video.channel_title or 'Verified Academic Faculty' }}
-                                </span>
-                            </div>
-                            <h3 id="activeVideoTitle" style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0;">
-                                {{ primary_video.title }}
-                            </h3>
-                        </div>
-
-                        <!-- Fallback & Switch Trigger -->
-                        <div style="display: flex; gap: 8px;">
-                            {% if alternate_videos %}
-                                <button type="button" class="btn-outline" onclick="tryNextAlternative()" style="font-size: 12px; padding: 6px 12px; border-radius: var(--radius-sm);" title="Switch to another verified lecture">
-                                    <i class="fa-solid fa-arrows-rotate"></i> Next Recommendation
-                                </button>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                {% else %}
-                    <!-- Clear Video Unavailable Fallback -->
-                    <div class="video-unavailable-card" style="padding: 60px 30px; text-align: center; background: var(--bg-surface); border: 1px solid var(--border-color);">
-                        <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(231, 76, 60, 0.1); display: inline-flex; align-items: center; justify-content: center; color: #e74c3c; font-size: 28px; margin-bottom: 16px;">
-                            <i class="fa-solid fa-video-slash"></i>
-                        </div>
-                        <h3 style="font-size: 18px; color: var(--text-primary); margin-bottom: 8px;">Video Currently Unavailable</h3>
-                        <p style="font-size: 13.5px; color: var(--text-muted); max-width: 520px; margin: 0 auto 20px auto;">
-                            Verified video lectures for this specific topic are currently being curated by our academic faculty. Please review the detailed lecture notes, practical clinical/code examples, and checkpoint quiz below.
-                        </p>
-                        <a href="{{ url_for('ai.chat') }}" class="btn-primary" style="font-size: 13px; padding: 8px 18px;">
-                            <i class="fa-solid fa-robot"></i> Ask AI Study Assistant for this Topic
-                        </a>
-                    </div>
-                {% endif %}
-            </div>
 
             <!-- Alternative Video Recommendations (Switcher by Language) -->
             {% if alternate_videos or (primary_video and lesson.videos.count() > 1) %}

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Live Classes | Smart Education{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1260px; margin: 0 auto; padding: 24px 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+        <div>
+            <span class="badge badge-danger" style="background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); margin-bottom: 8px; display: inline-flex; align-items: center; gap: 6px;">
+                <span style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;"></span>
+                {{ counts.live }} Live Right Now
+            </span>
+            <h1 style="font-size: 28px; font-weight: 800; margin: 4px 0 6px; color: var(--text-primary);">Live Classes &amp; Recorded Sessions</h1>
+            <p style="margin: 0; color: var(--text-secondary); font-size: 14.5px;">
+                Interactive classrooms for BPT (Sem 1–8), Technical IT Courses, and Class 11 &amp; 12 (Science, Commerce, Arts) in Hindi &amp; English.
+            </p>
+        </div>
+        {% if current_user.is_authenticated and current_user.role in ('teacher', 'admin') %}
+        <button type="button" class="btn-primary" onclick="const f=document.getElementById('scheduleLiveForm'); f.style.display=f.style.display==='none'?'block':'none';">
+            <i class="fa-solid fa-video"></i> Schedule Live Class
+        </button>
+        {% endif %}
+    </div>
+
+    {% if current_user.is_authenticated and current_user.role in ('teacher', 'admin') %}
+    <div id="scheduleLiveForm" class="panel" style="display: none; margin-bottom: 24px; padding: 20px;">
+        <h3 style="margin: 0 0 14px; font-size: 16px;">Schedule New Live Classroom</h3>
+        <form method="POST" action="{{ url_for('live.create') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+            <input type="text" name="title" class="form-control" placeholder="Session Title (e.g., DSA Trees Live)" required>
+            <select name="category" class="form-control">
+                <option value="Technical">Technical Courses</option>
+                <option value="BPT">BPT Physiotherapy</option>
+                <option value="Class 11 & 12">Class 11 &amp; 12</option>
+            </select>
+            <input type="text" name="subject" class="form-control" placeholder="Subject (e.g., Java, Anatomy, Physics)" required>
+            <select name="language" class="form-control">
+                <option value="bilingual">Hindi + English</option>
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+            </select>
+            <select name="status" class="form-control">
+                <option value="live">Live Now</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="recorded">Recorded</option>
+            </select>
+            <input type="number" name="duration_min" class="form-control" value="60" min="15" max="240" placeholder="Duration (mins)">
+            <input type="url" name="recording_url" class="form-control" placeholder="Optional YouTube Recording URL" style="grid-column: 1 / -1;">
+            <textarea name="description" class="form-control" rows="2" placeholder="Topics covered in this session..." style="grid-column: 1 / -1;"></textarea>
+            <button type="submit" class="btn-primary" style="width: fit-content;">
+                <i class="fa-solid fa-plus"></i> Create &amp; Publish Classroom
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- Filters -->
+    <form method="GET" action="{{ url_for('live.index') }}" class="panel" style="padding: 14px 16px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+        <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search topic, subject, or faculty..." style="flex: 1 1 240px;">
+        <select name="category" class="form-control" style="flex: 0 1 180px;">
+            <option value="All" {% if active_category == 'All' %}selected{% endif %}>All Streams ({{ counts.total }})</option>
+            <option value="BPT" {% if active_category == 'BPT' %}selected{% endif %}>BPT ({{ counts.bpt }})</option>
+            <option value="Technical" {% if active_category == 'Technical' %}selected{% endif %}>Technical IT ({{ counts.tech }})</option>
+            <option value="Class 11 & 12" {% if active_category == 'Class 11 & 12' %}selected{% endif %}>Class 11 &amp; 12 ({{ counts.school }})</option>
+        </select>
+        <select name="status" class="form-control" style="flex: 0 1 150px;">
+            <option value="all" {% if active_status == 'all' %}selected{% endif %}>All Status</option>
+            <option value="live" {% if active_status == 'live' %}selected{% endif %}>Live Now</option>
+            <option value="upcoming" {% if active_status == 'upcoming' %}selected{% endif %}>Upcoming</option>
+            <option value="recorded" {% if active_status == 'recorded' %}selected{% endif %}>Recorded</option>
+        </select>
+        <select name="lang" class="form-control" style="flex: 0 1 150px;">
+            <option value="all" {% if active_lang == 'all' %}selected{% endif %}>All Languages</option>
+            <option value="bilingual" {% if active_lang == 'bilingual' %}selected{% endif %}>Hindi + English</option>
+            <option value="hi" {% if active_lang == 'hi' %}selected{% endif %}>Hindi</option>
+            <option value="en" {% if active_lang == 'en' %}selected{% endif %}>English</option>
+        </select>
+        <button type="submit" class="btn-primary"><i class="fa-solid fa-filter"></i> Apply</button>
+    </form>
+
+    <!-- Sessions Grid -->
+    {% if sessions %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px;">
+        {% for s in sessions %}
+        <div class="panel" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; border: 1px solid {% if s.status == 'live' %}rgba(239,68,68,0.45){% else %}var(--border-color){% endif %};">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                    <span class="badge" style="background: {% if s.status == 'live' %}rgba(239,68,68,0.18){% elif s.status == 'upcoming' %}rgba(59,130,246,0.18){% else %}rgba(16,185,129,0.18){% endif %}; color: {% if s.status == 'live' %}#f87171{% elif s.status == 'upcoming' %}#60a5fa{% else %}#34d399{% endif %}; font-size: 11px;">
+                        {% if s.status == 'live' %}LIVE NOW{% elif s.status == 'upcoming' %}UPCOMING{% else %}RECORDED{% endif %}
+                    </span>
+                    <span style="font-size: 11.5px; color: var(--text-muted);">{{ s.category }} &bull; {{ 'Hindi + EN' if s.language == 'bilingual' else ('Hindi' if s.language == 'hi' else 'English') }}</span>
+                </div>
+                <h3 style="font-size: 17px; font-weight: 700; margin: 0 0 6px; color: var(--text-primary);">{{ s.title }}</h3>
+                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                    <i class="fa-solid fa-book-open"></i> {{ s.subject }} &nbsp;|&nbsp; <i class="fa-solid fa-chalkboard-user"></i> {{ s.instructor }}
+                </div>
+                {% if s.description %}
+                <p style="font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.5;">{{ s.description }}</p>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                <span style="font-size: 12px; color: var(--text-muted);">
+                    <i class="fa-regular fa-clock"></i> {{ s.duration_min }} min &bull; {{ s.join_count or 0 }} joined
+                </span>
+                <a href="{{ url_for('live.join', class_id=s.id) }}" class="btn-primary" style="font-size: 13px; padding: 8px 14px; text-decoration: none;">
+                    {% if s.status == 'live' %}<i class="fa-solid fa-video"></i> Join Live Class{% elif s.status == 'recorded' %}<i class="fa-solid fa-play"></i> Watch Recording{% else %}<i class="fa-solid fa-door-open"></i> Open Room{% endif %}
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel" style="padding: 40px; text-align: center;">
+        <p style="color: var(--text-muted); margin: 0;">No live classes match your filter. Try clearing the search or check back soon.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

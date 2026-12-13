@@ -1175,3 +1175,24 @@ class CodingSubmission(db.Model):
     passed = db.Column(db.Boolean, default=False)
     submitted_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
+
+class LiveClass(db.Model):
+    __tablename__ = 'live_classes'
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(220), nullable=False)
+    category = db.Column(db.String(60), nullable=False, index=True)  # 'BPT', 'Technical', 'Class 11 & 12'
+    subject = db.Column(db.String(120), nullable=False)
+    instructor = db.Column(db.String(120), nullable=False)
+    language = db.Column(db.String(20), default='en')  # 'en', 'hi', 'bilingual'
+    description = db.Column(db.Text, nullable=True)
+    room_slug = db.Column(db.String(120), nullable=False, unique=True)
+    meeting_url = db.Column(db.String(500), nullable=False)
+    recording_url = db.Column(db.String(500), nullable=True)
+    status = db.Column(db.String(20), default='live')  # 'live', 'upcoming', 'recorded'
+    scheduled_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    duration_min = db.Column(db.Integer, default=60)
+    join_count = db.Column(db.Integer, default=0)
+    created_by = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
