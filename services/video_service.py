@@ -306,14 +306,14 @@ class VideoService:
                 'discipline': 'Computer Science',
                 'keywords': ['normalization', 'sql', 'dbms', 'transactions', 'acid', 'relational'],
                 'videos': [
-                    {'video_id': 'HXV3zeRR3h4', 'title': 'SQL Tutorial - Full Database Course for Beginners', 'channel': 'freeCodeCamp', 'lang': 'en'},
+                    {'video_id': 'HXV3zeQKqGY', 'title': 'SQL Tutorial - Full Database Course for Beginners', 'channel': 'freeCodeCamp', 'lang': 'en'},
                     {'video_id': 'UrYLYV7WSHM', 'title': 'Normalization - 1NF, 2NF, 3NF and BCNF in Hindi', 'channel': 'Gate Smashers', 'lang': 'hi'},
                     {'video_id': 'px7WW_145j4', 'title': 'Database Normalization Explained Step-by-Step', 'channel': 'Knowledge Gate', 'lang': 'hi'}
                 ]
             },
             {
                 'discipline': 'Computer Science',
-                'keywords': ['ai', 'machine learning', 'neural network', 'deep learning', 'transformers', 'rag'],
+                'keywords': ['ai', 'artificial intelligence', 'machine learning', 'neural network', 'deep learning', 'transformers', 'rag', 'llm'],
                 'videos': [
                     {'video_id': 'aircAruvnKk', 'title': 'But what is a neural network? | Deep learning, chapter 1', 'channel': '3Blue1Brown', 'lang': 'en'},
                     {'video_id': 'NWON8864oSe', 'title': 'Machine Learning Course for Beginners', 'channel': 'freeCodeCamp', 'lang': 'en'},
@@ -395,27 +395,53 @@ class VideoService:
     @classmethod
     def match_universal_registry(cls, query_text, lang='all'):
         """
-        Matches any academic or professional query text against the universal registry.
-        Filters or sorts by requested language ('en', 'hi', or 'all').
+        Strict subject-isolated matching against the universal registry.
+        Uses exact whole-word/phrase boundaries and discipline isolation so
+        one subject (e.g., BPT) NEVER leaks into another (e.g., Python/CS).
+        Returns [] when no genuine match exists — never a fake fallback video.
         """
-        words = set(re.findall(r'[a-zA-Z0-9]+', query_text.lower()))
+        text = (query_text or '').lower()
+        if not text.strip():
+            return []
+
+        bpt_markers = (
+            'bpt', 'physiotherapy', 'physio', 'anatomy', 'physiology',
+            'biomechanics', 'electrotherapy', 'exercise therapy', 'rehabilitation',
+            'orthopaedic', 'orthopedic', 'neurology', 'brachial', 'muscle',
+            'skeleton', 'joint', 'rom', 'mmt', 'pnf', 'tens', 'ift', 'ultrasound therapy',
+            'cardiopulmonary', 'medical', 'clinical', 'patient', 'pathology', 'pharmacology'
+        )
+        is_bpt_query = any(re.search(r'\b' + re.escape(m) + r'\b', text) for m in bpt_markers)
+
         registry = cls.get_universal_educational_registry()
         best_entry = None
         best_score = 0
 
         for entry in registry:
+            entry_disc = (entry.get('discipline') or '').lower()
+            is_bpt_entry = any(w in entry_disc for w in ('bpt', 'medical', 'physiotherapy', 'health'))
+
+            # Strict discipline isolation: NEVER cross BPT <-> CS/IT
+            if is_bpt_query and not is_bpt_entry:
+                continue
+            if not is_bpt_query and is_bpt_entry:
+                continue
+
             score = 0
             for kw in entry['keywords']:
-                kw_words = set(re.findall(r'[a-zA-Z0-9]+', kw.lower()))
-                if kw_words.issubset(words):
-                    score += 5
-                elif any(w in words for w in kw_words):
-                    score += 1.5
+                kw_clean = kw.lower().strip()
+                if not kw_clean:
+                    continue
+                # Whole-phrase / word-boundary match ONLY (prevents 'testing' matching 'penetration testing')
+                if re.search(r'\b' + re.escape(kw_clean) + r'\b', text):
+                    # Longer specific phrases score higher than short single words
+                    score += 10 if ' ' in kw_clean else (6 if len(kw_clean) >= 4 else 4)
+
             if score > best_score:
                 best_score = score
                 best_entry = entry
 
-        if best_entry and best_score >= 1.5:
+        if best_entry and best_score >= 4:
             vids = best_entry['videos']
             if lang != 'all':
                 matching_lang = [v for v in vids if v.get('lang') == lang]
@@ -423,12 +449,8 @@ class VideoService:
                     return matching_lang
             return vids
 
-        # Universal fallback for general subjects
-        return [
-            {'video_id': 'D6xkbGLQesk', 'title': 'Introduction to Fundamental Academic Concepts', 'channel': 'University Education', 'lang': 'en'},
-            {'video_id': 'rfscVS0vtbw', 'title': 'Practical Applied Foundations & Architecture', 'channel': 'Education Platform', 'lang': 'en'},
-            {'video_id': 'gfDE2a7MKjA', 'title': 'Complete Topic Fundamentals in Hindi', 'channel': 'Education Hindi', 'lang': 'hi'}
-        ]
+        # No fake/random cross-subject fallback! Caller shows honest unavailable state.
+        return []
 
     @classmethod
     def find_videos_for_lesson(cls, lesson_title, topic_or_course='', teacher_video_url=None, language='all', max_results=4):

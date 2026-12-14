@@ -193,6 +193,40 @@ def repair_cybersecurity_videos():
         print(f"[seed_all] Repaired {fixed} Cybersecurity lesson video sets (EN + HI).")
 
 
+def repair_all_course_video_mappings():
+    """Remove stale/cross-subject/dead LessonVideos and re-map strictly by course discipline & title."""
+    from services.video_service import VideoService
+    bpt_vid_ids = {
+        'gfC4t6iyFVc', 'cP4LLJie9kw', 'KsfnHkm99eY', 'j6V1hC7K49c',
+        '3V9a9uN-N9M', '7X_R2M9V5G4', 'q3e4b2jD9yU', '4X8dK2P8e4U'
+    }
+    dead_ids = {'HXV3zeRR3h4', 'r_TkyG8h0t0', 'd7vU0H5Vp28', 'qaeF1k2vY_w', 'm7e-Q26hJ3Y', 'fM3qJ9pX8lA'}
+    with app.app_context():
+        repaired = 0
+        for course in Course.query.all():
+            hay = f"{course.title or ''} {course.category or ''} {course.discipline or ''}".lower()
+            is_bpt = any(m in hay for m in ('bpt', 'physiotherapy', 'anatomy', 'physiology', 'biomechanics', 'rehabilitation', 'medical'))
+            for ch in course.chapters.all():
+                for lesson in ch.lessons.all():
+                    existing = lesson.videos.all()
+                    if not existing:
+                        continue
+                    has_dead = any(v.video_id in dead_ids for v in existing)
+                    has_bpt_leak = (not is_bpt) and any(
+                        v.video_id in bpt_vid_ids or 'physiotherap' in (v.title or '').lower() or 'anatom' in (v.title or '').lower()
+                        for v in existing
+                    )
+                    if has_dead or has_bpt_leak:
+                        for v in existing:
+                            db.session.delete(v)
+                        db.session.flush()
+                        VideoService.attach_videos_to_lesson(lesson, course.title, ch.title, commit=False)
+                        repaired += 1
+        if repaired:
+            db.session.commit()
+        print(f"[seed_all] Repaired {repaired} cross-subject/dead LessonVideo sets.")
+
+
 def run_all():
     with app.app_context():
         db.create_all()
@@ -209,6 +243,7 @@ def run_all():
         ("seed_live_classes", seed_live_classes),
         ("repair_broken_school_videos", repair_broken_school_videos),
         ("repair_cybersecurity_videos", repair_cybersecurity_videos),
+        ("repair_all_course_video_mappings", repair_all_course_video_mappings),
     ]
 
     for name, fn in steps:
