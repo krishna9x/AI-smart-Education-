@@ -1,0 +1,53 @@
+{
+  "name": "Smart Education - AI LMS",
+  "short_name": "SmartEdu",
+  "description": "AI-Powered Learning Management System for BPT (Sem 1-8), Technical IT Courses, Class 11 & 12 (Science, Commerce, Arts), Live Classes, and Digital Library.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050914",
+  "theme_color": "#0a0e1a",
+  "lang": "en",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/static/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "AI Study Assistant",
+      "short_name": "AI Tutor",
+      "url": "/ai/chat",
+      "icons": [{ "src": "/static/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Class 11 & 12",
+      "short_name": "11th-12th",
+      "url": "/school/",
+      "icons": [{ "src": "/static/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "BPT Portal",
+      "short_name": "BPT",
+      "url": "/bpt/",
+      "icons": [{ "src": "/static/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Live Classes",
+      "short_name": "Live",
+      "url": "/live/",
+      "icons": [{ "src": "/static/images/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

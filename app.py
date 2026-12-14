@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_from_directory
 from flask_login import LoginManager, current_user
 from sqlalchemy import text
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -81,10 +81,31 @@ def create_app(config_class=Config):
         except Exception as exc:
             return jsonify({'status': 'error', 'service': 'smart-education', 'database': str(exc)}), 503
 
+    # PWA Manifest, Root-Scoped Service Worker & Offline Fallback
+    @app.route('/manifest.json')
+    def pwa_manifest():
+        resp = send_from_directory(app.static_folder, 'manifest.json', mimetype='application/manifest+json')
+        resp.headers['Cache-Control'] = 'public, max-age=86400'
+        return resp
+
+    @app.route('/sw.js')
+    def pwa_service_worker():
+        resp = send_from_directory(app.static_folder, 'sw.js', mimetype='application/javascript')
+        resp.headers['Service-Worker-Allowed'] = '/'
+        resp.headers['Cache-Control'] = 'no-cache'
+        return resp
+
+    @app.route('/offline')
+    def pwa_offline():
+        return render_template('pages/offline.html')
+
     # Prevent browser back-button caching of authenticated/protected pages
+    # while enabling fast browser caching for static assets
     @app.after_request
     def add_security_cache_headers(response):
-        if not request.path.startswith('/static/'):
+        if request.path.startswith('/static/'):
+            response.headers['Cache-Control'] = 'public, max-age=604800'
+        elif request.path not in ('/sw.js', '/manifest.json'):
             response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0, private'
             response.headers['Pragma'] = 'no-cache'
             response.headers['Expires'] = '0'

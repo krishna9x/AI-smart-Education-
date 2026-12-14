@@ -52,6 +52,38 @@
         </form>
     </div>
 
+    <!-- Quick Access: Live Classes & Official NCERT PDF Library -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 24px;">
+        <a href="{{ url_for('live.index', category='Class 11 & 12') }}" class="panel" style="padding: 14px 16px; text-decoration: none; display: flex; align-items: center; gap: 12px; border: 1px solid rgba(239,68,68,0.35);">
+            <i class="fa-solid fa-video" style="font-size: 20px; color: #f87171;"></i>
+            <div>
+                <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">Live Classes (11th–12th)</div>
+                <div style="font-size: 11.5px; color: var(--text-muted);">Join live sessions &amp; replays</div>
+            </div>
+        </a>
+        <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener" class="panel" style="padding: 14px 16px; text-decoration: none; display: flex; align-items: center; gap: 12px; border: 1px solid rgba(56,189,248,0.35);">
+            <i class="fa-solid fa-book" style="font-size: 20px; color: #38bdf8;"></i>
+            <div>
+                <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">Official NCERT Textbooks</div>
+                <div style="font-size: 11.5px; color: var(--text-muted);">Free chapter-wise PDFs (EN/HI)</div>
+            </div>
+        </a>
+        <a href="https://epathshala.nic.in/" target="_blank" rel="noopener" class="panel" style="padding: 14px 16px; text-decoration: none; display: flex; align-items: center; gap: 12px; border: 1px solid rgba(16,185,129,0.35);">
+            <i class="fa-solid fa-file-pdf" style="font-size: 20px; color: #34d399;"></i>
+            <div>
+                <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">ePathshala &amp; Revision PDFs</div>
+                <div style="font-size: 11.5px; color: var(--text-muted);">Govt. of India e-Books portal</div>
+            </div>
+        </a>
+        <a href="{{ url_for('library.index') }}" class="panel" style="padding: 14px 16px; text-decoration: none; display: flex; align-items: center; gap: 12px; border: 1px solid rgba(167,139,250,0.35);">
+            <i class="fa-solid fa-layer-group" style="font-size: 20px; color: #a78bfa;"></i>
+            <div>
+                <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">Vision &amp; Digital Library</div>
+                <div style="font-size: 11.5px; color: var(--text-muted);">Notes, PYQs &amp; practice sets</div>
+            </div>
+        </a>
+    </div>
+
     <!-- Subjects Grid -->
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
         {% for s in subjects %}
