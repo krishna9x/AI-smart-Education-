@@ -141,9 +141,9 @@
                 {% if active_vid %}
                 <div id="videoContainer" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #050816; margin-bottom: 12px;">
                     <iframe id="schoolVideoIframe"
-                            src="https://www.youtube.com/embed/{{ active_vid }}?enablejsapi=1&rel=0&modestbranding=1&start={{ (video_progress.last_position_sec|int) if video_progress else 0 }}"
+                            src="https://www.youtube.com/embed/{{ active_vid }}?enablejsapi=1&rel=0&modestbranding=1&origin={{ request.host_url.rstrip('/') }}&start={{ (video_progress.last_position_sec|int) if video_progress else 0 }}"
                             title="{{ active_vid_title }}"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                             allowfullscreen
                             style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;">
                     </iframe>
@@ -177,53 +177,70 @@
                 {% endif %}
             </div>
 
-            <!-- Chapter Explanation, Notes, Solved Examples, Important Q&A, Exercises, Revision -->
-            {% for sec_title, sec_body in [
-                ('Chapter Explanation', active_chapter.explanation),
-                ('Detailed Study Notes', active_chapter.notes),
-                ('Solved Examples', active_chapter.solved_examples),
-                ('Important Questions & Answers', active_chapter.important_qa),
-                ('Practice Exercises', active_chapter.practice_exercises),
-                ('Quick Revision Notes', active_chapter.revision_notes)
+            <!-- Organized Tabbed Study Sections (Explanation, Notes, Examples, Q&A, Exercises, Revision, Quiz) -->
+            <div style="display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: thin;">
+                <button type="button" class="btn-primary school-tab-btn" data-tab="sec-notes" onclick="switchSchoolTab(this)" style="white-space: nowrap; font-size: 12.5px; padding: 8px 14px;">Study Notes</button>
+                <button type="button" class="btn-outline school-tab-btn" data-tab="sec-exp" onclick="switchSchoolTab(this)" style="white-space: nowrap; font-size: 12.5px; padding: 8px 14px;">Explanation</button>
+                <button type="button" class="btn-outline school-tab-btn" data-tab="sec-ex" onclick="switchSchoolTab(this)" style="white-space: nowrap; font-size: 12.5px; padding: 8px 14px;">Solved Examples</button>
+                <button type="button" class="btn-outline school-tab-btn" data-tab="sec-qa" onclick="switchSchoolTab(this)" style="white-space: nowrap; font-size: 12.5px; padding: 8px 14px;">Important Q&amp;A</button>
+                <button type="button" class="btn-outline school-tab-btn" data-tab="sec-prac" onclick="switchSchoolTab(this)" style="white-space: nowrap; font-size: 12.5px; padding: 8px 14px;">Exercises</button>
+                <button type="button" class="btn-outline school-tab-btn" data-tab="sec-rev" onclick="switchSchoolTab(this)" style="white-space: nowrap; font-size: 12.5px; padding: 8px 14px;">Revision</button>
+                {% if mcqs %}
+                <button type="button" class="btn-outline school-tab-btn" data-tab="sec-quiz" onclick="switchSchoolTab(this)" style="white-space: nowrap; font-size: 12.5px; padding: 8px 14px; border-color: #00b894; color: #34d399;">Chapter Quiz ({{ mcqs|length }})</button>
+                {% endif %}
+            </div>
+
+            {% for sec_id, sec_title, sec_body, is_open in [
+                ('sec-notes', 'Detailed Study Notes', active_chapter.notes, True),
+                ('sec-exp', 'Chapter Explanation', active_chapter.explanation, False),
+                ('sec-ex', 'Solved Examples', active_chapter.solved_examples, False),
+                ('sec-qa', 'Important Questions & Answers', active_chapter.important_qa, False),
+                ('sec-prac', 'Practice Exercises', active_chapter.practice_exercises, False),
+                ('sec-rev', 'Quick Revision Notes', active_chapter.revision_notes, False)
             ] %}
-            <div class="panel" style="padding: 22px; margin-bottom: 16px;">
-                <h3 style="font-size: 16.5px; font-weight: 700; color: var(--royal-blue); margin-bottom: 10px;">{{ sec_title }}</h3>
-                <div style="color: var(--text-primary); font-size: 14px; line-height: 1.75; white-space: pre-wrap;">{{ sec_body }}</div>
+            <div id="{{ sec_id }}" class="panel school-tab-pane" style="display: {{ 'block' if is_open else 'none' }}; padding: 22px; margin-bottom: 16px; background: #0d152a; border: 1px solid rgba(56,189,248,0.22);">
+                <h3 style="font-size: 17px; font-weight: 700; color: #38bdf8; margin: 0 0 12px;">{{ sec_title }}</h3>
+                <div style="color: #e2e8f0; font-size: 14.5px; line-height: 1.8; white-space: pre-wrap;">{{ sec_body or 'Notes for this section will be added soon.' }}</div>
             </div>
             {% endfor %}
 
             <!-- Chapter-Wise MCQ Test -->
             {% if mcqs %}
-            <div class="panel" style="padding: 24px;">
-                <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px;">
-                    <i class="fa-solid fa-circle-question" style="color: #00b894;"></i> Chapter {{ active_chapter.chapter_number }} Practice Test ({{ mcqs|length }} MCQs)
-                </h3>
+            <div id="sec-quiz" class="panel school-tab-pane" style="display: none; padding: 24px; background: #0d152a; border: 1px solid rgba(16,185,129,0.3);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+                    <h3 style="font-size: 18px; font-weight: 700; color: #f8fafc; margin: 0;">
+                        <i class="fa-solid fa-circle-question" style="color: #34d399;"></i> Chapter {{ active_chapter.chapter_number }} Practice Test ({{ mcqs|length }} MCQs)
+                    </h3>
+                    <span id="chapterQuizScore" style="font-weight: 700; font-size: 14px; color: #38bdf8;"></span>
+                </div>
                 <div id="chapterMcqList" style="display: flex; flex-direction: column; gap: 16px;">
                     {% for q in mcqs %}
                     {% set q_idx = loop.index0 %}
-                    <div style="padding: 14px; border-radius: 10px; background: var(--bg-primary); border: 1px solid var(--border-color);">
-                        <div style="font-weight: 600; margin-bottom: 10px;">Q{{ loop.index }}. {{ q.question }}</div>
+                    <div id="ch_card_{{ q_idx }}" style="padding: 16px; border-radius: 10px; background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.25);">
+                        <div style="font-weight: 600; margin-bottom: 10px; color: #f8fafc;">Q{{ loop.index }}. {{ q.question }}</div>
                         <div class="school-mcq-options">
                             {% for k, txt in [('A', q.a), ('B', q.b), ('C', q.c), ('D', q.d)] %}
-                            <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
+                            <label style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.25); color: #e2e8f0; cursor: pointer;">
                                 <input type="radio" name="ch_q_{{ q_idx }}" value="{{ k }}">
-                                <span><strong>{{ k }})</strong> {{ txt }}</span>
+                                <span><strong style="color:#7dd3fc;">{{ k }})</strong> {{ txt }}</span>
                             </label>
                             {% endfor %}
                         </div>
-                        <div id="ch_exp_{{ q_idx }}" style="display: none; margin-top: 8px; font-size: 12.5px; color: #00b894;"></div>
+                        <div id="ch_exp_{{ q_idx }}" style="display: none; margin-top: 10px; font-size: 13px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; background: rgba(0,0,0,0.25);"></div>
                     </div>
                     {% endfor %}
                 </div>
-                <div style="margin-top: 16px; display: flex; align-items: center; gap: 14px;">
+                <div style="margin-top: 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                     {% if current_user.is_authenticated %}
                     <button type="button" class="btn-primary" onclick="submitChapterQuiz({{ active_chapter.id }}, {{ mcqs|length }})">
-                        Submit Chapter Test
+                        <i class="fa-solid fa-paper-plane"></i> Submit Chapter Test
+                    </button>
+                    <button type="button" class="btn-outline" onclick="resetChapterQuiz({{ mcqs|length }})">
+                        <i class="fa-solid fa-rotate-left"></i> Retake Test
                     </button>
                     {% else %}
-                    <a href="{{ url_for('auth.login') }}" class="btn-primary">Sign In to Save Test Score</a>
+                    <a href="{{ url_for('auth.login') }}" class="btn-primary">Sign In to Submit &amp; Save Score</a>
                     {% endif %}
-                    <span id="chapterQuizScore" style="font-weight: 700; font-size: 14px;"></span>
                 </div>
             </div>
             {% endif %}
@@ -315,30 +332,65 @@ function markChapterDone(chId) {
     });
 }
 
+function switchSchoolTab(btn) {
+    const targetId = btn.getAttribute('data-tab');
+    document.querySelectorAll('.school-tab-pane').forEach(p => {
+        p.style.display = (p.id === targetId) ? 'block' : 'none';
+    });
+    document.querySelectorAll('.school-tab-btn').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-outline');
+    });
+    btn.classList.remove('btn-outline');
+    btn.classList.add('btn-primary');
+}
+
+function resetChapterQuiz(total) {
+    for (let i = 0; i < total; i++) {
+        document.querySelectorAll(`input[name="ch_q_${i}"]`).forEach(el => { el.checked = false; });
+        const exp = document.getElementById(`ch_exp_${i}`);
+        if (exp) { exp.style.display = 'none'; exp.innerText = ''; }
+        const card = document.getElementById(`ch_card_${i}`);
+        if (card) card.style.borderColor = 'rgba(148,163,184,0.25)';
+    }
+    const sc = document.getElementById('chapterQuizScore');
+    if (sc) sc.innerText = '';
+}
+
 function submitChapterQuiz(chId, total) {
     const answers = {};
     for (let i = 0; i < total; i++) {
         const sel = document.querySelector(`input[name="ch_q_${i}"]:checked`);
         if (sel) answers[String(i)] = sel.value;
     }
+    const scoreEl = document.getElementById('chapterQuizScore');
     fetch('/school/api/chapter-quiz', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chapter_id: chId, answers: answers })
     })
-    .then(r => r.json())
-    .then(d => {
-        if (d.success) {
-            document.getElementById('chapterQuizScore').innerText = `Score: ${d.score}/${d.total} (${d.percentage}%)`;
-            d.results.forEach(item => {
-                const el = document.getElementById(`ch_exp_${item.index}`);
-                if (el) {
-                    el.style.display = 'block';
-                    el.style.color = item.is_correct ? '#00b894' : '#e74c3c';
-                    el.innerText = `${item.is_correct ? '✓ Correct' : '✗ Incorrect (Answer: ' + item.correct + ')'} — ${item.explanation}`;
-                }
-            });
+    .then(async r => {
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.success) {
+            throw new Error(d.error || `HTTP ${r.status}`);
         }
+        return d;
+    })
+    .then(d => {
+        if (scoreEl) scoreEl.innerText = `Score: ${d.score}/${d.total} (${d.percentage}%)`;
+        d.results.forEach(item => {
+            const el = document.getElementById(`ch_exp_${item.index}`);
+            const card = document.getElementById(`ch_card_${item.index}`);
+            if (card) card.style.borderColor = item.is_correct ? '#10b981' : '#ef4444';
+            if (el) {
+                el.style.display = 'block';
+                el.style.color = item.is_correct ? '#34d399' : '#f87171';
+                el.innerText = `${item.is_correct ? 'Correct' : 'Incorrect (Answer: ' + item.correct + ')'}${item.explanation ? ' — ' + item.explanation : ''}`;
+            }
+        });
+    })
+    .catch(err => {
+        if (scoreEl) scoreEl.innerText = `Error: ${err.message}. Please sign in and retry.`;
     });
 }
 </script>

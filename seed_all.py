@@ -11,7 +11,7 @@ Safely populates:
 """
 from datetime import datetime, timezone
 from app import app
-from models import db, LiveClass
+from models import db, LiveClass, SchoolChapter
 
 
 LIVE_CLASS_SEEDS = [
@@ -134,6 +134,34 @@ def _run_in_app_context(fn):
         return fn()
 
 
+BROKEN_VIDEO_REPLACEMENTS = {
+    "HXV3zeRR3h4": "HXV3zeQKqGY",
+    "r_TkyG8h0t0": "QnQe0xW_JY4",
+    "d7vU0H5Vp28": "URUJD5NEXC8",
+    "qaeF1k2vY_w": "5_5oE5lgrhw",
+    "m7e-Q26hJ3Y": "1sISguPDlhY",
+    "fM3qJ9pX8lA": "5MgBikgcWnY",
+}
+
+
+def repair_broken_school_videos():
+    with app.app_context():
+        updated = 0
+        for ch in SchoolChapter.query.all():
+            changed = False
+            if ch.video_en_id in BROKEN_VIDEO_REPLACEMENTS:
+                ch.video_en_id = BROKEN_VIDEO_REPLACEMENTS[ch.video_en_id]
+                changed = True
+            if ch.video_hi_id in BROKEN_VIDEO_REPLACEMENTS:
+                ch.video_hi_id = BROKEN_VIDEO_REPLACEMENTS[ch.video_hi_id]
+                changed = True
+            if changed:
+                updated += 1
+        if updated:
+            db.session.commit()
+        print(f"[seed_all] Repaired {updated} SchoolChapter rows with verified YouTube IDs.")
+
+
 def run_all():
     with app.app_context():
         db.create_all()
@@ -148,6 +176,7 @@ def run_all():
         ("seed_image_video_processing", lambda: __import__("seed_image_video_processing").seed_image_and_video_processing()),
         ("seed_spoken_english", lambda: __import__("seed_spoken_english").seed_spoken_english_course()),
         ("seed_live_classes", seed_live_classes),
+        ("repair_broken_school_videos", repair_broken_school_videos),
     ]
 
     for name, fn in steps:

@@ -40,9 +40,9 @@ SUBJECT_CATALOG = {
             ("Limits and Derivatives", "सीमा और अवकलज", "D6xkbGLQesk", "Introduction to Calculus: Limits & Derivatives", "NCERT Official / Maths", "5_5oE5lgrhw", "Limits and Derivatives Hindi", "Maths Hindi"),
         ]),
         ("Biology", [
-            ("The Living World & Biological Classification", "जीव जगत एवं वर्गीकरण", "r_TkyG8h0t0", "Five Kingdom Classification", "NCERT Official / Biology", "d7vU0H5Vp28", "Biological Classification Hindi", "Biology Hindi"),
-            ("Cell: The Unit of Life", "कोशिका: जीवन की इकाई", "r_TkyG8h0t0", "Prokaryotic & Eukaryotic Cell Organelles", "NCERT Official / Biology", "d7vU0H5Vp28", "Cell Structure Class 11 Hindi", "Biology Hindi"),
-            ("Photosynthesis in Higher Plants", "उच्च पादपों में प्रकाश संश्लेषण", "r_TkyG8h0t0", "Light Reaction & Calvin Cycle", "NCERT Official / Biology", "d7vU0H5Vp28", "Photosynthesis Hindi", "Biology Hindi"),
+            ("The Living World & Biological Classification", "जीव जगत एवं वर्गीकरण", "QnQe0xW_JY4", "Five Kingdom Classification", "NCERT Official / Biology", "URUJD5NEXC8", "Biological Classification Hindi", "Biology Hindi"),
+            ("Cell: The Unit of Life", "कोशिका: जीवन की इकाई", "QnQe0xW_JY4", "Prokaryotic & Eukaryotic Cell Organelles", "NCERT Official / Biology", "URUJD5NEXC8", "Cell Structure Class 11 Hindi", "Biology Hindi"),
+            ("Photosynthesis in Higher Plants", "उच्च पादपों में प्रकाश संश्लेषण", "QnQe0xW_JY4", "Light Reaction & Calvin Cycle", "NCERT Official / Biology", "URUJD5NEXC8", "Photosynthesis Hindi", "Biology Hindi"),
         ]),
         ("Computer Science", [
             ("Computer Systems and Organisation", "कंप्यूटर सिस्टम और संगठन", "rfscVS0vtbw", "CPU, Memory, Number Systems & Boolean Logic", "CS Education", "gfDE2a7MKjA", "Computer Systems & Boolean Logic in Hindi", "CodeWithHarry Hindi"),
@@ -51,15 +51,15 @@ SUBJECT_CATALOG = {
         ]),
         ("Informatics Practices", [
             ("Introduction to Computer System", "कंप्यूटर सिस्टम का परिचय", "rfscVS0vtbw", "Hardware, Software & Memory Units", "CS Education", "gfDE2a7MKjA", "IP Class 11 Computer System Hindi", "CodeWithHarry Hindi"),
-            ("Data Handling using Python & SQL Basics", "पायथन और SQL का परिचय", "HXV3zeRR3h4", "Database Concepts & MySQL Queries", "freeCodeCamp", "UrYLYV7WSHM", "SQL & DBMS Class 11 in Hindi", "Gate Smashers"),
+            ("Data Handling using Python & SQL Basics", "पायथन और SQL का परिचय", "HXV3zeQKqGY", "Database Concepts & MySQL Queries", "freeCodeCamp", "UrYLYV7WSHM", "SQL & DBMS Class 11 in Hindi", "Gate Smashers"),
         ]),
         ("English", [
             ("Reading Comprehension & Note Making", "अपठित गद्यांश एवं नोट मेकिंग", "1Rs2ND1ryYc", "Academic Reading & Summarization Skills", "NCERT English", "6mbwJ2xhgzM", "Class 11 English Note Making Hindi", "English Academy"),
             ("Writing Skills & Grammar", "लेखन कौशल एवं व्याकरण", "1Rs2ND1ryYc", "Tenses, Clauses, Posters & Formal Letters", "NCERT English", "6mbwJ2xhgzM", "Class 11 English Grammar Hindi", "English Academy"),
         ]),
         ("Physical Education", [
-            ("Changing Trends & Career in Physical Education", "शारीरिक शिक्षा में बदलते रुझान", "m7e-Q26hJ3Y", "Physical Education & Sports Careers", "NCERT / PE", "fM3qJ9pX8lA", "Physical Education Class 11 Hindi", "PE Hindi"),
-            ("Olympic Value Education & Yoga", "ओलंपिक मूल्य शिक्षा एवं योग", "m7e-Q26hJ3Y", "Olympism, Ashtanga Yoga & Wellness", "NCERT / PE", "fM3qJ9pX8lA", "Yoga & Olympism Class 11 Hindi", "PE Hindi"),
+            ("Changing Trends & Career in Physical Education", "शारीरिक शिक्षा में बदलते रुझान", "1sISguPDlhY", "Physical Education & Sports Careers", "NCERT / PE", "5MgBikgcWnY", "Physical Education Class 11 Hindi", "PE Hindi"),
+            ("Olympic Value Education & Yoga", "ओलंपिक मूल्य शिक्षा एवं योग", "1sISguPDlhY", "Olympism, Ashtanga Yoga & Wellness", "NCERT / PE", "5MgBikgcWnY", "Yoga & Olympism Class 11 Hindi", "PE Hindi"),
         ]),
     ],
     ("12", "Science"): [
@@ -82,37 +82,37 @@ SUBJECT_CATALOG = {
             ("Probability", "प्रायिकता", "D6xkbGLQesk", "Conditional Probability & Bayes' Theorem", "NCERT Official / Maths", "5_5oE5lgrhw", "Probability Class 12 Hindi", "Maths Hindi"),
         ]),
         ("Biology", [
-            ("Molecular Basis of Inheritance", "वंशागति के आणविक आधार", "r_TkyG8h0t0", "DNA Replication, Transcription & Genetic Code", "NCERT Official / Biology", "d7vU0H5Vp28", "Molecular Basis of Inheritance Hindi", "Biology Hindi"),
-            ("Biotechnology: Principles and Processes", "जैव प्रौद्योगिकी: सिद्धांत व प्रक्रम", "r_TkyG8h0t0", "Recombinant DNA, Restriction Enzymes & PCR", "NCERT Official / Biology", "d7vU0H5Vp28", "Biotechnology Class 12 Hindi", "Biology Hindi"),
-            ("Ecosystem and Biodiversity", "पारितंत्र एवं जैव विविधता", "r_TkyG8h0t0", "Ecological Pyramids & Conservation", "NCERT Official / Biology", "d7vU0H5Vp28", "Ecosystem Class 12 Hindi", "Biology Hindi"),
+            ("Molecular Basis of Inheritance", "वंशागति के आणविक आधार", "QnQe0xW_JY4", "DNA Replication, Transcription & Genetic Code", "NCERT Official / Biology", "URUJD5NEXC8", "Molecular Basis of Inheritance Hindi", "Biology Hindi"),
+            ("Biotechnology: Principles and Processes", "जैव प्रौद्योगिकी: सिद्धांत व प्रक्रम", "QnQe0xW_JY4", "Recombinant DNA, Restriction Enzymes & PCR", "NCERT Official / Biology", "URUJD5NEXC8", "Biotechnology Class 12 Hindi", "Biology Hindi"),
+            ("Ecosystem and Biodiversity", "पारितंत्र एवं जैव विविधता", "QnQe0xW_JY4", "Ecological Pyramids & Conservation", "NCERT Official / Biology", "URUJD5NEXC8", "Ecosystem Class 12 Hindi", "Biology Hindi"),
         ]),
         ("Computer Science", [
             ("Exception Handling & File Handling in Python", "पायथन में फाइल हैंडलिंग", "rfscVS0vtbw", "Text, Binary & CSV File Operations in Python", "Programming with Mosh", "gfDE2a7MKjA", "File Handling Python Class 12 Hindi", "CodeWithHarry Hindi"),
-            ("Data Structures: Stack & Queue", "डेटा स्ट्रक्चर: स्टैक", "njTh_OwMljA", "Stack Implementation & Applications in Python", "mycodeschool", "qaeF1k2vY_w", "Stack & Data Structures Class 12 Hindi", "CodeWithHarry Hindi"),
-            ("Database Management & SQL Joins", "डेटाबेस एवं SQL", "HXV3zeRR3h4", "Relational Model, Keys, Group By & Joins", "freeCodeCamp", "UrYLYV7WSHM", "SQL & DBMS Class 12 in Hindi", "Gate Smashers"),
+            ("Data Structures: Stack & Queue", "डेटा स्ट्रक्चर: स्टैक", "njTh_OwMljA", "Stack Implementation & Applications in Python", "mycodeschool", "5_5oE5lgrhw", "Stack & Data Structures Class 12 Hindi", "CodeWithHarry Hindi"),
+            ("Database Management & SQL Joins", "डेटाबेस एवं SQL", "HXV3zeQKqGY", "Relational Model, Keys, Group By & Joins", "freeCodeCamp", "UrYLYV7WSHM", "SQL & DBMS Class 12 in Hindi", "Gate Smashers"),
             ("Computer Networks", "कंप्यूटर नेटवर्क", "IPvYjXCsTg8", "Topologies, TCP/IP, HTTP, DNS & Network Security", "freeCodeCamp", "UrYLYV7WSHM", "Computer Networks Class 12 Hindi", "Gate Smashers"),
         ]),
         ("Informatics Practices", [
             ("Data Handling using Pandas & Matplotlib", "पांडास और डेटा विज़ुअलाइज़ेशन", "rfscVS0vtbw", "Series, DataFrames & Plotting Charts", "freeCodeCamp", "gfDE2a7MKjA", "Python Pandas Class 12 Hindi", "CodeWithHarry Hindi"),
-            ("Database Query using SQL", "SQL क्वेरी", "HXV3zeRR3h4", "Aggregate Functions, Group By & Joins", "freeCodeCamp", "UrYLYV7WSHM", "SQL Class 12 IP Hindi", "Gate Smashers"),
+            ("Database Query using SQL", "SQL क्वेरी", "HXV3zeQKqGY", "Aggregate Functions, Group By & Joins", "freeCodeCamp", "UrYLYV7WSHM", "SQL Class 12 IP Hindi", "Gate Smashers"),
         ]),
         ("English", [
             ("Flamingo & Vistas Literature Analysis", "साहित्य एवं पठन कौशल", "1Rs2ND1ryYc", "Prose, Poetry & Unseen Passages", "NCERT English", "6mbwJ2xhgzM", "Class 12 English Board Prep Hindi", "English Academy"),
             ("Advanced Writing Skills", "उन्नत लेखन कौशल", "1Rs2ND1ryYc", "Notice, Invitation, Report & Job Application", "NCERT English", "6mbwJ2xhgzM", "Class 12 Writing Skills Hindi", "English Academy"),
         ]),
         ("Physical Education", [
-            ("Management of Sporting Events & Biomechanics", "खेल आयोजनों का प्रबंधन एवं बायोमैकेनिक्स", "m7e-Q26hJ3Y", "Fixtures, Newton's Laws in Sports & Training", "NCERT / PE", "fM3qJ9pX8lA", "Physical Education Class 12 Hindi", "PE Hindi"),
+            ("Management of Sporting Events & Biomechanics", "खेल आयोजनों का प्रबंधन एवं बायोमैकेनिक्स", "1sISguPDlhY", "Fixtures, Newton's Laws in Sports & Training", "NCERT / PE", "5MgBikgcWnY", "Physical Education Class 12 Hindi", "PE Hindi"),
         ]),
     ],
     ("11", "Commerce"): [
         ("Accountancy", [
-            ("Introduction to Accounting & Theory Base", "लेखांकन का परिचय", "HXV3zeRR3h4", "Accounting Principles, GAAP & Double Entry", "NCERT Commerce", "UrYLYV7WSHM", "Class 11 Accountancy Chapter 1 Hindi", "Commerce Hindi"),
-            ("Recording of Transactions (Journal & Ledger)", "लेन-देन का अभिलेखन", "HXV3zeRR3h4", "Journal Entries, Ledger Posting & Trial Balance", "NCERT Commerce", "UrYLYV7WSHM", "Journal & Ledger Class 11 Hindi", "Commerce Hindi"),
-            ("Financial Statements of Sole Proprietorship", "वित्तीय विवरण", "HXV3zeRR3h4", "Trading, Profit & Loss Account and Balance Sheet", "NCERT Commerce", "UrYLYV7WSHM", "Financial Statements Class 11 Hindi", "Commerce Hindi"),
+            ("Introduction to Accounting & Theory Base", "लेखांकन का परिचय", "HXV3zeQKqGY", "Accounting Principles, GAAP & Double Entry", "NCERT Commerce", "UrYLYV7WSHM", "Class 11 Accountancy Chapter 1 Hindi", "Commerce Hindi"),
+            ("Recording of Transactions (Journal & Ledger)", "लेन-देन का अभिलेखन", "HXV3zeQKqGY", "Journal Entries, Ledger Posting & Trial Balance", "NCERT Commerce", "UrYLYV7WSHM", "Journal & Ledger Class 11 Hindi", "Commerce Hindi"),
+            ("Financial Statements of Sole Proprietorship", "वित्तीय विवरण", "HXV3zeQKqGY", "Trading, Profit & Loss Account and Balance Sheet", "NCERT Commerce", "UrYLYV7WSHM", "Financial Statements Class 11 Hindi", "Commerce Hindi"),
         ]),
         ("Business Studies", [
-            ("Nature and Purpose of Business", "व्यवसाय की प्रकृति एवं उद्देश्य", "HXV3zeRR3h4", "Business Risks, Trade & Auxiliaries to Trade", "NCERT Commerce", "UrYLYV7WSHM", "Business Studies Class 11 Hindi", "Commerce Hindi"),
-            ("Forms of Business Organisations", "व्यवसाय संगठन के स्वरूप", "HXV3zeRR3h4", "Sole Proprietorship, Partnership & Joint Stock Company", "NCERT Commerce", "UrYLYV7WSHM", "Forms of Business Organisation Hindi", "Commerce Hindi"),
+            ("Nature and Purpose of Business", "व्यवसाय की प्रकृति एवं उद्देश्य", "HXV3zeQKqGY", "Business Risks, Trade & Auxiliaries to Trade", "NCERT Commerce", "UrYLYV7WSHM", "Business Studies Class 11 Hindi", "Commerce Hindi"),
+            ("Forms of Business Organisations", "व्यवसाय संगठन के स्वरूप", "HXV3zeQKqGY", "Sole Proprietorship, Partnership & Joint Stock Company", "NCERT Commerce", "UrYLYV7WSHM", "Forms of Business Organisation Hindi", "Commerce Hindi"),
         ]),
         ("Economics", [
             ("Statistics for Economics", "अर्थशास्त्र में सांख्यिकी", "D6xkbGLQesk", "Collection, Presentation, Mean, Median, Mode & Correlation", "NCERT Economics", "5_5oE5lgrhw", "Statistics for Economics Class 11 Hindi", "Economics Hindi"),
@@ -126,7 +126,7 @@ SUBJECT_CATALOG = {
             ("Numbers, Quantification & Financial Maths", "संख्यात्मक एवं वित्तीय गणित", "D6xkbGLQesk", "Compound Interest, Annuities & Tax Calculations", "CBSE Applied Maths", "5_5oE5lgrhw", "Applied Mathematics Class 11 Hindi", "Maths Hindi"),
         ]),
         ("Entrepreneurship", [
-            ("Entrepreneurship: Concept and Functions", "उद्यमिता: अवधारणा एवं कार्य", "HXV3zeRR3h4", "Entrepreneurial Motivation, Innovation & Business Plan", "CBSE Entrepreneurship", "UrYLYV7WSHM", "Entrepreneurship Class 11 Hindi", "Commerce Hindi"),
+            ("Entrepreneurship: Concept and Functions", "उद्यमिता: अवधारणा एवं कार्य", "HXV3zeQKqGY", "Entrepreneurial Motivation, Innovation & Business Plan", "CBSE Entrepreneurship", "UrYLYV7WSHM", "Entrepreneurship Class 11 Hindi", "Commerce Hindi"),
         ]),
         ("English", [
             ("Hornbill & Snapshots Reading Skills", "अंग्रेजी पठन एवं लेखन", "1Rs2ND1ryYc", "Comprehension, Grammar & Business Correspondence", "NCERT English", "6mbwJ2xhgzM", "Class 11 English Commerce Hindi", "English Academy"),
@@ -137,13 +137,13 @@ SUBJECT_CATALOG = {
     ],
     ("12", "Commerce"): [
         ("Accountancy", [
-            ("Accounting for Partnership Firms", "साझेदारी फर्मों का लेखांकन", "HXV3zeRR3h4", "Profit & Loss Appropriation, Goodwill & Reconstitution", "NCERT Commerce", "UrYLYV7WSHM", "Partnership Accounting Class 12 Hindi", "Commerce Hindi"),
-            ("Accounting for Share Capital & Debentures", "अंश पूंजी एवं ऋणपत्र", "HXV3zeRR3h4", "Issue, Forfeiture & Reissue of Shares", "NCERT Commerce", "UrYLYV7WSHM", "Share Capital Class 12 Hindi", "Commerce Hindi"),
-            ("Cash Flow Statement & Ratio Analysis", "रोकड़ प्रवाह विवरण एवं अनुपात विश्लेषण", "HXV3zeRR3h4", "Operating, Investing, Financing Cash Flows & Accounting Ratios", "NCERT Commerce", "UrYLYV7WSHM", "Cash Flow Statement Class 12 Hindi", "Commerce Hindi"),
+            ("Accounting for Partnership Firms", "साझेदारी फर्मों का लेखांकन", "HXV3zeQKqGY", "Profit & Loss Appropriation, Goodwill & Reconstitution", "NCERT Commerce", "UrYLYV7WSHM", "Partnership Accounting Class 12 Hindi", "Commerce Hindi"),
+            ("Accounting for Share Capital & Debentures", "अंश पूंजी एवं ऋणपत्र", "HXV3zeQKqGY", "Issue, Forfeiture & Reissue of Shares", "NCERT Commerce", "UrYLYV7WSHM", "Share Capital Class 12 Hindi", "Commerce Hindi"),
+            ("Cash Flow Statement & Ratio Analysis", "रोकड़ प्रवाह विवरण एवं अनुपात विश्लेषण", "HXV3zeQKqGY", "Operating, Investing, Financing Cash Flows & Accounting Ratios", "NCERT Commerce", "UrYLYV7WSHM", "Cash Flow Statement Class 12 Hindi", "Commerce Hindi"),
         ]),
         ("Business Studies", [
-            ("Principles and Functions of Management", "प्रबंध के सिद्धांत एवं कार्य", "HXV3zeRR3h4", "Fayol & Taylor Principles, Planning, Organising & Staffing", "NCERT Commerce", "UrYLYV7WSHM", "Principles of Management Class 12 Hindi", "Commerce Hindi"),
-            ("Financial Management & Marketing", "वित्तीय प्रबंध एवं विपणन", "HXV3zeRR3h4", "Capital Structure, SEBI & Marketing Mix (4Ps)", "NCERT Commerce", "UrYLYV7WSHM", "Marketing & Financial Management Hindi", "Commerce Hindi"),
+            ("Principles and Functions of Management", "प्रबंध के सिद्धांत एवं कार्य", "HXV3zeQKqGY", "Fayol & Taylor Principles, Planning, Organising & Staffing", "NCERT Commerce", "UrYLYV7WSHM", "Principles of Management Class 12 Hindi", "Commerce Hindi"),
+            ("Financial Management & Marketing", "वित्तीय प्रबंध एवं विपणन", "HXV3zeQKqGY", "Capital Structure, SEBI & Marketing Mix (4Ps)", "NCERT Commerce", "UrYLYV7WSHM", "Marketing & Financial Management Hindi", "Commerce Hindi"),
         ]),
         ("Economics", [
             ("Introductory Macroeconomics", "समष्टि अर्थशास्त्र", "D6xkbGLQesk", "National Income, Money & Banking, Aggregate Demand", "NCERT Economics", "5_5oE5lgrhw", "Macroeconomics Class 12 Hindi", "Economics Hindi"),
@@ -157,7 +157,7 @@ SUBJECT_CATALOG = {
             ("Financial Mathematics & Inferential Statistics", "वित्तीय गणित एवं सांख्यिकी", "D6xkbGLQesk", "EMI, Sinking Fund, Index Numbers & Time Series", "CBSE Applied Maths", "5_5oE5lgrhw", "Applied Maths Class 12 Hindi", "Maths Hindi"),
         ]),
         ("Entrepreneurship", [
-            ("Enterprise Planning, Marketing & Resource Mobilisation", "उद्यम नियोजन एवं विपणन", "HXV3zeRR3h4", "Break-even Analysis, Mergers & Capital Markets", "CBSE Entrepreneurship", "UrYLYV7WSHM", "Entrepreneurship Class 12 Hindi", "Commerce Hindi"),
+            ("Enterprise Planning, Marketing & Resource Mobilisation", "उद्यम नियोजन एवं विपणन", "HXV3zeQKqGY", "Break-even Analysis, Mergers & Capital Markets", "CBSE Entrepreneurship", "UrYLYV7WSHM", "Entrepreneurship Class 12 Hindi", "Commerce Hindi"),
         ]),
         ("English", [
             ("Literature & Formal Writing", "साहित्य एवं औपचारिक लेखन", "1Rs2ND1ryYc", "Flamingo, Vistas & Formal Reports", "NCERT English", "6mbwJ2xhgzM", "Class 12 English Hindi", "English Academy"),
@@ -183,13 +183,13 @@ SUBJECT_CATALOG = {
             ("Sociology and Society", "समाजशास्त्र एवं समाज", "IPvYjXCsTg8", "Social Institutions, Culture & Socialization", "NCERT Sociology", "UrYLYV7WSHM", "Sociology Class 11 Hindi", "Humanities Hindi"),
         ]),
         ("Psychology", [
-            ("What is Psychology & Methods of Enquiry", "मनोविज्ञान क्या है", "aircAruvnKk", "Cognitive, Behavioral & Experimental Methods", "NCERT Psychology", "d7vU0H5Vp28", "Psychology Class 11 Hindi", "Humanities Hindi"),
+            ("What is Psychology & Methods of Enquiry", "मनोविज्ञान क्या है", "aircAruvnKk", "Cognitive, Behavioral & Experimental Methods", "NCERT Psychology", "URUJD5NEXC8", "Psychology Class 11 Hindi", "Humanities Hindi"),
         ]),
         ("Economics", [
             ("Statistics & Microeconomics", "सांख्यिकी एवं व्यष्टि अर्थशास्त्र", "D6xkbGLQesk", "Demand, Supply & Statistical Tools", "NCERT Economics", "5_5oE5lgrhw", "Economics Class 11 Hindi", "Economics Hindi"),
         ]),
         ("Philosophy", [
-            ("Indian & Western Philosophical Traditions", "भारतीय एवं पाश्चात्य दर्शन", "aircAruvnKk", "Epistemology, Ethics & Nyaya-Vaisheshika", "CBSE Philosophy", "d7vU0H5Vp28", "Philosophy Class 11 Hindi", "Humanities Hindi"),
+            ("Indian & Western Philosophical Traditions", "भारतीय एवं पाश्चात्य दर्शन", "aircAruvnKk", "Epistemology, Ethics & Nyaya-Vaisheshika", "CBSE Philosophy", "URUJD5NEXC8", "Philosophy Class 11 Hindi", "Humanities Hindi"),
         ]),
         ("English", [
             ("Reading, Literature & Composition", "अंग्रेजी पठन एवं लेखन", "1Rs2ND1ryYc", "Hornbill, Snapshots & Essay Writing", "NCERT English", "6mbwJ2xhgzM", "Class 11 English Hindi", "English Academy"),
@@ -215,13 +215,13 @@ SUBJECT_CATALOG = {
             ("Indian Society & Social Change", "भारतीय समाज एवं सामाजिक परिवर्तन", "IPvYjXCsTg8", "Demographic Structure, Caste, Tribe & Secularism", "NCERT Sociology", "UrYLYV7WSHM", "Sociology Class 12 Hindi", "Humanities Hindi"),
         ]),
         ("Psychology", [
-            ("Variations in Psychological Attributes & Disorders", "मनोवैज्ञानिक गुणों में विभिन्नताएँ", "aircAruvnKk", "Intelligence, Personality, Stress & Therapy", "NCERT Psychology", "d7vU0H5Vp28", "Psychology Class 12 Hindi", "Humanities Hindi"),
+            ("Variations in Psychological Attributes & Disorders", "मनोवैज्ञानिक गुणों में विभिन्नताएँ", "aircAruvnKk", "Intelligence, Personality, Stress & Therapy", "NCERT Psychology", "URUJD5NEXC8", "Psychology Class 12 Hindi", "Humanities Hindi"),
         ]),
         ("Economics", [
             ("Macroeconomics & Indian Economy", "समष्टि अर्थशास्त्र एवं भारतीय अर्थव्यवस्था", "D6xkbGLQesk", "National Income, Banking & Economic Reforms", "NCERT Economics", "5_5oE5lgrhw", "Economics Class 12 Hindi", "Economics Hindi"),
         ]),
         ("Philosophy", [
-            ("Ethics, Logic & Indian Darshanas", "नीतिशास्त्र, तर्कशास्त्र एवं भारतीय दर्शन", "aircAruvnKk", "Aristotle, Kant, Utilitarianism & Buddhism/Jainism", "CBSE Philosophy", "d7vU0H5Vp28", "Philosophy Class 12 Hindi", "Humanities Hindi"),
+            ("Ethics, Logic & Indian Darshanas", "नीतिशास्त्र, तर्कशास्त्र एवं भारतीय दर्शन", "aircAruvnKk", "Aristotle, Kant, Utilitarianism & Buddhism/Jainism", "CBSE Philosophy", "URUJD5NEXC8", "Philosophy Class 12 Hindi", "Humanities Hindi"),
         ]),
         ("English", [
             ("Literature & Board Writing Mastery", "अंग्रेजी साहित्य एवं लेखन", "1Rs2ND1ryYc", "Flamingo, Vistas & Board Exam Practice", "NCERT English", "6mbwJ2xhgzM", "Class 12 English Hindi", "English Academy"),
