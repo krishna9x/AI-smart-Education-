@@ -323,10 +323,27 @@ class VideoService:
             },
             {
                 'discipline': 'Computer Science',
-                'keywords': ['cybersecurity', 'ethical hacking', 'networking', 'osi', 'tcp', 'socket'],
+                'keywords': [
+                    'cybersecurity', 'cyber security', 'ethical hacking', 'penetration testing',
+                    'pen testing', 'pentest', 'cryptography', 'encryption', 'web application security',
+                    'web security', 'owasp', 'malware', 'reverse engineering', 'digital forensics',
+                    'forensics', 'cloud security', 'zero trust', 'bug bounty', 'network security',
+                    'soc analyst', 'incident response', 'siem', 'firewall', 'xss', 'sql injection'
+                ],
                 'videos': [
-                    {'video_id': 'IPvYjXCsTg8', 'title': 'Computer Networking Complete Course - Beginner to Advanced', 'channel': 'freeCodeCamp', 'lang': 'en'},
-                    {'video_id': '3Kq1MIfTWCE', 'title': 'Ethical Hacking in 12 Hours - Full Course', 'channel': 'freeCodeCamp', 'lang': 'en'},
+                    {'video_id': '3Kq1MIfTWCE', 'title': 'Ethical Hacking & Cybersecurity Full Course', 'channel': 'freeCodeCamp.org', 'lang': 'en'},
+                    {'video_id': 'vK4Mno4QYqk', 'title': 'Cybersecurity & Ethical Hacking Complete Guide (Hindi)', 'channel': 'Apna College', 'lang': 'hi'},
+                    {'video_id': 'inWWhr5tnEA', 'title': 'What Is Cyber Security & How It Works', 'channel': 'Simplilearn', 'lang': 'en'},
+                    {'video_id': 'dz7Ntp7KQGA', 'title': 'Ethical Hacking Full Course (Hindi/EN)', 'channel': 'edureka!', 'lang': 'hi'},
+                    {'video_id': 'hXSFdwIOfnE', 'title': 'Cyber Security Full Course', 'channel': 'Simplilearn', 'lang': 'en'}
+                ]
+            },
+            {
+                'discipline': 'Computer Science',
+                'keywords': ['computer networking', 'networking', 'osi model', 'osi', 'tcp/ip', 'tcp', 'socket programming', 'routing'],
+                'videos': [
+                    {'video_id': 'IPvYjXCsTg8', 'title': 'Computer Networking Complete Course - OSI Model', 'channel': 'Kunal Kushwaha', 'lang': 'en'},
+                    {'video_id': 'qiQR5rTSshw', 'title': 'Computer Networking Course - Network Engineering', 'channel': 'freeCodeCamp.org', 'lang': 'en'},
                     {'video_id': 'vv4y_uOneC0', 'title': 'OSI Model Explained | 7 Layers of Computer Networks', 'channel': 'PowerCert Animated Videos', 'lang': 'en'}
                 ]
             },

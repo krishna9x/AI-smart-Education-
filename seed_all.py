@@ -11,7 +11,7 @@ Safely populates:
 """
 from datetime import datetime, timezone
 from app import app
-from models import db, LiveClass, SchoolChapter
+from models import db, LiveClass, SchoolChapter, Course, Lesson, LessonVideo
 
 
 LIVE_CLASS_SEEDS = [
@@ -162,6 +162,37 @@ def repair_broken_school_videos():
         print(f"[seed_all] Repaired {updated} SchoolChapter rows with verified YouTube IDs.")
 
 
+def repair_cybersecurity_videos():
+    """Ensure Cybersecurity courses get Cybersecurity EN/HI videos instead of Networking or generic fallbacks."""
+    from services.video_service import VideoService
+    cyber_terms = (
+        'cyber', 'ethical hacking', 'penetration', 'cryptography', 'encryption',
+        'malware', 'forensics', 'bug bounty', 'zero trust', 'cloud security',
+        'web application security', 'network security'
+    )
+    with app.app_context():
+        fixed = 0
+        for course in Course.query.all():
+            hay = f"{course.title or ''} {course.category or ''}".lower()
+            if not any(t in hay for t in cyber_terms):
+                continue
+            for ch in course.chapters.all():
+                for lesson in ch.lessons.all():
+                    existing = lesson.videos.all()
+                    wrong_ids = {'IPvYjXCsTg8', 'D6xkbGLQesk', 'rfscVS0vtbw', 'vv4y_uOneC0'}
+                    has_wrong = any(v.video_id in wrong_ids for v in existing)
+                    has_cyber_hi = any(v.video_id in {'vK4Mno4QYqk', 'dz7Ntp7KQGA'} for v in existing)
+                    if not existing or has_wrong or not has_cyber_hi:
+                        for v in existing:
+                            db.session.delete(v)
+                        db.session.flush()
+                        VideoService.attach_videos_to_lesson(lesson, course.title, ch.title, commit=False)
+                        fixed += 1
+        if fixed:
+            db.session.commit()
+        print(f"[seed_all] Repaired {fixed} Cybersecurity lesson video sets (EN + HI).")
+
+
 def run_all():
     with app.app_context():
         db.create_all()
@@ -177,6 +208,7 @@ def run_all():
         ("seed_spoken_english", lambda: __import__("seed_spoken_english").seed_spoken_english_course()),
         ("seed_live_classes", seed_live_classes),
         ("repair_broken_school_videos", repair_broken_school_videos),
+        ("repair_cybersecurity_videos", repair_cybersecurity_videos),
     ]
 
     for name, fn in steps:
