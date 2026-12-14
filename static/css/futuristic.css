@@ -25,6 +25,26 @@
     --fu-glow-blue:    0 0 20px rgba(0, 212, 255, 0.35);
     --fu-glow-purple:  0 0 20px rgba(124, 58, 237, 0.35);
     --fu-transition:   0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Ensure semantic text/surface variables ALWAYS match dark cards (no dark-on-dark or white-on-white) */
+    --text-primary:    #f1f5f9 !important;
+    --text-secondary:  #cbd5e1 !important;
+    --text-muted:      #94a3b8 !important;
+    --bg-primary:      #0b132b !important;
+    --bg-surface:      #0f1a36 !important;
+    --card-bg:         #0d152a !important;
+    --border-color:    rgba(148, 163, 184, 0.28) !important;
+}
+
+html[data-theme="light"],
+html[data-theme="dark"] {
+    --text-primary:    #f1f5f9 !important;
+    --text-secondary:  #cbd5e1 !important;
+    --text-muted:      #94a3b8 !important;
+    --bg-primary:      #0b132b !important;
+    --bg-surface:      #0f1a36 !important;
+    --card-bg:         #0d152a !important;
+    --border-color:    rgba(148, 163, 184, 0.28) !important;
 }
 
 /* Force dark by default on all pages & prevent horizontal blowout */

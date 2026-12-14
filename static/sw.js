@@ -1,5 +1,5 @@
 /* Smart Education LMS - Production Service Worker (PWA) */
-const CACHE_VERSION = 'smartedu-pwa-v1';
+const CACHE_VERSION = 'smartedu-pwa-v2';
 const STATIC_CACHE = CACHE_VERSION + '-static';
 const PAGE_CACHE = CACHE_VERSION + '-pages';
 
