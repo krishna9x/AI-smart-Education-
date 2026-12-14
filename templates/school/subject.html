@@ -3,6 +3,64 @@
 {% block title %}Class {{ subject.class_level }} {{ subject.name }} | Smart Education{% endblock %}
 
 {% block content %}
+<style>
+.school-layout-grid {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+.school-mcq-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 13.5px;
+}
+.school-ch-link {
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+.school-ch-link.active {
+    border-color: #38bdf8;
+    background: rgba(37, 99, 235, 0.28);
+    color: #f8fafc !important;
+    font-weight: 600;
+}
+.school-ch-link.active span,
+.school-ch-link.active strong {
+    color: #f8fafc !important;
+}
+@media (max-width: 900px) {
+    .school-layout-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px !important;
+    }
+    .school-video-col {
+        order: -1;
+        width: 100%;
+        min-width: 0;
+    }
+    .school-video-card {
+        padding: 12px !important;
+    }
+    .school-mcq-options {
+        grid-template-columns: 1fr !important;
+    }
+    #videoContainer {
+        border-radius: 10px !important;
+        width: 100% !important;
+    }
+}
+</style>
 <div class="dashboard-container" style="max-width: 1240px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
         <a href="{{ url_for('school.index', class_level=subject.class_level, stream=subject.stream) }}" class="btn-outline" style="font-size: 13px; padding: 8px 16px;">
@@ -38,16 +96,16 @@
         <p style="color: var(--text-secondary); font-size: 14px; margin: 0;">{{ subject.syllabus_overview }}</p>
     </div>
 
-    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start;">
+    <div class="school-layout-grid">
         <!-- Left: Chapter Playlist -->
-        <div class="panel" style="padding: 18px;">
+        <div class="panel" style="padding: 18px; min-width: 0;">
             <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px;">
                 <i class="fa-solid fa-list-ol" style="color: var(--royal-blue);"></i> Chapters ({{ chapters|length }})
             </h3>
             <div style="display: flex; flex-direction: column; gap: 8px;">
                 {% for ch in chapters %}
                 <a href="{{ url_for('school.subject_detail', slug=subject.slug, chapter_id=ch.id, lang=lang) }}"
-                   style="text-decoration: none; padding: 10px 12px; border-radius: 8px; border: 1px solid {% if active_chapter and active_chapter.id == ch.id %}var(--royal-blue){% else %}var(--border-color){% endif %}; background: {% if active_chapter and active_chapter.id == ch.id %}rgba(33,140,255,0.14){% else %}var(--bg-primary){% endif %}; color: var(--text-primary); font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                   class="school-ch-link {% if active_chapter and active_chapter.id == ch.id %}active{% endif %}">
                     <span><strong>Ch {{ ch.chapter_number }}:</strong> {{ ch.title }}</span>
                     {% if ch.id in completed_ch_ids %}
                     <i class="fa-solid fa-circle-check" style="color: #00b894;"></i>
@@ -58,14 +116,14 @@
         </div>
 
         <!-- Right: Active Chapter Video + Notes + Exercises + Quiz -->
-        <div>
+        <div class="school-video-col" style="min-width: 0;">
             {% if active_chapter %}
             {% set active_vid = active_chapter.video_hi_id if lang == 'hi' and active_chapter.video_hi_id else active_chapter.video_en_id %}
             {% set active_vid_title = active_chapter.video_hi_title if lang == 'hi' and active_chapter.video_hi_id else active_chapter.video_en_title %}
             {% set active_vid_ch = active_chapter.video_hi_channel if lang == 'hi' and active_chapter.video_hi_id else active_chapter.video_en_channel %}
 
             <!-- Video Lecture Card -->
-            <div class="panel" style="padding: 22px; margin-bottom: 22px;">
+            <div class="panel school-video-card" style="padding: 22px; margin-bottom: 22px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
                     <div>
                         <span class="badge badge-info">CHAPTER {{ active_chapter.chapter_number }} LECTURE</span>
@@ -145,7 +203,7 @@
                     {% set q_idx = loop.index0 %}
                     <div style="padding: 14px; border-radius: 10px; background: var(--bg-primary); border: 1px solid var(--border-color);">
                         <div style="font-weight: 600; margin-bottom: 10px;">Q{{ loop.index }}. {{ q.question }}</div>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13.5px;">
+                        <div class="school-mcq-options">
                             {% for k, txt in [('A', q.a), ('B', q.b), ('C', q.c), ('D', q.d)] %}
                             <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer;">
                                 <input type="radio" name="ch_q_{{ q_idx }}" value="{{ k }}">

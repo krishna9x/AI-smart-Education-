@@ -106,7 +106,14 @@
     </div>
 
     <!-- Main Grid: Notes & Recommendations (Left) vs Playlist Sidebar (Right) -->
-    <div class="dashboard-grid" style="grid-template-columns: 2.6fr 1fr; align-items: start;">
+    <style>
+        @media (max-width: 900px) {
+            .lesson-content-grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+        }
+    </style>
+    <div class="dashboard-grid lesson-content-grid" style="grid-template-columns: 2.6fr 1fr; align-items: start;">
         <div>
 
             <!-- Alternative Video Recommendations (Switcher by Language) -->
