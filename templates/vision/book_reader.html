@@ -3,7 +3,45 @@
 {% block title %}{{ course.title if course else resource.title }} | Vision Lab Digital Reader{% endblock %}
 
 {% block content %}
-<div class="dashboard-container" style="max-width: 1240px;">
+<style>
+.vision-reader-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 0 12px;
+}
+.vision-toc-panel {
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    background: #0d152a !important;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+}
+.vision-toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+.vision-reader-content {
+    width: 100%;
+    min-width: 0;
+}
+.vision-reader-content .panel {
+    width: 100%;
+    background: #0d152a !important;
+    border: 1px solid rgba(56, 189, 248, 0.22);
+}
+.vision-reader-content .vision-md-content,
+.vision-reader-content .vision-md-content p,
+.vision-reader-content .vision-md-content li,
+.vision-reader-content .vision-md-content div {
+    color: #e2e8f0 !important;
+}
+.vision-reader-content h3 {
+    color: #38bdf8 !important;
+}
+</style>
+<div class="dashboard-container vision-reader-shell">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
         <a href="{{ url_for('vision.index') }}#academicLibrarySection" class="btn-outline" style="font-size: 13px; padding: 8px 16px;">
             <i class="fa-solid fa-arrow-left"></i> Back to Vision Lab Library
@@ -51,19 +89,26 @@
     </div>
     {% endif %}
 
-    <div style="display: grid; grid-template-columns: 290px 1fr; gap: 22px; align-items: start;">
-        <!-- Left: Table of Contents & Reading Progress -->
-        <div class="panel" style="padding: 18px;">
-            <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px;">
-                <i class="fa-solid fa-list" style="color: var(--royal-blue);"></i> Modules &amp; Chapters
-            </h3>
+    <!-- Full-Width Stacked Layout: Collapsible Modules & Chapters + Full-Screen Notes Reader -->
+    <div style="display: flex; flex-direction: column; width: 100%;">
+        <!-- Collapsible Modules & Chapters Bar -->
+        <div class="panel vision-toc-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <h3 style="font-size: 15.5px; font-weight: 700; color: #f8fafc; margin: 0;">
+                    <i class="fa-solid fa-list" style="color: #38bdf8;"></i> Modules &amp; Chapters
+                </h3>
+                <button type="button" class="btn-outline" style="font-size: 12px; padding: 6px 12px;" onclick="const b=document.getElementById('visionTocBody'); b.style.display=b.style.display==='none'?'block':'none';">
+                    <i class="fa-solid fa-chevron-down"></i> Show / Hide
+                </button>
+            </div>
+            <div id="visionTocBody">
             {% if progress_rec %}
             <div style="font-size: 12px; color: #00b894; margin-bottom: 10px; font-weight: 600;">
                 Reading Progress: {{ progress_rec.progress_pct }}%
             </div>
             {% endif %}
             {% if chapters %}
-            <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="vision-toc-grid">
                 {% for ch in chapters %}
                 {% set ch_url = url_for('vision.read_course_book', slug=course.slug, ch=loop.index, lang=lang) if course else url_for('vision.read_resource_book', resource_id=resource.id, ch=loop.index, lang=lang) %}
                 <a href="{{ ch_url }}" style="text-decoration: none; padding: 9px 12px; border-radius: 8px; border: 1px solid {% if loop.index == ch_idx %}var(--royal-blue){% else %}var(--border-color){% endif %}; background: {% if loop.index == ch_idx %}rgba(33,140,255,0.14){% else %}var(--bg-primary){% endif %}; color: var(--text-primary); font-size: 12.5px;">
@@ -85,10 +130,11 @@
                 <div id="saveProgMsg" style="font-size: 11.5px; color: #00b894; margin-top: 6px;"></div>
             </div>
             {% endif %}
+            </div>
         </div>
 
-        <!-- Right: 15-Section Bilingual Notes -->
-        <div>
+        <!-- Full-Screen 15-Section Bilingual Notes -->
+        <div class="vision-reader-content">
             <div class="panel" style="padding: 14px 20px; margin-bottom: 16px; background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.25); font-size: 12.5px; color: var(--text-secondary);">
                 <i class="fa-solid fa-circle-info" style="color: #c084fc;"></i>
                 <strong>Transparency Notice:</strong> The structured 15-section chapter study notes below are <strong>AI-Generated Supplementary Study Notes</strong> aligned to the course syllabus. Official textbooks &amp; publications are linked in the Verified Source card above.
